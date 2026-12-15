@@ -1,0 +1,684 @@
+{
+  "version": 1,
+  "kind": "runtime",
+  "source": "cee68ff0e321bd496d01bb1e1eed24d6a9b2f3001151b5e73a4c6fa75fac3f3d",
+  "plan": {
+    "steps": [
+      {
+        "id": "before",
+        "checks": [
+          {
+            "selector": "output",
+            "equals": "Before"
+          }
+        ]
+      },
+      {
+        "id": "change",
+        "action": "activate",
+        "selector": "button",
+        "checks": [
+          {
+            "selector": "output",
+            "equals": "After"
+          }
+        ]
+      }
+    ],
+    "motion": false,
+    "widths": [
+      1280,
+      390
+    ],
+    "entry": "index.html"
+  },
+  "states": [
+    {
+      "width": 1280,
+      "height": 900,
+      "reduced": false,
+      "id": "before",
+      "mode": "keyboard",
+      "assertions": [
+        {
+          "selector": "output",
+          "equals": "Before"
+        }
+      ],
+      "frames": [],
+      "actionMs": 0,
+      "outcomeMs": 19,
+      "boxes": [
+        {
+          "tag": "button",
+          "role": null,
+          "rect": [
+            64,
+            64,
+            85,
+            46
+          ],
+          "hidden": false,
+          "css": {
+            "fontFamily": "Arial",
+            "fontSize": "13.3333px",
+            "fontWeight": "400",
+            "fontStyle": "normal",
+            "textTransform": "none",
+            "letterSpacing": "normal",
+            "lineHeight": "normal",
+            "color": "rgb(0, 0, 0)",
+            "backgroundColor": "rgb(239, 239, 239)",
+            "borderRadius": "0px",
+            "display": "inline-block",
+            "gap": "normal",
+            "padding": "13.3333px",
+            "transitionTimingFunction": "ease",
+            "transitionDuration": "0s",
+            "animationDuration": "0s",
+            "transform": "none"
+          },
+          "clipped": false,
+          "focus": false
+        },
+        {
+          "tag": "output",
+          "role": null,
+          "rect": [
+            165,
+            77,
+            44,
+            18
+          ],
+          "hidden": false,
+          "css": {
+            "fontFamily": "Times",
+            "fontSize": "16px",
+            "fontWeight": "400",
+            "fontStyle": "normal",
+            "textTransform": "none",
+            "letterSpacing": "normal",
+            "lineHeight": "normal",
+            "color": "rgb(0, 0, 0)",
+            "backgroundColor": "rgba(0, 0, 0, 0)",
+            "borderRadius": "0px",
+            "display": "inline",
+            "gap": "normal",
+            "padding": "0px",
+            "transitionTimingFunction": "ease",
+            "transitionDuration": "0s",
+            "animationDuration": "0s",
+            "transform": "none"
+          },
+          "clipped": false,
+          "focus": false
+        },
+        {
+          "tag": "figure",
+          "role": null,
+          "rect": [
+            104,
+            126,
+            1072,
+            202
+          ],
+          "hidden": false,
+          "css": {
+            "fontFamily": "Times",
+            "fontSize": "16px",
+            "fontWeight": "400",
+            "fontStyle": "normal",
+            "textTransform": "none",
+            "letterSpacing": "normal",
+            "lineHeight": "normal",
+            "color": "rgb(0, 0, 0)",
+            "backgroundColor": "rgba(0, 0, 0, 0)",
+            "borderRadius": "0px",
+            "display": "block",
+            "gap": "normal",
+            "padding": "0px",
+            "transitionTimingFunction": "ease",
+            "transitionDuration": "0s",
+            "animationDuration": "0s",
+            "transform": "none"
+          },
+          "clipped": false,
+          "focus": false
+        },
+        {
+          "tag": "canvas",
+          "role": null,
+          "rect": [
+            104,
+            126,
+            500,
+            180
+          ],
+          "hidden": false,
+          "css": {
+            "fontFamily": "Times",
+            "fontSize": "16px",
+            "fontWeight": "400",
+            "fontStyle": "normal",
+            "textTransform": "none",
+            "letterSpacing": "normal",
+            "lineHeight": "normal",
+            "color": "rgb(0, 0, 0)",
+            "backgroundColor": "rgba(0, 0, 0, 0)",
+            "borderRadius": "0px",
+            "display": "inline",
+            "gap": "normal",
+            "padding": "0px",
+            "transitionTimingFunction": "ease",
+            "transitionDuration": "0s",
+            "animationDuration": "0s",
+            "transform": "none"
+          },
+          "clipped": false,
+          "focus": false
+        }
+      ],
+      "elements": 5,
+      "overflow": false,
+      "fonts": "loaded",
+      "renderer": [
+        "canvas"
+      ],
+      "navigationMs": 12.200000002980232,
+      "activeAnimations": 0,
+      "file": "view-1.png",
+      "digest": "88bd3d10e334f97d4ef9d77b5c60d32c7d8a05f4a08987894f9b6dfc9f78ec7c",
+      "structure": {
+        "file": "structure-1.png",
+        "digest": "adaff1a1ec6402fda32df40a91c03f2fbbd047aac1599b92fc6eab4f693fa937"
+      },
+      "quiet": {
+        "file": "quiet-1.png",
+        "digest": "b64801d8267c704e3de30cd42a334b918e80710aa05152b9ddeb03a53a483a25"
+      },
+      "accessibility": "- button \"Compare\"\n- status: Before\n- figure \"0°\""
+    },
+    {
+      "width": 1280,
+      "height": 900,
+      "reduced": false,
+      "id": "change",
+      "mode": "keyboard",
+      "assertions": [
+        {
+          "selector": "output",
+          "equals": "After"
+        }
+      ],
+      "frames": [],
+      "actionMs": 21,
+      "outcomeMs": 23,
+      "boxes": [
+        {
+          "tag": "button",
+          "role": null,
+          "rect": [
+            64,
+            64,
+            85,
+            46
+          ],
+          "hidden": false,
+          "css": {
+            "fontFamily": "Arial",
+            "fontSize": "13.3333px",
+            "fontWeight": "400",
+            "fontStyle": "normal",
+            "textTransform": "none",
+            "letterSpacing": "normal",
+            "lineHeight": "normal",
+            "color": "rgb(0, 0, 0)",
+            "backgroundColor": "rgb(239, 239, 239)",
+            "borderRadius": "0px",
+            "display": "inline-block",
+            "gap": "normal",
+            "padding": "13.3333px",
+            "transitionTimingFunction": "ease",
+            "transitionDuration": "0s",
+            "animationDuration": "0s",
+            "transform": "none"
+          },
+          "clipped": false,
+          "focus": true
+        },
+        {
+          "tag": "output",
+          "role": null,
+          "rect": [
+            165,
+            77,
+            34,
+            18
+          ],
+          "hidden": false,
+          "css": {
+            "fontFamily": "Times",
+            "fontSize": "16px",
+            "fontWeight": "400",
+            "fontStyle": "normal",
+            "textTransform": "none",
+            "letterSpacing": "normal",
+            "lineHeight": "normal",
+            "color": "rgb(0, 0, 0)",
+            "backgroundColor": "rgba(0, 0, 0, 0)",
+            "borderRadius": "0px",
+            "display": "inline",
+            "gap": "normal",
+            "padding": "0px",
+            "transitionTimingFunction": "ease",
+            "transitionDuration": "0s",
+            "animationDuration": "0s",
+            "transform": "none"
+          },
+          "clipped": false,
+          "focus": false
+        },
+        {
+          "tag": "figure",
+          "role": null,
+          "rect": [
+            104,
+            126,
+            1072,
+            202
+          ],
+          "hidden": false,
+          "css": {
+            "fontFamily": "Times",
+            "fontSize": "16px",
+            "fontWeight": "400",
+            "fontStyle": "normal",
+            "textTransform": "none",
+            "letterSpacing": "normal",
+            "lineHeight": "normal",
+            "color": "rgb(0, 0, 0)",
+            "backgroundColor": "rgba(0, 0, 0, 0)",
+            "borderRadius": "0px",
+            "display": "block",
+            "gap": "normal",
+            "padding": "0px",
+            "transitionTimingFunction": "ease",
+            "transitionDuration": "0s",
+            "animationDuration": "0s",
+            "transform": "none"
+          },
+          "clipped": false,
+          "focus": false
+        },
+        {
+          "tag": "canvas",
+          "role": null,
+          "rect": [
+            104,
+            126,
+            500,
+            180
+          ],
+          "hidden": false,
+          "css": {
+            "fontFamily": "Times",
+            "fontSize": "16px",
+            "fontWeight": "400",
+            "fontStyle": "normal",
+            "textTransform": "none",
+            "letterSpacing": "normal",
+            "lineHeight": "normal",
+            "color": "rgb(0, 0, 0)",
+            "backgroundColor": "rgba(0, 0, 0, 0)",
+            "borderRadius": "0px",
+            "display": "inline",
+            "gap": "normal",
+            "padding": "0px",
+            "transitionTimingFunction": "ease",
+            "transitionDuration": "0s",
+            "animationDuration": "0s",
+            "transform": "none"
+          },
+          "clipped": false,
+          "focus": false
+        }
+      ],
+      "elements": 5,
+      "overflow": false,
+      "fonts": "loaded",
+      "renderer": [
+        "canvas"
+      ],
+      "navigationMs": 12.200000002980232,
+      "activeAnimations": 0,
+      "file": "view-2.png",
+      "digest": "8478d2dc6c63090bec46e99e4d4c2fb1c6f2f41d3b370840942e53e2744a3723",
+      "accessibility": "- button \"Compare\"\n- status: After\n- figure \"45°\""
+    },
+    {
+      "width": 390,
+      "height": 844,
+      "reduced": false,
+      "id": "before",
+      "mode": "touch",
+      "assertions": [
+        {
+          "selector": "output",
+          "equals": "Before"
+        }
+      ],
+      "frames": [],
+      "actionMs": 0,
+      "outcomeMs": 15,
+      "boxes": [
+        {
+          "tag": "button",
+          "role": null,
+          "rect": [
+            20,
+            20,
+            85,
+            46
+          ],
+          "hidden": false,
+          "css": {
+            "fontFamily": "Arial",
+            "fontSize": "13.3333px",
+            "fontWeight": "400",
+            "fontStyle": "normal",
+            "textTransform": "none",
+            "letterSpacing": "normal",
+            "lineHeight": "normal",
+            "color": "rgb(0, 0, 0)",
+            "backgroundColor": "rgb(239, 239, 239)",
+            "borderRadius": "0px",
+            "display": "inline-block",
+            "gap": "normal",
+            "padding": "13.3333px",
+            "transitionTimingFunction": "ease",
+            "transitionDuration": "0s",
+            "animationDuration": "0s",
+            "transform": "none"
+          },
+          "clipped": false,
+          "focus": false
+        },
+        {
+          "tag": "output",
+          "role": null,
+          "rect": [
+            121,
+            33,
+            44,
+            18
+          ],
+          "hidden": false,
+          "css": {
+            "fontFamily": "Times",
+            "fontSize": "16px",
+            "fontWeight": "400",
+            "fontStyle": "normal",
+            "textTransform": "none",
+            "letterSpacing": "normal",
+            "lineHeight": "normal",
+            "color": "rgb(0, 0, 0)",
+            "backgroundColor": "rgba(0, 0, 0, 0)",
+            "borderRadius": "0px",
+            "display": "inline",
+            "gap": "normal",
+            "padding": "0px",
+            "transitionTimingFunction": "ease",
+            "transitionDuration": "0s",
+            "animationDuration": "0s",
+            "transform": "none"
+          },
+          "clipped": false,
+          "focus": false
+        },
+        {
+          "tag": "figure",
+          "role": null,
+          "rect": [
+            60,
+            81,
+            271,
+            120
+          ],
+          "hidden": false,
+          "css": {
+            "fontFamily": "Times",
+            "fontSize": "16px",
+            "fontWeight": "400",
+            "fontStyle": "normal",
+            "textTransform": "none",
+            "letterSpacing": "normal",
+            "lineHeight": "normal",
+            "color": "rgb(0, 0, 0)",
+            "backgroundColor": "rgba(0, 0, 0, 0)",
+            "borderRadius": "0px",
+            "display": "block",
+            "gap": "normal",
+            "padding": "0px",
+            "transitionTimingFunction": "ease",
+            "transitionDuration": "0s",
+            "animationDuration": "0s",
+            "transform": "none"
+          },
+          "clipped": false,
+          "focus": false
+        },
+        {
+          "tag": "canvas",
+          "role": null,
+          "rect": [
+            60,
+            81,
+            271,
+            98
+          ],
+          "hidden": false,
+          "css": {
+            "fontFamily": "Times",
+            "fontSize": "16px",
+            "fontWeight": "400",
+            "fontStyle": "normal",
+            "textTransform": "none",
+            "letterSpacing": "normal",
+            "lineHeight": "normal",
+            "color": "rgb(0, 0, 0)",
+            "backgroundColor": "rgba(0, 0, 0, 0)",
+            "borderRadius": "0px",
+            "display": "inline",
+            "gap": "normal",
+            "padding": "0px",
+            "transitionTimingFunction": "ease",
+            "transitionDuration": "0s",
+            "animationDuration": "0s",
+            "transform": "none"
+          },
+          "clipped": false,
+          "focus": false
+        }
+      ],
+      "elements": 5,
+      "overflow": false,
+      "fonts": "loaded",
+      "renderer": [
+        "canvas"
+      ],
+      "navigationMs": 9.199999995529652,
+      "activeAnimations": 0,
+      "file": "view-3.png",
+      "digest": "5a2d54253260ece9b391944287172f85e1a59a33232f5d08a7415c785cf049df",
+      "structure": {
+        "file": "structure-3.png",
+        "digest": "ae5e3f0038eb51401ed5aebe09a8dc3581403805d477a81e57d4ba1b87c45763"
+      },
+      "quiet": {
+        "file": "quiet-3.png",
+        "digest": "4c1b4ec7cf2e223b05512603f62b44996fe068d53d02484bc5314d9c2fab05e0"
+      },
+      "accessibility": "- button \"Compare\"\n- status: Before\n- figure \"0°\""
+    },
+    {
+      "width": 390,
+      "height": 844,
+      "reduced": false,
+      "id": "change",
+      "mode": "touch",
+      "assertions": [
+        {
+          "selector": "output",
+          "equals": "After"
+        }
+      ],
+      "frames": [],
+      "actionMs": 41,
+      "outcomeMs": 44,
+      "boxes": [
+        {
+          "tag": "button",
+          "role": null,
+          "rect": [
+            20,
+            20,
+            85,
+            46
+          ],
+          "hidden": false,
+          "css": {
+            "fontFamily": "Arial",
+            "fontSize": "13.3333px",
+            "fontWeight": "400",
+            "fontStyle": "normal",
+            "textTransform": "none",
+            "letterSpacing": "normal",
+            "lineHeight": "normal",
+            "color": "rgb(0, 0, 0)",
+            "backgroundColor": "rgb(239, 239, 239)",
+            "borderRadius": "0px",
+            "display": "inline-block",
+            "gap": "normal",
+            "padding": "13.3333px",
+            "transitionTimingFunction": "ease",
+            "transitionDuration": "0s",
+            "animationDuration": "0s",
+            "transform": "none"
+          },
+          "clipped": false,
+          "focus": true
+        },
+        {
+          "tag": "output",
+          "role": null,
+          "rect": [
+            121,
+            33,
+            34,
+            18
+          ],
+          "hidden": false,
+          "css": {
+            "fontFamily": "Times",
+            "fontSize": "16px",
+            "fontWeight": "400",
+            "fontStyle": "normal",
+            "textTransform": "none",
+            "letterSpacing": "normal",
+            "lineHeight": "normal",
+            "color": "rgb(0, 0, 0)",
+            "backgroundColor": "rgba(0, 0, 0, 0)",
+            "borderRadius": "0px",
+            "display": "inline",
+            "gap": "normal",
+            "padding": "0px",
+            "transitionTimingFunction": "ease",
+            "transitionDuration": "0s",
+            "animationDuration": "0s",
+            "transform": "none"
+          },
+          "clipped": false,
+          "focus": false
+        },
+        {
+          "tag": "figure",
+          "role": null,
+          "rect": [
+            60,
+            81,
+            271,
+            120
+          ],
+          "hidden": false,
+          "css": {
+            "fontFamily": "Times",
+            "fontSize": "16px",
+            "fontWeight": "400",
+            "fontStyle": "normal",
+            "textTransform": "none",
+            "letterSpacing": "normal",
+            "lineHeight": "normal",
+            "color": "rgb(0, 0, 0)",
+            "backgroundColor": "rgba(0, 0, 0, 0)",
+            "borderRadius": "0px",
+            "display": "block",
+            "gap": "normal",
+            "padding": "0px",
+            "transitionTimingFunction": "ease",
+            "transitionDuration": "0s",
+            "animationDuration": "0s",
+            "transform": "none"
+          },
+          "clipped": false,
+          "focus": false
+        },
+        {
+          "tag": "canvas",
+          "role": null,
+          "rect": [
+            60,
+            81,
+            271,
+            98
+          ],
+          "hidden": false,
+          "css": {
+            "fontFamily": "Times",
+            "fontSize": "16px",
+            "fontWeight": "400",
+            "fontStyle": "normal",
+            "textTransform": "none",
+            "letterSpacing": "normal",
+            "lineHeight": "normal",
+            "color": "rgb(0, 0, 0)",
+            "backgroundColor": "rgba(0, 0, 0, 0)",
+            "borderRadius": "0px",
+            "display": "inline",
+            "gap": "normal",
+            "padding": "0px",
+            "transitionTimingFunction": "ease",
+            "transitionDuration": "0s",
+            "animationDuration": "0s",
+            "transform": "none"
+          },
+          "clipped": false,
+          "focus": false
+        }
+      ],
+      "elements": 5,
+      "overflow": false,
+      "fonts": "loaded",
+      "renderer": [
+        "canvas"
+      ],
+      "navigationMs": 9.199999995529652,
+      "activeAnimations": 0,
+      "file": "view-4.png",
+      "digest": "fb0bf09b3352f9ebe190a27c86c3e9fa12a3a1951325e9a3da0998e5cc13d127",
+      "accessibility": "- button \"Compare\"\n- status: After\n- figure \"45°\""
+    }
+  ],
+  "errors": [],
+  "browser": "158.0.8127.109",
+  "passed": true
+}

@@ -1,0 +1,62 @@
+<!doctype html>
+<html lang="ru">
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Акценты такта</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#d4d3cb;display:grid;min-height:100vh;place-items:center;font-family:Arial,sans-serif}
+main{width:min(100%,390px);background:#f9f8f2;color:#1d2525;padding:20px 14px;border:1px solid #c0bfb7;border-radius:16px}
+header{display:flex;align-items:baseline;gap:12px;padding:0 4px 10px}
+h1{font-size:21px;letter-spacing:-.6px;margin:0;overflow-wrap:anywhere}
+strong{font:600 19px Menlo,monospace;margin-left:auto}
+section{display:flex}
+button{color:inherit;border:0;background:transparent;position:relative;cursor:pointer;flex:1;padding:0;min-width:0;height:148px;touch-action:manipulation;user-select:none;-webkit-tap-highlight-color:transparent}
+button:focus-visible{outline:2px solid #0064ac;outline-offset:-1px;border-radius:6px}
+button::before{content:'';position:absolute;top:6px;left:calc(50% - 5px);height:10px;width:10px;border-radius:50%}
+[aria-current=step]::before{background:#0764ac}
+i{position:absolute;background:#dcdcd3;bottom:32px;left:3px;right:3px;height:53px;border-radius:6px;display:grid;place-items:center;box-shadow:0 3px #babbb2}
+i:after{content:'';width:16px;height:3px;background:#3f4640}
+[aria-pressed=true] i{background:#fa6033;box-shadow:0 3px #aa3414;height:92px}
+[aria-pressed=true] i:after{background:#251d16;width:22px;height:19px;clip-path:polygon(0 0,100% 42%,100% 58%,0 100%,0 77%,73% 50%,0 23%)}
+button:active i{transform:translateY(2px);box-shadow:none}
+b{position:absolute;bottom:3px;left:0;right:0;font:600 15px Menlo,monospace}
+footer{display:flex;gap:0;margin-top:3px}
+footer span{border-top:2px solid #8e9188;position:relative;margin:0 4px;height:6px;border-inline:2px solid #8e9188}
+@media(max-width:350px){main{padding-inline:3px}}
+</style>
+<main>
+<header><h1>Акценты</h1><strong>{{count}}/8</strong></header>
+<section role="group" aria-label="Акценты по долям"></section>
+<footer aria-hidden="true"></footer>
+</main>
+<script>
+const rail = document.querySelector("section");
+const pattern = "{{pattern}}".split("").map(Number);
+pattern.forEach((v,i)=>{
+ const key=document.createElement("button");
+ key.id="beat"+(i+1);
+ key.setAttribute("aria-label","Акцент на доле "+(i+1));
+ key.setAttribute("aria-pressed",Boolean(v));
+ key.innerHTML='<i aria-hidden="true"></i><b>'+(i+1)+'</b>';
+ key.addEventListener("click",()=>{
+   pattern[i]=1-pattern[i];
+   key.setAttribute("aria-pressed",Boolean(pattern[i]));
+   rail.dispatchEvent(new CustomEvent("patternchange",{bubbles:true,detail:[...pattern]}))
+ });
+ rail.append(key);
+});
+window.setBeat=n=>{
+ if(!Number.isInteger(n)||n<0||n>pattern.length)return false;
+ rail.querySelector("[aria-current]")?.removeAttribute("aria-current");
+ if(n)rail.children[n-1].setAttribute("aria-current","step");
+ return true
+};
+setBeat(4);
+for(const n of "{{groups}}".split("+")){
+ const bracket=document.createElement("span");
+ bracket.style.width= "calc("+(Number(n)*100/pattern.length)+"% - 8px)";
+ document.querySelector("footer").append(bracket)
+}
+</script>
+</html>

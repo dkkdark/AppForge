@@ -1,0 +1,2224 @@
+{
+  "version": 1,
+  "kind": "runtime",
+  "source": "7b3a4eec2375b01d947cadd1855124c7b7696ed82101ab48a38198e95ad11d2d",
+  "plan": {
+    "steps": [
+      {
+        "id": "start",
+        "checks": [
+          {
+            "selector": "#beat4",
+            "attribute": "aria-current",
+            "equals": "step"
+          },
+          {
+            "selector": "#beat2",
+            "attribute": "aria-pressed",
+            "equals": "false"
+          }
+        ]
+      },
+      {
+        "id": "meter",
+        "action": "activate",
+        "selector": "#beat2",
+        "checks": [
+          {
+            "selector": "#beat2",
+            "attribute": "aria-pressed",
+            "equals": "true"
+          },
+          {
+            "selector": "#beat1",
+            "attribute": "aria-pressed",
+            "equals": "true"
+          },
+          {
+            "selector": "#beat4",
+            "attribute": "aria-current",
+            "equals": "step"
+          }
+        ]
+      },
+      {
+        "id": "undo",
+        "action": "activate",
+        "selector": "#beat2",
+        "key": "Space",
+        "checks": [
+          {
+            "selector": "#beat2",
+            "attribute": "aria-pressed",
+            "equals": "false"
+          },
+          {
+            "selector": "#beat2",
+            "attribute": "aria-label",
+            "equals": "Акцент на доле 2"
+          }
+        ]
+      }
+    ],
+    "widths": [
+      1280,
+      390
+    ],
+    "entry": "index.html"
+  },
+  "states": [
+    {
+      "width": 1280,
+      "height": 900,
+      "reduced": false,
+      "id": "start",
+      "mode": "keyboard",
+      "assertions": [
+        {
+          "selector": "#beat4",
+          "attribute": "aria-current",
+          "equals": "step"
+        },
+        {
+          "selector": "#beat2",
+          "attribute": "aria-pressed",
+          "equals": "false"
+        }
+      ],
+      "frames": [],
+      "actionMs": 0,
+      "outcomeMs": 17,
+      "boxes": [
+        {
+          "tag": "main",
+          "role": null,
+          "rect": [
+            445,
+            334,
+            390,
+            233
+          ],
+          "hidden": false,
+          "css": {
+            "fontFamily": "Arial, sans-serif",
+            "fontSize": "16px",
+            "fontWeight": "400",
+            "fontStyle": "normal",
+            "textTransform": "none",
+            "letterSpacing": "normal",
+            "lineHeight": "normal",
+            "color": "rgb(29, 37, 37)",
+            "backgroundColor": "rgb(249, 248, 242)",
+            "borderRadius": "16px",
+            "display": "block",
+            "gap": "normal",
+            "padding": "20px 14px",
+            "transitionTimingFunction": "ease",
+            "transitionDuration": "0s",
+            "animationDuration": "0s",
+            "transform": "none"
+          },
+          "clipped": false,
+          "focus": false
+        },
+        {
+          "tag": "header",
+          "role": null,
+          "rect": [
+            460,
+            355,
+            360,
+            34
+          ],
+          "hidden": false,
+          "css": {
+            "fontFamily": "Arial, sans-serif",
+            "fontSize": "16px",
+            "fontWeight": "400",
+            "fontStyle": "normal",
+            "textTransform": "none",
+            "letterSpacing": "normal",
+            "lineHeight": "normal",
+            "color": "rgb(29, 37, 37)",
+            "backgroundColor": "rgba(0, 0, 0, 0)",
+            "borderRadius": "0px",
+            "display": "flex",
+            "gap": "12px",
+            "padding": "0px 4px 10px",
+            "transitionTimingFunction": "ease",
+            "transitionDuration": "0s",
+            "animationDuration": "0s",
+            "transform": "none"
+          },
+          "clipped": false,
+          "focus": false
+        },
+        {
+          "tag": "h1",
+          "role": null,
+          "rect": [
+            464,
+            355,
+            87,
+            24
+          ],
+          "hidden": false,
+          "headingColors": 1,
+          "css": {
+            "fontFamily": "Arial, sans-serif",
+            "fontSize": "21px",
+            "fontWeight": "700",
+            "fontStyle": "normal",
+            "textTransform": "none",
+            "letterSpacing": "-0.6px",
+            "lineHeight": "normal",
+            "color": "rgb(29, 37, 37)",
+            "backgroundColor": "rgba(0, 0, 0, 0)",
+            "borderRadius": "0px",
+            "display": "block",
+            "gap": "normal",
+            "padding": "0px",
+            "transitionTimingFunction": "ease",
+            "transitionDuration": "0s",
+            "animationDuration": "0s",
+            "transform": "none"
+          },
+          "clipped": false,
+          "focus": false
+        },
+        {
+          "tag": "section",
+          "role": "group",
+          "rect": [
+            460,
+            389,
+            360,
+            148
+          ],
+          "hidden": false,
+          "css": {
+            "fontFamily": "Arial, sans-serif",
+            "fontSize": "16px",
+            "fontWeight": "400",
+            "fontStyle": "normal",
+            "textTransform": "none",
+            "letterSpacing": "normal",
+            "lineHeight": "normal",
+            "color": "rgb(29, 37, 37)",
+            "backgroundColor": "rgba(0, 0, 0, 0)",
+            "borderRadius": "0px",
+            "display": "flex",
+            "gap": "normal",
+            "padding": "0px",
+            "transitionTimingFunction": "ease",
+            "transitionDuration": "0s",
+            "animationDuration": "0s",
+            "transform": "none"
+          },
+          "clipped": false,
+          "focus": false
+        },
+        {
+          "tag": "button",
+          "role": null,
+          "rect": [
+            460,
+            389,
+            60,
+            148
+          ],
+          "hidden": false,
+          "css": {
+            "fontFamily": "Arial",
+            "fontSize": "13.3333px",
+            "fontWeight": "400",
+            "fontStyle": "normal",
+            "textTransform": "none",
+            "letterSpacing": "normal",
+            "lineHeight": "normal",
+            "color": "rgb(29, 37, 37)",
+            "backgroundColor": "rgba(0, 0, 0, 0)",
+            "borderRadius": "0px",
+            "display": "block",
+            "gap": "normal",
+            "padding": "0px",
+            "transitionTimingFunction": "ease",
+            "transitionDuration": "0s",
+            "animationDuration": "0s",
+            "transform": "none"
+          },
+          "clipped": false,
+          "focus": false
+        },
+        {
+          "tag": "button",
+          "role": null,
+          "rect": [
+            520,
+            389,
+            60,
+            148
+          ],
+          "hidden": false,
+          "css": {
+            "fontFamily": "Arial",
+            "fontSize": "13.3333px",
+            "fontWeight": "400",
+            "fontStyle": "normal",
+            "textTransform": "none",
+            "letterSpacing": "normal",
+            "lineHeight": "normal",
+            "color": "rgb(29, 37, 37)",
+            "backgroundColor": "rgba(0, 0, 0, 0)",
+            "borderRadius": "0px",
+            "display": "block",
+            "gap": "normal",
+            "padding": "0px",
+            "transitionTimingFunction": "ease",
+            "transitionDuration": "0s",
+            "animationDuration": "0s",
+            "transform": "none"
+          },
+          "clipped": false,
+          "focus": false
+        },
+        {
+          "tag": "button",
+          "role": null,
+          "rect": [
+            580,
+            389,
+            60,
+            148
+          ],
+          "hidden": false,
+          "css": {
+            "fontFamily": "Arial",
+            "fontSize": "13.3333px",
+            "fontWeight": "400",
+            "fontStyle": "normal",
+            "textTransform": "none",
+            "letterSpacing": "normal",
+            "lineHeight": "normal",
+            "color": "rgb(29, 37, 37)",
+            "backgroundColor": "rgba(0, 0, 0, 0)",
+            "borderRadius": "0px",
+            "display": "block",
+            "gap": "normal",
+            "padding": "0px",
+            "transitionTimingFunction": "ease",
+            "transitionDuration": "0s",
+            "animationDuration": "0s",
+            "transform": "none"
+          },
+          "clipped": false,
+          "focus": false
+        },
+        {
+          "tag": "button",
+          "role": null,
+          "rect": [
+            640,
+            389,
+            60,
+            148
+          ],
+          "hidden": false,
+          "css": {
+            "fontFamily": "Arial",
+            "fontSize": "13.3333px",
+            "fontWeight": "400",
+            "fontStyle": "normal",
+            "textTransform": "none",
+            "letterSpacing": "normal",
+            "lineHeight": "normal",
+            "color": "rgb(29, 37, 37)",
+            "backgroundColor": "rgba(0, 0, 0, 0)",
+            "borderRadius": "0px",
+            "display": "block",
+            "gap": "normal",
+            "padding": "0px",
+            "transitionTimingFunction": "ease",
+            "transitionDuration": "0s",
+            "animationDuration": "0s",
+            "transform": "none"
+          },
+          "clipped": false,
+          "focus": false
+        },
+        {
+          "tag": "button",
+          "role": null,
+          "rect": [
+            700,
+            389,
+            60,
+            148
+          ],
+          "hidden": false,
+          "css": {
+            "fontFamily": "Arial",
+            "fontSize": "13.3333px",
+            "fontWeight": "400",
+            "fontStyle": "normal",
+            "textTransform": "none",
+            "letterSpacing": "normal",
+            "lineHeight": "normal",
+            "color": "rgb(29, 37, 37)",
+            "backgroundColor": "rgba(0, 0, 0, 0)",
+            "borderRadius": "0px",
+            "display": "block",
+            "gap": "normal",
+            "padding": "0px",
+            "transitionTimingFunction": "ease",
+            "transitionDuration": "0s",
+            "animationDuration": "0s",
+            "transform": "none"
+          },
+          "clipped": false,
+          "focus": false
+        },
+        {
+          "tag": "button",
+          "role": null,
+          "rect": [
+            760,
+            389,
+            60,
+            148
+          ],
+          "hidden": false,
+          "css": {
+            "fontFamily": "Arial",
+            "fontSize": "13.3333px",
+            "fontWeight": "400",
+            "fontStyle": "normal",
+            "textTransform": "none",
+            "letterSpacing": "normal",
+            "lineHeight": "normal",
+            "color": "rgb(29, 37, 37)",
+            "backgroundColor": "rgba(0, 0, 0, 0)",
+            "borderRadius": "0px",
+            "display": "block",
+            "gap": "normal",
+            "padding": "0px",
+            "transitionTimingFunction": "ease",
+            "transitionDuration": "0s",
+            "animationDuration": "0s",
+            "transform": "none"
+          },
+          "clipped": false,
+          "focus": false
+        }
+      ],
+      "elements": 26,
+      "overflow": false,
+      "fonts": "loaded",
+      "renderer": [],
+      "navigationMs": 8.300000004470348,
+      "activeAnimations": 0,
+      "file": "view-1.png",
+      "digest": "39c982f87d1cc44455e47799912b713ac1b8c9cf95b4ebc3c98a2eea80b609a2",
+      "structure": {
+        "file": "structure-1.png",
+        "digest": "39c982f87d1cc44455e47799912b713ac1b8c9cf95b4ebc3c98a2eea80b609a2"
+      },
+      "quiet": {
+        "file": "quiet-1.png",
+        "digest": "090163627ddf4c36c8286bfab879fafee6cb9a6ace56c7fa93ac24d11b087321"
+      },
+      "accessibility": "- main:\n  - heading \"Акценты\" [level=1]\n  - strong: 6/8\n  - group \"Акценты по долям\":\n    - button \"Акцент на доле 1\" [pressed]: \"1\"\n    - button \"Акцент на доле 2\": \"2\"\n    - button \"Акцент на доле 3\": \"3\"\n    - button \"Акцент на доле 4\" [pressed]: \"4\"\n    - button \"Акцент на доле 5\": \"5\"\n    - button \"Акцент на доле 6\": \"6\""
+    },
+    {
+      "width": 1280,
+      "height": 900,
+      "reduced": false,
+      "id": "meter",
+      "mode": "keyboard",
+      "assertions": [
+        {
+          "selector": "#beat2",
+          "attribute": "aria-pressed",
+          "equals": "true"
+        },
+        {
+          "selector": "#beat1",
+          "attribute": "aria-pressed",
+          "equals": "true"
+        },
+        {
+          "selector": "#beat4",
+          "attribute": "aria-current",
+          "equals": "step"
+        }
+      ],
+      "frames": [],
+      "actionMs": 24,
+      "outcomeMs": 30,
+      "boxes": [
+        {
+          "tag": "main",
+          "role": null,
+          "rect": [
+            445,
+            334,
+            390,
+            233
+          ],
+          "hidden": false,
+          "css": {
+            "fontFamily": "Arial, sans-serif",
+            "fontSize": "16px",
+            "fontWeight": "400",
+            "fontStyle": "normal",
+            "textTransform": "none",
+            "letterSpacing": "normal",
+            "lineHeight": "normal",
+            "color": "rgb(29, 37, 37)",
+            "backgroundColor": "rgb(249, 248, 242)",
+            "borderRadius": "16px",
+            "display": "block",
+            "gap": "normal",
+            "padding": "20px 14px",
+            "transitionTimingFunction": "ease",
+            "transitionDuration": "0s",
+            "animationDuration": "0s",
+            "transform": "none"
+          },
+          "clipped": false,
+          "focus": false
+        },
+        {
+          "tag": "header",
+          "role": null,
+          "rect": [
+            460,
+            355,
+            360,
+            34
+          ],
+          "hidden": false,
+          "css": {
+            "fontFamily": "Arial, sans-serif",
+            "fontSize": "16px",
+            "fontWeight": "400",
+            "fontStyle": "normal",
+            "textTransform": "none",
+            "letterSpacing": "normal",
+            "lineHeight": "normal",
+            "color": "rgb(29, 37, 37)",
+            "backgroundColor": "rgba(0, 0, 0, 0)",
+            "borderRadius": "0px",
+            "display": "flex",
+            "gap": "12px",
+            "padding": "0px 4px 10px",
+            "transitionTimingFunction": "ease",
+            "transitionDuration": "0s",
+            "animationDuration": "0s",
+            "transform": "none"
+          },
+          "clipped": false,
+          "focus": false
+        },
+        {
+          "tag": "h1",
+          "role": null,
+          "rect": [
+            464,
+            355,
+            87,
+            24
+          ],
+          "hidden": false,
+          "headingColors": 1,
+          "css": {
+            "fontFamily": "Arial, sans-serif",
+            "fontSize": "21px",
+            "fontWeight": "700",
+            "fontStyle": "normal",
+            "textTransform": "none",
+            "letterSpacing": "-0.6px",
+            "lineHeight": "normal",
+            "color": "rgb(29, 37, 37)",
+            "backgroundColor": "rgba(0, 0, 0, 0)",
+            "borderRadius": "0px",
+            "display": "block",
+            "gap": "normal",
+            "padding": "0px",
+            "transitionTimingFunction": "ease",
+            "transitionDuration": "0s",
+            "animationDuration": "0s",
+            "transform": "none"
+          },
+          "clipped": false,
+          "focus": false
+        },
+        {
+          "tag": "section",
+          "role": "group",
+          "rect": [
+            460,
+            389,
+            360,
+            148
+          ],
+          "hidden": false,
+          "css": {
+            "fontFamily": "Arial, sans-serif",
+            "fontSize": "16px",
+            "fontWeight": "400",
+            "fontStyle": "normal",
+            "textTransform": "none",
+            "letterSpacing": "normal",
+            "lineHeight": "normal",
+            "color": "rgb(29, 37, 37)",
+            "backgroundColor": "rgba(0, 0, 0, 0)",
+            "borderRadius": "0px",
+            "display": "flex",
+            "gap": "normal",
+            "padding": "0px",
+            "transitionTimingFunction": "ease",
+            "transitionDuration": "0s",
+            "animationDuration": "0s",
+            "transform": "none"
+          },
+          "clipped": false,
+          "focus": false
+        },
+        {
+          "tag": "button",
+          "role": null,
+          "rect": [
+            460,
+            389,
+            60,
+            148
+          ],
+          "hidden": false,
+          "css": {
+            "fontFamily": "Arial",
+            "fontSize": "13.3333px",
+            "fontWeight": "400",
+            "fontStyle": "normal",
+            "textTransform": "none",
+            "letterSpacing": "normal",
+            "lineHeight": "normal",
+            "color": "rgb(29, 37, 37)",
+            "backgroundColor": "rgba(0, 0, 0, 0)",
+            "borderRadius": "0px",
+            "display": "block",
+            "gap": "normal",
+            "padding": "0px",
+            "transitionTimingFunction": "ease",
+            "transitionDuration": "0s",
+            "animationDuration": "0s",
+            "transform": "none"
+          },
+          "clipped": false,
+          "focus": false
+        },
+        {
+          "tag": "button",
+          "role": null,
+          "rect": [
+            520,
+            389,
+            60,
+            148
+          ],
+          "hidden": false,
+          "css": {
+            "fontFamily": "Arial",
+            "fontSize": "13.3333px",
+            "fontWeight": "400",
+            "fontStyle": "normal",
+            "textTransform": "none",
+            "letterSpacing": "normal",
+            "lineHeight": "normal",
+            "color": "rgb(29, 37, 37)",
+            "backgroundColor": "rgba(0, 0, 0, 0)",
+            "borderRadius": "6px",
+            "display": "block",
+            "gap": "normal",
+            "padding": "0px",
+            "transitionTimingFunction": "ease",
+            "transitionDuration": "0s",
+            "animationDuration": "0s",
+            "transform": "none"
+          },
+          "clipped": false,
+          "focus": true
+        },
+        {
+          "tag": "button",
+          "role": null,
+          "rect": [
+            580,
+            389,
+            60,
+            148
+          ],
+          "hidden": false,
+          "css": {
+            "fontFamily": "Arial",
+            "fontSize": "13.3333px",
+            "fontWeight": "400",
+            "fontStyle": "normal",
+            "textTransform": "none",
+            "letterSpacing": "normal",
+            "lineHeight": "normal",
+            "color": "rgb(29, 37, 37)",
+            "backgroundColor": "rgba(0, 0, 0, 0)",
+            "borderRadius": "0px",
+            "display": "block",
+            "gap": "normal",
+            "padding": "0px",
+            "transitionTimingFunction": "ease",
+            "transitionDuration": "0s",
+            "animationDuration": "0s",
+            "transform": "none"
+          },
+          "clipped": false,
+          "focus": false
+        },
+        {
+          "tag": "button",
+          "role": null,
+          "rect": [
+            640,
+            389,
+            60,
+            148
+          ],
+          "hidden": false,
+          "css": {
+            "fontFamily": "Arial",
+            "fontSize": "13.3333px",
+            "fontWeight": "400",
+            "fontStyle": "normal",
+            "textTransform": "none",
+            "letterSpacing": "normal",
+            "lineHeight": "normal",
+            "color": "rgb(29, 37, 37)",
+            "backgroundColor": "rgba(0, 0, 0, 0)",
+            "borderRadius": "0px",
+            "display": "block",
+            "gap": "normal",
+            "padding": "0px",
+            "transitionTimingFunction": "ease",
+            "transitionDuration": "0s",
+            "animationDuration": "0s",
+            "transform": "none"
+          },
+          "clipped": false,
+          "focus": false
+        },
+        {
+          "tag": "button",
+          "role": null,
+          "rect": [
+            700,
+            389,
+            60,
+            148
+          ],
+          "hidden": false,
+          "css": {
+            "fontFamily": "Arial",
+            "fontSize": "13.3333px",
+            "fontWeight": "400",
+            "fontStyle": "normal",
+            "textTransform": "none",
+            "letterSpacing": "normal",
+            "lineHeight": "normal",
+            "color": "rgb(29, 37, 37)",
+            "backgroundColor": "rgba(0, 0, 0, 0)",
+            "borderRadius": "0px",
+            "display": "block",
+            "gap": "normal",
+            "padding": "0px",
+            "transitionTimingFunction": "ease",
+            "transitionDuration": "0s",
+            "animationDuration": "0s",
+            "transform": "none"
+          },
+          "clipped": false,
+          "focus": false
+        },
+        {
+          "tag": "button",
+          "role": null,
+          "rect": [
+            760,
+            389,
+            60,
+            148
+          ],
+          "hidden": false,
+          "css": {
+            "fontFamily": "Arial",
+            "fontSize": "13.3333px",
+            "fontWeight": "400",
+            "fontStyle": "normal",
+            "textTransform": "none",
+            "letterSpacing": "normal",
+            "lineHeight": "normal",
+            "color": "rgb(29, 37, 37)",
+            "backgroundColor": "rgba(0, 0, 0, 0)",
+            "borderRadius": "0px",
+            "display": "block",
+            "gap": "normal",
+            "padding": "0px",
+            "transitionTimingFunction": "ease",
+            "transitionDuration": "0s",
+            "animationDuration": "0s",
+            "transform": "none"
+          },
+          "clipped": false,
+          "focus": false
+        }
+      ],
+      "elements": 26,
+      "overflow": false,
+      "fonts": "loaded",
+      "renderer": [],
+      "navigationMs": 8.300000004470348,
+      "activeAnimations": 0,
+      "file": "view-2.png",
+      "digest": "6a28bbba41ae8898acb8fcb8121534e4da0bcdbc44feb1861194ebd8236914ed",
+      "accessibility": "- main:\n  - heading \"Акценты\" [level=1]\n  - strong: 6/8\n  - group \"Акценты по долям\":\n    - button \"Акцент на доле 1\" [pressed]: \"1\"\n    - button \"Акцент на доле 2\" [pressed]: \"2\"\n    - button \"Акцент на доле 3\": \"3\"\n    - button \"Акцент на доле 4\" [pressed]: \"4\"\n    - button \"Акцент на доле 5\": \"5\"\n    - button \"Акцент на доле 6\": \"6\""
+    },
+    {
+      "width": 1280,
+      "height": 900,
+      "reduced": false,
+      "id": "undo",
+      "mode": "keyboard",
+      "assertions": [
+        {
+          "selector": "#beat2",
+          "attribute": "aria-pressed",
+          "equals": "false"
+        },
+        {
+          "selector": "#beat2",
+          "attribute": "aria-label",
+          "equals": "Акцент на доле 2"
+        }
+      ],
+      "frames": [],
+      "actionMs": 7,
+      "outcomeMs": 11,
+      "boxes": [
+        {
+          "tag": "main",
+          "role": null,
+          "rect": [
+            445,
+            334,
+            390,
+            233
+          ],
+          "hidden": false,
+          "css": {
+            "fontFamily": "Arial, sans-serif",
+            "fontSize": "16px",
+            "fontWeight": "400",
+            "fontStyle": "normal",
+            "textTransform": "none",
+            "letterSpacing": "normal",
+            "lineHeight": "normal",
+            "color": "rgb(29, 37, 37)",
+            "backgroundColor": "rgb(249, 248, 242)",
+            "borderRadius": "16px",
+            "display": "block",
+            "gap": "normal",
+            "padding": "20px 14px",
+            "transitionTimingFunction": "ease",
+            "transitionDuration": "0s",
+            "animationDuration": "0s",
+            "transform": "none"
+          },
+          "clipped": false,
+          "focus": false
+        },
+        {
+          "tag": "header",
+          "role": null,
+          "rect": [
+            460,
+            355,
+            360,
+            34
+          ],
+          "hidden": false,
+          "css": {
+            "fontFamily": "Arial, sans-serif",
+            "fontSize": "16px",
+            "fontWeight": "400",
+            "fontStyle": "normal",
+            "textTransform": "none",
+            "letterSpacing": "normal",
+            "lineHeight": "normal",
+            "color": "rgb(29, 37, 37)",
+            "backgroundColor": "rgba(0, 0, 0, 0)",
+            "borderRadius": "0px",
+            "display": "flex",
+            "gap": "12px",
+            "padding": "0px 4px 10px",
+            "transitionTimingFunction": "ease",
+            "transitionDuration": "0s",
+            "animationDuration": "0s",
+            "transform": "none"
+          },
+          "clipped": false,
+          "focus": false
+        },
+        {
+          "tag": "h1",
+          "role": null,
+          "rect": [
+            464,
+            355,
+            87,
+            24
+          ],
+          "hidden": false,
+          "headingColors": 1,
+          "css": {
+            "fontFamily": "Arial, sans-serif",
+            "fontSize": "21px",
+            "fontWeight": "700",
+            "fontStyle": "normal",
+            "textTransform": "none",
+            "letterSpacing": "-0.6px",
+            "lineHeight": "normal",
+            "color": "rgb(29, 37, 37)",
+            "backgroundColor": "rgba(0, 0, 0, 0)",
+            "borderRadius": "0px",
+            "display": "block",
+            "gap": "normal",
+            "padding": "0px",
+            "transitionTimingFunction": "ease",
+            "transitionDuration": "0s",
+            "animationDuration": "0s",
+            "transform": "none"
+          },
+          "clipped": false,
+          "focus": false
+        },
+        {
+          "tag": "section",
+          "role": "group",
+          "rect": [
+            460,
+            389,
+            360,
+            148
+          ],
+          "hidden": false,
+          "css": {
+            "fontFamily": "Arial, sans-serif",
+            "fontSize": "16px",
+            "fontWeight": "400",
+            "fontStyle": "normal",
+            "textTransform": "none",
+            "letterSpacing": "normal",
+            "lineHeight": "normal",
+            "color": "rgb(29, 37, 37)",
+            "backgroundColor": "rgba(0, 0, 0, 0)",
+            "borderRadius": "0px",
+            "display": "flex",
+            "gap": "normal",
+            "padding": "0px",
+            "transitionTimingFunction": "ease",
+            "transitionDuration": "0s",
+            "animationDuration": "0s",
+            "transform": "none"
+          },
+          "clipped": false,
+          "focus": false
+        },
+        {
+          "tag": "button",
+          "role": null,
+          "rect": [
+            460,
+            389,
+            60,
+            148
+          ],
+          "hidden": false,
+          "css": {
+            "fontFamily": "Arial",
+            "fontSize": "13.3333px",
+            "fontWeight": "400",
+            "fontStyle": "normal",
+            "textTransform": "none",
+            "letterSpacing": "normal",
+            "lineHeight": "normal",
+            "color": "rgb(29, 37, 37)",
+            "backgroundColor": "rgba(0, 0, 0, 0)",
+            "borderRadius": "0px",
+            "display": "block",
+            "gap": "normal",
+            "padding": "0px",
+            "transitionTimingFunction": "ease",
+            "transitionDuration": "0s",
+            "animationDuration": "0s",
+            "transform": "none"
+          },
+          "clipped": false,
+          "focus": false
+        },
+        {
+          "tag": "button",
+          "role": null,
+          "rect": [
+            520,
+            389,
+            60,
+            148
+          ],
+          "hidden": false,
+          "css": {
+            "fontFamily": "Arial",
+            "fontSize": "13.3333px",
+            "fontWeight": "400",
+            "fontStyle": "normal",
+            "textTransform": "none",
+            "letterSpacing": "normal",
+            "lineHeight": "normal",
+            "color": "rgb(29, 37, 37)",
+            "backgroundColor": "rgba(0, 0, 0, 0)",
+            "borderRadius": "6px",
+            "display": "block",
+            "gap": "normal",
+            "padding": "0px",
+            "transitionTimingFunction": "ease",
+            "transitionDuration": "0s",
+            "animationDuration": "0s",
+            "transform": "none"
+          },
+          "clipped": false,
+          "focus": true
+        },
+        {
+          "tag": "button",
+          "role": null,
+          "rect": [
+            580,
+            389,
+            60,
+            148
+          ],
+          "hidden": false,
+          "css": {
+            "fontFamily": "Arial",
+            "fontSize": "13.3333px",
+            "fontWeight": "400",
+            "fontStyle": "normal",
+            "textTransform": "none",
+            "letterSpacing": "normal",
+            "lineHeight": "normal",
+            "color": "rgb(29, 37, 37)",
+            "backgroundColor": "rgba(0, 0, 0, 0)",
+            "borderRadius": "0px",
+            "display": "block",
+            "gap": "normal",
+            "padding": "0px",
+            "transitionTimingFunction": "ease",
+            "transitionDuration": "0s",
+            "animationDuration": "0s",
+            "transform": "none"
+          },
+          "clipped": false,
+          "focus": false
+        },
+        {
+          "tag": "button",
+          "role": null,
+          "rect": [
+            640,
+            389,
+            60,
+            148
+          ],
+          "hidden": false,
+          "css": {
+            "fontFamily": "Arial",
+            "fontSize": "13.3333px",
+            "fontWeight": "400",
+            "fontStyle": "normal",
+            "textTransform": "none",
+            "letterSpacing": "normal",
+            "lineHeight": "normal",
+            "color": "rgb(29, 37, 37)",
+            "backgroundColor": "rgba(0, 0, 0, 0)",
+            "borderRadius": "0px",
+            "display": "block",
+            "gap": "normal",
+            "padding": "0px",
+            "transitionTimingFunction": "ease",
+            "transitionDuration": "0s",
+            "animationDuration": "0s",
+            "transform": "none"
+          },
+          "clipped": false,
+          "focus": false
+        },
+        {
+          "tag": "button",
+          "role": null,
+          "rect": [
+            700,
+            389,
+            60,
+            148
+          ],
+          "hidden": false,
+          "css": {
+            "fontFamily": "Arial",
+            "fontSize": "13.3333px",
+            "fontWeight": "400",
+            "fontStyle": "normal",
+            "textTransform": "none",
+            "letterSpacing": "normal",
+            "lineHeight": "normal",
+            "color": "rgb(29, 37, 37)",
+            "backgroundColor": "rgba(0, 0, 0, 0)",
+            "borderRadius": "0px",
+            "display": "block",
+            "gap": "normal",
+            "padding": "0px",
+            "transitionTimingFunction": "ease",
+            "transitionDuration": "0s",
+            "animationDuration": "0s",
+            "transform": "none"
+          },
+          "clipped": false,
+          "focus": false
+        },
+        {
+          "tag": "button",
+          "role": null,
+          "rect": [
+            760,
+            389,
+            60,
+            148
+          ],
+          "hidden": false,
+          "css": {
+            "fontFamily": "Arial",
+            "fontSize": "13.3333px",
+            "fontWeight": "400",
+            "fontStyle": "normal",
+            "textTransform": "none",
+            "letterSpacing": "normal",
+            "lineHeight": "normal",
+            "color": "rgb(29, 37, 37)",
+            "backgroundColor": "rgba(0, 0, 0, 0)",
+            "borderRadius": "0px",
+            "display": "block",
+            "gap": "normal",
+            "padding": "0px",
+            "transitionTimingFunction": "ease",
+            "transitionDuration": "0s",
+            "animationDuration": "0s",
+            "transform": "none"
+          },
+          "clipped": false,
+          "focus": false
+        }
+      ],
+      "elements": 26,
+      "overflow": false,
+      "fonts": "loaded",
+      "renderer": [],
+      "navigationMs": 8.300000004470348,
+      "activeAnimations": 0,
+      "file": "view-3.png",
+      "digest": "c0e37cc7a89cdb25af1dff5cbe0a23e9b9923171e2309e7ce19381f60ad1bbec",
+      "accessibility": "- main:\n  - heading \"Акценты\" [level=1]\n  - strong: 6/8\n  - group \"Акценты по долям\":\n    - button \"Акцент на доле 1\" [pressed]: \"1\"\n    - button \"Акцент на доле 2\": \"2\"\n    - button \"Акцент на доле 3\": \"3\"\n    - button \"Акцент на доле 4\" [pressed]: \"4\"\n    - button \"Акцент на доле 5\": \"5\"\n    - button \"Акцент на доле 6\": \"6\""
+    },
+    {
+      "width": 390,
+      "height": 844,
+      "reduced": false,
+      "id": "start",
+      "mode": "touch",
+      "assertions": [
+        {
+          "selector": "#beat4",
+          "attribute": "aria-current",
+          "equals": "step"
+        },
+        {
+          "selector": "#beat2",
+          "attribute": "aria-pressed",
+          "equals": "false"
+        }
+      ],
+      "frames": [],
+      "actionMs": 0,
+      "outcomeMs": 18,
+      "boxes": [
+        {
+          "tag": "main",
+          "role": null,
+          "rect": [
+            0,
+            306,
+            390,
+            233
+          ],
+          "hidden": false,
+          "css": {
+            "fontFamily": "Arial, sans-serif",
+            "fontSize": "16px",
+            "fontWeight": "400",
+            "fontStyle": "normal",
+            "textTransform": "none",
+            "letterSpacing": "normal",
+            "lineHeight": "normal",
+            "color": "rgb(29, 37, 37)",
+            "backgroundColor": "rgb(249, 248, 242)",
+            "borderRadius": "16px",
+            "display": "block",
+            "gap": "normal",
+            "padding": "20px 14px",
+            "transitionTimingFunction": "ease",
+            "transitionDuration": "0s",
+            "animationDuration": "0s",
+            "transform": "none"
+          },
+          "clipped": false,
+          "focus": false
+        },
+        {
+          "tag": "header",
+          "role": null,
+          "rect": [
+            15,
+            327,
+            360,
+            34
+          ],
+          "hidden": false,
+          "css": {
+            "fontFamily": "Arial, sans-serif",
+            "fontSize": "16px",
+            "fontWeight": "400",
+            "fontStyle": "normal",
+            "textTransform": "none",
+            "letterSpacing": "normal",
+            "lineHeight": "normal",
+            "color": "rgb(29, 37, 37)",
+            "backgroundColor": "rgba(0, 0, 0, 0)",
+            "borderRadius": "0px",
+            "display": "flex",
+            "gap": "12px",
+            "padding": "0px 4px 10px",
+            "transitionTimingFunction": "ease",
+            "transitionDuration": "0s",
+            "animationDuration": "0s",
+            "transform": "none"
+          },
+          "clipped": false,
+          "focus": false
+        },
+        {
+          "tag": "h1",
+          "role": null,
+          "rect": [
+            19,
+            327,
+            87,
+            24
+          ],
+          "hidden": false,
+          "headingColors": 1,
+          "css": {
+            "fontFamily": "Arial, sans-serif",
+            "fontSize": "21px",
+            "fontWeight": "700",
+            "fontStyle": "normal",
+            "textTransform": "none",
+            "letterSpacing": "-0.6px",
+            "lineHeight": "normal",
+            "color": "rgb(29, 37, 37)",
+            "backgroundColor": "rgba(0, 0, 0, 0)",
+            "borderRadius": "0px",
+            "display": "block",
+            "gap": "normal",
+            "padding": "0px",
+            "transitionTimingFunction": "ease",
+            "transitionDuration": "0s",
+            "animationDuration": "0s",
+            "transform": "none"
+          },
+          "clipped": false,
+          "focus": false
+        },
+        {
+          "tag": "section",
+          "role": "group",
+          "rect": [
+            15,
+            361,
+            360,
+            148
+          ],
+          "hidden": false,
+          "css": {
+            "fontFamily": "Arial, sans-serif",
+            "fontSize": "16px",
+            "fontWeight": "400",
+            "fontStyle": "normal",
+            "textTransform": "none",
+            "letterSpacing": "normal",
+            "lineHeight": "normal",
+            "color": "rgb(29, 37, 37)",
+            "backgroundColor": "rgba(0, 0, 0, 0)",
+            "borderRadius": "0px",
+            "display": "flex",
+            "gap": "normal",
+            "padding": "0px",
+            "transitionTimingFunction": "ease",
+            "transitionDuration": "0s",
+            "animationDuration": "0s",
+            "transform": "none"
+          },
+          "clipped": false,
+          "focus": false
+        },
+        {
+          "tag": "button",
+          "role": null,
+          "rect": [
+            15,
+            361,
+            60,
+            148
+          ],
+          "hidden": false,
+          "css": {
+            "fontFamily": "Arial",
+            "fontSize": "13.3333px",
+            "fontWeight": "400",
+            "fontStyle": "normal",
+            "textTransform": "none",
+            "letterSpacing": "normal",
+            "lineHeight": "normal",
+            "color": "rgb(29, 37, 37)",
+            "backgroundColor": "rgba(0, 0, 0, 0)",
+            "borderRadius": "0px",
+            "display": "block",
+            "gap": "normal",
+            "padding": "0px",
+            "transitionTimingFunction": "ease",
+            "transitionDuration": "0s",
+            "animationDuration": "0s",
+            "transform": "none"
+          },
+          "clipped": false,
+          "focus": false
+        },
+        {
+          "tag": "button",
+          "role": null,
+          "rect": [
+            75,
+            361,
+            60,
+            148
+          ],
+          "hidden": false,
+          "css": {
+            "fontFamily": "Arial",
+            "fontSize": "13.3333px",
+            "fontWeight": "400",
+            "fontStyle": "normal",
+            "textTransform": "none",
+            "letterSpacing": "normal",
+            "lineHeight": "normal",
+            "color": "rgb(29, 37, 37)",
+            "backgroundColor": "rgba(0, 0, 0, 0)",
+            "borderRadius": "0px",
+            "display": "block",
+            "gap": "normal",
+            "padding": "0px",
+            "transitionTimingFunction": "ease",
+            "transitionDuration": "0s",
+            "animationDuration": "0s",
+            "transform": "none"
+          },
+          "clipped": false,
+          "focus": false
+        },
+        {
+          "tag": "button",
+          "role": null,
+          "rect": [
+            135,
+            361,
+            60,
+            148
+          ],
+          "hidden": false,
+          "css": {
+            "fontFamily": "Arial",
+            "fontSize": "13.3333px",
+            "fontWeight": "400",
+            "fontStyle": "normal",
+            "textTransform": "none",
+            "letterSpacing": "normal",
+            "lineHeight": "normal",
+            "color": "rgb(29, 37, 37)",
+            "backgroundColor": "rgba(0, 0, 0, 0)",
+            "borderRadius": "0px",
+            "display": "block",
+            "gap": "normal",
+            "padding": "0px",
+            "transitionTimingFunction": "ease",
+            "transitionDuration": "0s",
+            "animationDuration": "0s",
+            "transform": "none"
+          },
+          "clipped": false,
+          "focus": false
+        },
+        {
+          "tag": "button",
+          "role": null,
+          "rect": [
+            195,
+            361,
+            60,
+            148
+          ],
+          "hidden": false,
+          "css": {
+            "fontFamily": "Arial",
+            "fontSize": "13.3333px",
+            "fontWeight": "400",
+            "fontStyle": "normal",
+            "textTransform": "none",
+            "letterSpacing": "normal",
+            "lineHeight": "normal",
+            "color": "rgb(29, 37, 37)",
+            "backgroundColor": "rgba(0, 0, 0, 0)",
+            "borderRadius": "0px",
+            "display": "block",
+            "gap": "normal",
+            "padding": "0px",
+            "transitionTimingFunction": "ease",
+            "transitionDuration": "0s",
+            "animationDuration": "0s",
+            "transform": "none"
+          },
+          "clipped": false,
+          "focus": false
+        },
+        {
+          "tag": "button",
+          "role": null,
+          "rect": [
+            255,
+            361,
+            60,
+            148
+          ],
+          "hidden": false,
+          "css": {
+            "fontFamily": "Arial",
+            "fontSize": "13.3333px",
+            "fontWeight": "400",
+            "fontStyle": "normal",
+            "textTransform": "none",
+            "letterSpacing": "normal",
+            "lineHeight": "normal",
+            "color": "rgb(29, 37, 37)",
+            "backgroundColor": "rgba(0, 0, 0, 0)",
+            "borderRadius": "0px",
+            "display": "block",
+            "gap": "normal",
+            "padding": "0px",
+            "transitionTimingFunction": "ease",
+            "transitionDuration": "0s",
+            "animationDuration": "0s",
+            "transform": "none"
+          },
+          "clipped": false,
+          "focus": false
+        },
+        {
+          "tag": "button",
+          "role": null,
+          "rect": [
+            315,
+            361,
+            60,
+            148
+          ],
+          "hidden": false,
+          "css": {
+            "fontFamily": "Arial",
+            "fontSize": "13.3333px",
+            "fontWeight": "400",
+            "fontStyle": "normal",
+            "textTransform": "none",
+            "letterSpacing": "normal",
+            "lineHeight": "normal",
+            "color": "rgb(29, 37, 37)",
+            "backgroundColor": "rgba(0, 0, 0, 0)",
+            "borderRadius": "0px",
+            "display": "block",
+            "gap": "normal",
+            "padding": "0px",
+            "transitionTimingFunction": "ease",
+            "transitionDuration": "0s",
+            "animationDuration": "0s",
+            "transform": "none"
+          },
+          "clipped": false,
+          "focus": false
+        }
+      ],
+      "elements": 26,
+      "overflow": false,
+      "fonts": "loaded",
+      "renderer": [],
+      "navigationMs": 8.199999995529652,
+      "activeAnimations": 0,
+      "file": "view-4.png",
+      "digest": "743c8a2322d6073a6eeb7bea15d7aeaed506faf8a549fc2a16b4109efffd817d",
+      "structure": {
+        "file": "structure-4.png",
+        "digest": "743c8a2322d6073a6eeb7bea15d7aeaed506faf8a549fc2a16b4109efffd817d"
+      },
+      "quiet": {
+        "file": "quiet-4.png",
+        "digest": "d30291ae7dae0d76dd1855d90c252bbba14477610a26e91bd12bdd16ac85dd47"
+      },
+      "accessibility": "- main:\n  - heading \"Акценты\" [level=1]\n  - strong: 6/8\n  - group \"Акценты по долям\":\n    - button \"Акцент на доле 1\" [pressed]: \"1\"\n    - button \"Акцент на доле 2\": \"2\"\n    - button \"Акцент на доле 3\": \"3\"\n    - button \"Акцент на доле 4\" [pressed]: \"4\"\n    - button \"Акцент на доле 5\": \"5\"\n    - button \"Акцент на доле 6\": \"6\""
+    },
+    {
+      "width": 390,
+      "height": 844,
+      "reduced": false,
+      "id": "meter",
+      "mode": "touch",
+      "assertions": [
+        {
+          "selector": "#beat2",
+          "attribute": "aria-pressed",
+          "equals": "true"
+        },
+        {
+          "selector": "#beat1",
+          "attribute": "aria-pressed",
+          "equals": "true"
+        },
+        {
+          "selector": "#beat4",
+          "attribute": "aria-current",
+          "equals": "step"
+        }
+      ],
+      "frames": [],
+      "actionMs": 50,
+      "outcomeMs": 56,
+      "boxes": [
+        {
+          "tag": "main",
+          "role": null,
+          "rect": [
+            0,
+            306,
+            390,
+            233
+          ],
+          "hidden": false,
+          "css": {
+            "fontFamily": "Arial, sans-serif",
+            "fontSize": "16px",
+            "fontWeight": "400",
+            "fontStyle": "normal",
+            "textTransform": "none",
+            "letterSpacing": "normal",
+            "lineHeight": "normal",
+            "color": "rgb(29, 37, 37)",
+            "backgroundColor": "rgb(249, 248, 242)",
+            "borderRadius": "16px",
+            "display": "block",
+            "gap": "normal",
+            "padding": "20px 14px",
+            "transitionTimingFunction": "ease",
+            "transitionDuration": "0s",
+            "animationDuration": "0s",
+            "transform": "none"
+          },
+          "clipped": false,
+          "focus": false
+        },
+        {
+          "tag": "header",
+          "role": null,
+          "rect": [
+            15,
+            327,
+            360,
+            34
+          ],
+          "hidden": false,
+          "css": {
+            "fontFamily": "Arial, sans-serif",
+            "fontSize": "16px",
+            "fontWeight": "400",
+            "fontStyle": "normal",
+            "textTransform": "none",
+            "letterSpacing": "normal",
+            "lineHeight": "normal",
+            "color": "rgb(29, 37, 37)",
+            "backgroundColor": "rgba(0, 0, 0, 0)",
+            "borderRadius": "0px",
+            "display": "flex",
+            "gap": "12px",
+            "padding": "0px 4px 10px",
+            "transitionTimingFunction": "ease",
+            "transitionDuration": "0s",
+            "animationDuration": "0s",
+            "transform": "none"
+          },
+          "clipped": false,
+          "focus": false
+        },
+        {
+          "tag": "h1",
+          "role": null,
+          "rect": [
+            19,
+            327,
+            87,
+            24
+          ],
+          "hidden": false,
+          "headingColors": 1,
+          "css": {
+            "fontFamily": "Arial, sans-serif",
+            "fontSize": "21px",
+            "fontWeight": "700",
+            "fontStyle": "normal",
+            "textTransform": "none",
+            "letterSpacing": "-0.6px",
+            "lineHeight": "normal",
+            "color": "rgb(29, 37, 37)",
+            "backgroundColor": "rgba(0, 0, 0, 0)",
+            "borderRadius": "0px",
+            "display": "block",
+            "gap": "normal",
+            "padding": "0px",
+            "transitionTimingFunction": "ease",
+            "transitionDuration": "0s",
+            "animationDuration": "0s",
+            "transform": "none"
+          },
+          "clipped": false,
+          "focus": false
+        },
+        {
+          "tag": "section",
+          "role": "group",
+          "rect": [
+            15,
+            361,
+            360,
+            148
+          ],
+          "hidden": false,
+          "css": {
+            "fontFamily": "Arial, sans-serif",
+            "fontSize": "16px",
+            "fontWeight": "400",
+            "fontStyle": "normal",
+            "textTransform": "none",
+            "letterSpacing": "normal",
+            "lineHeight": "normal",
+            "color": "rgb(29, 37, 37)",
+            "backgroundColor": "rgba(0, 0, 0, 0)",
+            "borderRadius": "0px",
+            "display": "flex",
+            "gap": "normal",
+            "padding": "0px",
+            "transitionTimingFunction": "ease",
+            "transitionDuration": "0s",
+            "animationDuration": "0s",
+            "transform": "none"
+          },
+          "clipped": false,
+          "focus": false
+        },
+        {
+          "tag": "button",
+          "role": null,
+          "rect": [
+            15,
+            361,
+            60,
+            148
+          ],
+          "hidden": false,
+          "css": {
+            "fontFamily": "Arial",
+            "fontSize": "13.3333px",
+            "fontWeight": "400",
+            "fontStyle": "normal",
+            "textTransform": "none",
+            "letterSpacing": "normal",
+            "lineHeight": "normal",
+            "color": "rgb(29, 37, 37)",
+            "backgroundColor": "rgba(0, 0, 0, 0)",
+            "borderRadius": "0px",
+            "display": "block",
+            "gap": "normal",
+            "padding": "0px",
+            "transitionTimingFunction": "ease",
+            "transitionDuration": "0s",
+            "animationDuration": "0s",
+            "transform": "none"
+          },
+          "clipped": false,
+          "focus": false
+        },
+        {
+          "tag": "button",
+          "role": null,
+          "rect": [
+            75,
+            361,
+            60,
+            148
+          ],
+          "hidden": false,
+          "css": {
+            "fontFamily": "Arial",
+            "fontSize": "13.3333px",
+            "fontWeight": "400",
+            "fontStyle": "normal",
+            "textTransform": "none",
+            "letterSpacing": "normal",
+            "lineHeight": "normal",
+            "color": "rgb(29, 37, 37)",
+            "backgroundColor": "rgba(0, 0, 0, 0)",
+            "borderRadius": "0px",
+            "display": "block",
+            "gap": "normal",
+            "padding": "0px",
+            "transitionTimingFunction": "ease",
+            "transitionDuration": "0s",
+            "animationDuration": "0s",
+            "transform": "none"
+          },
+          "clipped": false,
+          "focus": true
+        },
+        {
+          "tag": "button",
+          "role": null,
+          "rect": [
+            135,
+            361,
+            60,
+            148
+          ],
+          "hidden": false,
+          "css": {
+            "fontFamily": "Arial",
+            "fontSize": "13.3333px",
+            "fontWeight": "400",
+            "fontStyle": "normal",
+            "textTransform": "none",
+            "letterSpacing": "normal",
+            "lineHeight": "normal",
+            "color": "rgb(29, 37, 37)",
+            "backgroundColor": "rgba(0, 0, 0, 0)",
+            "borderRadius": "0px",
+            "display": "block",
+            "gap": "normal",
+            "padding": "0px",
+            "transitionTimingFunction": "ease",
+            "transitionDuration": "0s",
+            "animationDuration": "0s",
+            "transform": "none"
+          },
+          "clipped": false,
+          "focus": false
+        },
+        {
+          "tag": "button",
+          "role": null,
+          "rect": [
+            195,
+            361,
+            60,
+            148
+          ],
+          "hidden": false,
+          "css": {
+            "fontFamily": "Arial",
+            "fontSize": "13.3333px",
+            "fontWeight": "400",
+            "fontStyle": "normal",
+            "textTransform": "none",
+            "letterSpacing": "normal",
+            "lineHeight": "normal",
+            "color": "rgb(29, 37, 37)",
+            "backgroundColor": "rgba(0, 0, 0, 0)",
+            "borderRadius": "0px",
+            "display": "block",
+            "gap": "normal",
+            "padding": "0px",
+            "transitionTimingFunction": "ease",
+            "transitionDuration": "0s",
+            "animationDuration": "0s",
+            "transform": "none"
+          },
+          "clipped": false,
+          "focus": false
+        },
+        {
+          "tag": "button",
+          "role": null,
+          "rect": [
+            255,
+            361,
+            60,
+            148
+          ],
+          "hidden": false,
+          "css": {
+            "fontFamily": "Arial",
+            "fontSize": "13.3333px",
+            "fontWeight": "400",
+            "fontStyle": "normal",
+            "textTransform": "none",
+            "letterSpacing": "normal",
+            "lineHeight": "normal",
+            "color": "rgb(29, 37, 37)",
+            "backgroundColor": "rgba(0, 0, 0, 0)",
+            "borderRadius": "0px",
+            "display": "block",
+            "gap": "normal",
+            "padding": "0px",
+            "transitionTimingFunction": "ease",
+            "transitionDuration": "0s",
+            "animationDuration": "0s",
+            "transform": "none"
+          },
+          "clipped": false,
+          "focus": false
+        },
+        {
+          "tag": "button",
+          "role": null,
+          "rect": [
+            315,
+            361,
+            60,
+            148
+          ],
+          "hidden": false,
+          "css": {
+            "fontFamily": "Arial",
+            "fontSize": "13.3333px",
+            "fontWeight": "400",
+            "fontStyle": "normal",
+            "textTransform": "none",
+            "letterSpacing": "normal",
+            "lineHeight": "normal",
+            "color": "rgb(29, 37, 37)",
+            "backgroundColor": "rgba(0, 0, 0, 0)",
+            "borderRadius": "0px",
+            "display": "block",
+            "gap": "normal",
+            "padding": "0px",
+            "transitionTimingFunction": "ease",
+            "transitionDuration": "0s",
+            "animationDuration": "0s",
+            "transform": "none"
+          },
+          "clipped": false,
+          "focus": false
+        }
+      ],
+      "elements": 26,
+      "overflow": false,
+      "fonts": "loaded",
+      "renderer": [],
+      "navigationMs": 8.199999995529652,
+      "activeAnimations": 0,
+      "file": "view-5.png",
+      "digest": "1391029306a42e20b54e3a7b2ccb01f3e27a3826ff47b8606d89e5e65719d017",
+      "accessibility": "- main:\n  - heading \"Акценты\" [level=1]\n  - strong: 6/8\n  - group \"Акценты по долям\":\n    - button \"Акцент на доле 1\" [pressed]: \"1\"\n    - button \"Акцент на доле 2\" [pressed]: \"2\"\n    - button \"Акцент на доле 3\": \"3\"\n    - button \"Акцент на доле 4\" [pressed]: \"4\"\n    - button \"Акцент на доле 5\": \"5\"\n    - button \"Акцент на доле 6\": \"6\""
+    },
+    {
+      "width": 390,
+      "height": 844,
+      "reduced": false,
+      "id": "undo",
+      "mode": "touch",
+      "assertions": [
+        {
+          "selector": "#beat2",
+          "attribute": "aria-pressed",
+          "equals": "false"
+        },
+        {
+          "selector": "#beat2",
+          "attribute": "aria-label",
+          "equals": "Акцент на доле 2"
+        }
+      ],
+      "frames": [],
+      "actionMs": 52,
+      "outcomeMs": 56,
+      "boxes": [
+        {
+          "tag": "main",
+          "role": null,
+          "rect": [
+            0,
+            306,
+            390,
+            233
+          ],
+          "hidden": false,
+          "css": {
+            "fontFamily": "Arial, sans-serif",
+            "fontSize": "16px",
+            "fontWeight": "400",
+            "fontStyle": "normal",
+            "textTransform": "none",
+            "letterSpacing": "normal",
+            "lineHeight": "normal",
+            "color": "rgb(29, 37, 37)",
+            "backgroundColor": "rgb(249, 248, 242)",
+            "borderRadius": "16px",
+            "display": "block",
+            "gap": "normal",
+            "padding": "20px 14px",
+            "transitionTimingFunction": "ease",
+            "transitionDuration": "0s",
+            "animationDuration": "0s",
+            "transform": "none"
+          },
+          "clipped": false,
+          "focus": false
+        },
+        {
+          "tag": "header",
+          "role": null,
+          "rect": [
+            15,
+            327,
+            360,
+            34
+          ],
+          "hidden": false,
+          "css": {
+            "fontFamily": "Arial, sans-serif",
+            "fontSize": "16px",
+            "fontWeight": "400",
+            "fontStyle": "normal",
+            "textTransform": "none",
+            "letterSpacing": "normal",
+            "lineHeight": "normal",
+            "color": "rgb(29, 37, 37)",
+            "backgroundColor": "rgba(0, 0, 0, 0)",
+            "borderRadius": "0px",
+            "display": "flex",
+            "gap": "12px",
+            "padding": "0px 4px 10px",
+            "transitionTimingFunction": "ease",
+            "transitionDuration": "0s",
+            "animationDuration": "0s",
+            "transform": "none"
+          },
+          "clipped": false,
+          "focus": false
+        },
+        {
+          "tag": "h1",
+          "role": null,
+          "rect": [
+            19,
+            327,
+            87,
+            24
+          ],
+          "hidden": false,
+          "headingColors": 1,
+          "css": {
+            "fontFamily": "Arial, sans-serif",
+            "fontSize": "21px",
+            "fontWeight": "700",
+            "fontStyle": "normal",
+            "textTransform": "none",
+            "letterSpacing": "-0.6px",
+            "lineHeight": "normal",
+            "color": "rgb(29, 37, 37)",
+            "backgroundColor": "rgba(0, 0, 0, 0)",
+            "borderRadius": "0px",
+            "display": "block",
+            "gap": "normal",
+            "padding": "0px",
+            "transitionTimingFunction": "ease",
+            "transitionDuration": "0s",
+            "animationDuration": "0s",
+            "transform": "none"
+          },
+          "clipped": false,
+          "focus": false
+        },
+        {
+          "tag": "section",
+          "role": "group",
+          "rect": [
+            15,
+            361,
+            360,
+            148
+          ],
+          "hidden": false,
+          "css": {
+            "fontFamily": "Arial, sans-serif",
+            "fontSize": "16px",
+            "fontWeight": "400",
+            "fontStyle": "normal",
+            "textTransform": "none",
+            "letterSpacing": "normal",
+            "lineHeight": "normal",
+            "color": "rgb(29, 37, 37)",
+            "backgroundColor": "rgba(0, 0, 0, 0)",
+            "borderRadius": "0px",
+            "display": "flex",
+            "gap": "normal",
+            "padding": "0px",
+            "transitionTimingFunction": "ease",
+            "transitionDuration": "0s",
+            "animationDuration": "0s",
+            "transform": "none"
+          },
+          "clipped": false,
+          "focus": false
+        },
+        {
+          "tag": "button",
+          "role": null,
+          "rect": [
+            15,
+            361,
+            60,
+            148
+          ],
+          "hidden": false,
+          "css": {
+            "fontFamily": "Arial",
+            "fontSize": "13.3333px",
+            "fontWeight": "400",
+            "fontStyle": "normal",
+            "textTransform": "none",
+            "letterSpacing": "normal",
+            "lineHeight": "normal",
+            "color": "rgb(29, 37, 37)",
+            "backgroundColor": "rgba(0, 0, 0, 0)",
+            "borderRadius": "0px",
+            "display": "block",
+            "gap": "normal",
+            "padding": "0px",
+            "transitionTimingFunction": "ease",
+            "transitionDuration": "0s",
+            "animationDuration": "0s",
+            "transform": "none"
+          },
+          "clipped": false,
+          "focus": false
+        },
+        {
+          "tag": "button",
+          "role": null,
+          "rect": [
+            75,
+            361,
+            60,
+            148
+          ],
+          "hidden": false,
+          "css": {
+            "fontFamily": "Arial",
+            "fontSize": "13.3333px",
+            "fontWeight": "400",
+            "fontStyle": "normal",
+            "textTransform": "none",
+            "letterSpacing": "normal",
+            "lineHeight": "normal",
+            "color": "rgb(29, 37, 37)",
+            "backgroundColor": "rgba(0, 0, 0, 0)",
+            "borderRadius": "0px",
+            "display": "block",
+            "gap": "normal",
+            "padding": "0px",
+            "transitionTimingFunction": "ease",
+            "transitionDuration": "0s",
+            "animationDuration": "0s",
+            "transform": "none"
+          },
+          "clipped": false,
+          "focus": true
+        },
+        {
+          "tag": "button",
+          "role": null,
+          "rect": [
+            135,
+            361,
+            60,
+            148
+          ],
+          "hidden": false,
+          "css": {
+            "fontFamily": "Arial",
+            "fontSize": "13.3333px",
+            "fontWeight": "400",
+            "fontStyle": "normal",
+            "textTransform": "none",
+            "letterSpacing": "normal",
+            "lineHeight": "normal",
+            "color": "rgb(29, 37, 37)",
+            "backgroundColor": "rgba(0, 0, 0, 0)",
+            "borderRadius": "0px",
+            "display": "block",
+            "gap": "normal",
+            "padding": "0px",
+            "transitionTimingFunction": "ease",
+            "transitionDuration": "0s",
+            "animationDuration": "0s",
+            "transform": "none"
+          },
+          "clipped": false,
+          "focus": false
+        },
+        {
+          "tag": "button",
+          "role": null,
+          "rect": [
+            195,
+            361,
+            60,
+            148
+          ],
+          "hidden": false,
+          "css": {
+            "fontFamily": "Arial",
+            "fontSize": "13.3333px",
+            "fontWeight": "400",
+            "fontStyle": "normal",
+            "textTransform": "none",
+            "letterSpacing": "normal",
+            "lineHeight": "normal",
+            "color": "rgb(29, 37, 37)",
+            "backgroundColor": "rgba(0, 0, 0, 0)",
+            "borderRadius": "0px",
+            "display": "block",
+            "gap": "normal",
+            "padding": "0px",
+            "transitionTimingFunction": "ease",
+            "transitionDuration": "0s",
+            "animationDuration": "0s",
+            "transform": "none"
+          },
+          "clipped": false,
+          "focus": false
+        },
+        {
+          "tag": "button",
+          "role": null,
+          "rect": [
+            255,
+            361,
+            60,
+            148
+          ],
+          "hidden": false,
+          "css": {
+            "fontFamily": "Arial",
+            "fontSize": "13.3333px",
+            "fontWeight": "400",
+            "fontStyle": "normal",
+            "textTransform": "none",
+            "letterSpacing": "normal",
+            "lineHeight": "normal",
+            "color": "rgb(29, 37, 37)",
+            "backgroundColor": "rgba(0, 0, 0, 0)",
+            "borderRadius": "0px",
+            "display": "block",
+            "gap": "normal",
+            "padding": "0px",
+            "transitionTimingFunction": "ease",
+            "transitionDuration": "0s",
+            "animationDuration": "0s",
+            "transform": "none"
+          },
+          "clipped": false,
+          "focus": false
+        },
+        {
+          "tag": "button",
+          "role": null,
+          "rect": [
+            315,
+            361,
+            60,
+            148
+          ],
+          "hidden": false,
+          "css": {
+            "fontFamily": "Arial",
+            "fontSize": "13.3333px",
+            "fontWeight": "400",
+            "fontStyle": "normal",
+            "textTransform": "none",
+            "letterSpacing": "normal",
+            "lineHeight": "normal",
+            "color": "rgb(29, 37, 37)",
+            "backgroundColor": "rgba(0, 0, 0, 0)",
+            "borderRadius": "0px",
+            "display": "block",
+            "gap": "normal",
+            "padding": "0px",
+            "transitionTimingFunction": "ease",
+            "transitionDuration": "0s",
+            "animationDuration": "0s",
+            "transform": "none"
+          },
+          "clipped": false,
+          "focus": false
+        }
+      ],
+      "elements": 26,
+      "overflow": false,
+      "fonts": "loaded",
+      "renderer": [],
+      "navigationMs": 8.199999995529652,
+      "activeAnimations": 0,
+      "file": "view-6.png",
+      "digest": "6d4529763c1c9f172c77bb393285dce1a52b6d69a915d1379d65e4c9b950fae5",
+      "accessibility": "- main:\n  - heading \"Акценты\" [level=1]\n  - strong: 6/8\n  - group \"Акценты по долям\":\n    - button \"Акцент на доле 1\" [pressed]: \"1\"\n    - button \"Акцент на доле 2\": \"2\"\n    - button \"Акцент на доле 3\": \"3\"\n    - button \"Акцент на доле 4\" [pressed]: \"4\"\n    - button \"Акцент на доле 5\": \"5\"\n    - button \"Акцент на доле 6\": \"6\""
+    }
+  ],
+  "errors": [],
+  "browser": "158.0.8127.109",
+  "passed": true
+}

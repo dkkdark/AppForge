@@ -1,0 +1,57 @@
+{
+  "id": "interval-marks",
+  "purpose": "Read differences around a reference value",
+  "principle": "Align a pair of marks across a shared scale",
+  "context": "data chart tempo comparison SVG rhythm music intervals",
+  "mechanism": "Encode the distance in the same units as the text",
+  "alternative": "Numeric signed difference",
+  "accessibility": "Provide an accessible equivalent",
+  "performance": "Single retained vector",
+  "limits": "Linear range 0–100 only",
+  "variants": [
+    {
+      "radius": 5,
+      "stroke": 1
+    },
+    {
+      "radius": 9,
+      "stroke": 4
+    }
+  ],
+  "author": "AppForge Studio",
+  "version": 1,
+  "runtime": "html@1",
+  "dependencies": [],
+  "source": "Original study for AppForge",
+  "license": "MIT",
+  "plan": {
+    "steps": [
+      {
+        "id": "before",
+        "checks": [
+          {
+            "selector": "output",
+            "equals": "Before"
+          }
+        ]
+      },
+      {
+        "id": "change",
+        "action": "activate",
+        "selector": "button",
+        "checks": [
+          {
+            "selector": "circle",
+            "attribute": "cx",
+            "equals": "78"
+          },
+          {
+            "selector": "figcaption",
+            "equals": "+18"
+          }
+        ]
+      }
+    ],
+    "motion": false
+  }
+}

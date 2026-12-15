@@ -1,0 +1,64 @@
+{
+  "model": {
+    "object": "bar phase and distance to next downbeat",
+    "structure": "One rotation per bar. Lanes track time across a silence.",
+    "interaction": "Start, change tempo during play, follow phase to re-entry.",
+    "test": "Play until the first silent bar and follow the hand without audio.",
+    "falsifier": "If the player must count tiny dashes for basic time the representation fails."
+  },
+  "thesis": "A rehearsal clock. Keep phase legible when the click disappears.",
+  "perception": "A musician can glance at the center for the beat and see the next crossing peripherally.",
+  "references": {
+    "korg": "Make transport easy to find by size, do not copy hardware",
+    "trainer": "Distinguish a silent bar from a stop by rhythm and line treatments",
+    "po": "Keep recurring controls in predictable positions",
+    "albers": "Separate display and settings through scale"
+  },
+  "composition": "Dial for phase, separate bank for setup",
+  "interaction": "Spatially stable start key, continuous dial and independent tempo keys",
+  "signature": "A broken inner track means a silent measure",
+  "restraint": "No additional charts or onboarding",
+  "colors": {
+    "body": "#251715",
+    "readout": "#ffe9bb",
+    "key": "#ffce57"
+  },
+  "typography": {
+    "beat": "Georgia bold italic",
+    "keys": "Helvetica Neue medium"
+  },
+  "geometry": "Concentric cycle and shallow key edges",
+  "materials": "Ink and enamel",
+  "imagery": "Original vector",
+  "motion": "One sweep per bar, discrete cue under reduce",
+  "responsive": "Stack at 850 px",
+  "components": {
+    "go": "Large keyed transport",
+    "tap": "Repeatable tap, separated from stop"
+  },
+  "trials": [
+    {
+      "image": "trials/0-390-composition.png",
+      "decision": "Strong task priority from small bright cursor and large matching key"
+    },
+    {
+      "image": "trials/1-390-composition.png",
+      "decision": "Daylight proof. Cursor merges with other dark marks."
+    }
+  ],
+  "rejected": "Light scheme hides the active cursor among ink ticks.",
+  "toolkit": "concept/toolkit.png",
+  "screen": "trials/0-1280-composition.png",
+  "boardRules": {
+    "dial": "Position represents elapsed phase, dot moves across ticks",
+    "controls": "Transport target remains in place"
+  },
+  "tools": [
+    {
+      "name": "Chrome",
+      "usedFor": "Original HTML and SVG study",
+      "license": "private render",
+      "cost": "No metered generation"
+    }
+  ]
+}

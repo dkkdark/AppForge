@@ -1,0 +1,5 @@
+{
+  "name": "forge-studio",
+  "interface": {"displayName":"Forge Studio"},
+  "plugins":[{"name":"appforge","source":{"source":"local","path":"./plugins/appforge"},"policy":{"installation":"AVAILABLE","authentication":"ON_INSTALL"},"category":"Productivity"}]
+}

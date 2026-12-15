@@ -1,0 +1,52 @@
+{
+  "id": "phase-lens",
+  "purpose": "Compare phase offsets in a periodic signal",
+  "principle": "Keep the origin stable while shifting phase",
+  "context": "Canvas procedural graphics spatial sound waves music signal rhythm",
+  "mechanism": "Sample a sinusoid at fixed intervals",
+  "alternative": "SVG path",
+  "accessibility": "Live textual phase relation",
+  "performance": "Redraw only on input",
+  "limits": "Schematic signal only",
+  "variants": [
+    {
+      "cycles": 2,
+      "offset": 45
+    },
+    {
+      "cycles": 4,
+      "offset": 90
+    }
+  ],
+  "author": "AppForge Studio",
+  "version": 1,
+  "runtime": "html@1",
+  "dependencies": [],
+  "source": "Original study for AppForge",
+  "license": "MIT",
+  "plan": {
+    "steps": [
+      {
+        "id": "before",
+        "checks": [
+          {
+            "selector": "output",
+            "equals": "Before"
+          }
+        ]
+      },
+      {
+        "id": "change",
+        "action": "activate",
+        "selector": "button",
+        "checks": [
+          {
+            "selector": "output",
+            "equals": "After"
+          }
+        ]
+      }
+    ],
+    "motion": false
+  }
+}

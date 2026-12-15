@@ -1,0 +1,188 @@
+{
+  "who": "runtime_forward",
+  "source": "bc632e56577c0062e9797798b0530620186d9b90585915fc0450d44387f1d3b9",
+  "checks": [
+    {
+      "label": "Accent off, press visually unselected beat 1, accent 1 is selected",
+      "pass": true,
+      "details": {
+        "first": "false",
+        "after": "true",
+        "accent": "true",
+        "fifth": "true"
+      }
+    },
+    {
+      "label": "PCM for 3/4 at 200 bpm, 2 audible bars, 1 silent, then return, stop",
+      "pass": true,
+      "details": [
+        {
+          "at": 0.04610416666666667,
+          "peak": 0.3099210858345032
+        },
+        {
+          "at": 0.34625,
+          "peak": 0.17964480817317963
+        },
+        {
+          "at": 0.6461041666666667,
+          "peak": 0.3099210858345032
+        },
+        {
+          "at": 0.9461041666666666,
+          "peak": 0.3099210858345032
+        },
+        {
+          "at": 1.24625,
+          "peak": 0.17964479327201843
+        },
+        {
+          "at": 1.5461041666666666,
+          "peak": 0.3099210858345032
+        },
+        {
+          "at": 2.7461041666666666,
+          "peak": 0.3099210858345032
+        },
+        {
+          "at": 3.04625,
+          "peak": 0.17964479327201843
+        },
+        {
+          "at": 3.3461041666666667,
+          "peak": 0.3099210858345032
+        }
+      ]
+    },
+    {
+      "label": "Reload retained custom gap, bpm, meter, accent without running",
+      "pass": true,
+      "details": [
+        "Начать",
+        "200",
+        "2",
+        "3/4",
+        "true"
+      ]
+    },
+    {
+      "label": "Change tempo during playback, then mute while visuals run",
+      "pass": true,
+      "details": [
+        {
+          "at": 0.04610416666666667,
+          "peak": 0.3099210858345032
+        },
+        {
+          "at": 0.34625,
+          "peak": 0.17964480817317963
+        },
+        {
+          "at": 0.7461041666666667,
+          "peak": 0.3099210858345032
+        },
+        {
+          "at": 1.1461041666666667,
+          "peak": 0.3099210858345032
+        },
+        {
+          "at": 1.54625,
+          "peak": 0.17964480817317963
+        }
+      ]
+    },
+    {
+      "label": "Reload while running resets and retains mute",
+      "pass": true
+    },
+    {
+      "label": "Help dialog returns focus on escape",
+      "pass": true
+    },
+    {
+      "label": "Keyboard boundary values",
+      "pass": true,
+      "details": {
+        "low": "30",
+        "high": "240"
+      }
+    },
+    {
+      "label": "Corrupt persisted state returns to usable defaults",
+      "pass": true
+    },
+    {
+      "label": "Failed save shows feedback",
+      "pass": true
+    },
+    {
+      "label": "Audio unavailable leaves stopped with feedback",
+      "pass": true
+    },
+    {
+      "label": "Navigate away and return stopped",
+      "pass": true
+    },
+    {
+      "label": "Layout 320",
+      "pass": true,
+      "details": {
+        "vw": 320,
+        "sw": 320,
+        "right": 304
+      }
+    },
+    {
+      "label": "Layout 360",
+      "pass": true,
+      "details": {
+        "vw": 360,
+        "sw": 360,
+        "right": 342
+      }
+    },
+    {
+      "label": "Layout 760",
+      "pass": true,
+      "details": {
+        "vw": 760,
+        "sw": 760,
+        "right": 722
+      }
+    },
+    {
+      "label": "Layout 790",
+      "pass": true,
+      "details": {
+        "vw": 790,
+        "sw": 790,
+        "right": 750.5
+      }
+    },
+    {
+      "label": "Layout 820",
+      "pass": true,
+      "details": {
+        "vw": 820,
+        "sw": 820,
+        "right": 779
+      }
+    },
+    {
+      "label": "Layout 1024",
+      "pass": true,
+      "details": {
+        "vw": 1024,
+        "sw": 1024,
+        "right": 972.796875
+      }
+    },
+    {
+      "label": "Source remained unchanged",
+      "pass": true
+    }
+  ],
+  "errors": [],
+  "version": "158.0.8127.109",
+  "passed": true
+}

@@ -1,0 +1,2255 @@
+const fs = require('node:fs'),
+  path = require('node:path'),
+  { randomUUID, randomInt } = require('node:crypto')
+const { PNG } = require('pngjs')
+const {
+  assert,
+  inside,
+  read,
+  write,
+  files,
+  hash,
+  snapshot,
+  withImages,
+  png,
+} = require('./files')
+const { checkLive, live } = require('./contracts')
+const visual = require('./visual')
+const choice = require('./choice')
+const studio = require('./studio')
+const editorial = require('./editorial')
+const aesthetics = require('./aesthetic')
+const transfer = require('./transfer')
+const { similarity, signature: features, colors } = require('./signals')
+const lab = require('./lab')
+const games = require('./games')
+const gameUi = require('./game-ui')
+const readings = require('./reading-list')
+const direction = require('./direction')
+const previewFirst = (s) => s.preview === 'quick' || s.game?.previewFirst
+const isFast = (s) => s.preview === 'fast'
+const documentation =
+  '\nWrite project documentation, research and reviews in English. Preserve product localization and original evidence. Build preliminary designs from editable sources (HTML/CSS/Canvas/WebGL/SVG/Blender/design files) rendered cleanly to PNG.\n'
+const quality = require('./quality'),
+  benchmarks = require('./benchmarks')
+const { inspect, scanSource } = require('./inspect')
+const surface = require('./surface')
+const godot = require('./godot')
+const { sample } = require('./atelier')
+const base = path.resolve(__dirname, '..')
+const judges = ['art', 'technical', 'experience', 'finish']
+const distinct = (items) => new Set(items).size === items.length
+const same = (a, b) => JSON.stringify(a) === JSON.stringify(b)
+const digest = (folder) => hash(JSON.stringify(files(folder)))
+const slug = (s) => /^[a-zA-Z0-9_-]+$/.test(s)
+const roleOf = (id) => id.split('-')[0]
+const ids = (s) => s.discovery.journeys.map((j) => j.id)
+function start(root, brief, options = {}) {
+  const game = games.route(brief, options)
+  const prescribed = Object.keys(options.lockedRules || {}).length > 0
+  const {
+    scope = 'product',
+    preview = game || prescribed ? 'quick' : 'fast',
+    directions = 2,
+    rounds = 2,
+    manual = scope === 'product' || (scope === 'design' && !!game),
+    fixedMark = false,
+    resources = [],
+  } = options
+  assert(
+    ['fast', 'quick', 'full'].includes(preview),
+    'Use preview fast, quick or full',
+  )
+  assert(
+    !prescribed || preview !== 'fast',
+    'Use preview quick or full with lockedRules',
+  )
+  assert(typeof manual === 'boolean', 'manual must be a boolean')
+  assert(
+    ['product', 'edit', 'design'].includes(scope) &&
+      Number.isInteger(directions) &&
+      directions >= 2 &&
+      directions <= 6,
+    'Use product, design or edit, and 2–6 authors',
+  )
+  assert(
+    Number.isInteger(rounds) && rounds >= 0 && rounds <= 8 && brief.trim(),
+    'Invalid brief or revision budget',
+  )
+  assert(
+    Array.isArray(resources) &&
+      resources.every((r) => typeof r.name === 'string' && r.capability),
+    'Supply tool names and capabilities only',
+  )
+  for (const [id, d] of Object.entries(options.lockedRules || {})) {
+    assert(
+      /^bind-[1-9]\d*$/.test(id),
+      'Name each fixed reference assignment bind-N',
+    )
+    checkLive('bind', d, true, false)
+  }
+  const expand = options.expand === true
+  assert(
+    !expand || (scope === 'edit' && !prescribed && !manual),
+    'Use expand only to deepen an existing approved product in edit scope',
+  )
+  if (prescribed)
+    assert(
+      Array.from({ length: directions }, (_, i) => 'bind-' + (i + 1)).every(
+        (k) => Object.hasOwn(options.lockedRules, k),
+      ),
+      'Provide each explicit assignment or use independent synthesis',
+    )
+  fs.mkdirSync(root)
+  const fast = scope !== 'edit' && preview === 'fast'
+  const s = {
+    protocol: 'appforge/1',
+    owner: 'invoking session',
+    studio: true,
+    ...(scope !== 'edit' ? { preview } : {}),
+    editablePreviews: scope !== 'edit',
+    editorial: fast ? false : scope !== 'edit' || expand,
+    ...(expand ? { expand: true } : {}),
+    ...(!fast && !prescribed && (scope !== 'edit' || expand)
+      ? { standard: game ? 'game' : 'web' }
+      : {}),
+    visual: !fast && !prescribed && scope !== 'edit',
+    identities: {},
+    bindings: {},
+    ...(!fast && !prescribed ? { atlases: {} } : {}),
+    ...(fast ? { refinements: {}, preChoiceRetries: 0 } : {}),
+    lockedRules: options.lockedRules || {},
+    fixedMark: fixedMark === true,
+    brief,
+    game,
+    scope,
+    directions,
+    rounds,
+    resources,
+    manual,
+    stage: 'discover',
+    pending: ['discover'],
+    round: 0,
+    log: [],
+    concepts: {},
+    reviews: {},
+    history: [],
+    makers: {},
+  }
+  write(path.join(root, 'session.json'), s)
+  return status(s)
+}
+function load(root) {
+  const s = read(path.join(root, 'session.json'))
+  assert(s.protocol === 'appforge/1', 'Unsupported run')
+  let prev = ''
+  for (const e of s.log) {
+    assert(
+      e.previous === prev && digest(inside(root, e.dir)) === e.digest,
+      'Evidence changed: ' + e.dir,
+    )
+    prev = hash(JSON.stringify(e))
+  }
+  assert((s.head || '') === prev, 'Incomplete journal')
+  return s
+}
+function status(s) {
+  const showDecisions =
+    ['choice', 'design-ready', 'complete'].includes(s.stage) ||
+    (s.expand && s.stage === 'plan')
+  return {
+    stage: s.stage,
+    pending: s.pending,
+    round: s.round,
+    best: s.best?.source,
+    blockers: s.blockers,
+    remaining: s.rounds - s.round,
+    ...(s.standard && s.editor?.transfers && showDecisions
+      ? { improvements: benchmarks.summary(s) }
+      : {}),
+    ...(isFast(s) && s.field?.inferredImprovement && showDecisions
+      ? { inferredImprovement: s.field.inferredImprovement }
+      : {}),
+    ...(s.editor?.releasePlan && showDecisions
+      ? { releasePlan: s.editor.releasePlan }
+      : {}),
+    ...choice.display(s),
+  }
+}
+function next(s, stage, tasks = [stage]) {
+  s.stage = stage
+  s.pending = tasks
+}
+function pack(root, folder) {
+  const s = load(root)
+  assert(s.pending.length && s.stage !== 'choice', 'No active assignments')
+  const out = path.resolve(folder)
+  assert(
+    !out.startsWith(root + path.sep),
+    'Keep assignments outside the journal',
+  )
+  fs.mkdirSync(out)
+  return Object.fromEntries(
+    s.pending.map((id) => [
+      id,
+      require('./pack').save(packet(root, id, s), path.join(out, id)),
+    ]),
+  )
+}
+const archetypeBlueprints = {
+  'monumental-poster':
+    'Use the lettering itself as the main spatial structure. Interleave content and the first action with it. Avoid a separate branding strip.',
+  'direct-catalog-shelf':
+    'Open inside the live task. Put an actionable choice, form, or collection first. Let the content determine how many items and columns belong here.',
+  'centered-stage':
+    'Organize interaction around one central object. Use its own features for controls. Make it usable on a phone without adding a conventional header or hero.',
+  'full-bleed-immersion':
+    'Fill the opening view with a scene. Position the action and typography in its natural negative space. Compose an independent portrait crop.',
+  'chromatic-blocks':
+    'Use edge-to-edge fields whose size and meaning change with the task. Avoid the conventional copy-and-image split and spanning navbar.',
+  'architectural-grid':
+    'Let task priorities determine unequal spans and shared alignments. Vary density and reading order across breakpoints. Avoid a collection of identical panels.',
+}
+function fastPacket(root, id, s) {
+  const role = roleOf(id)
+  const concept =
+    role === 'jury' &&
+    Object.values(s.ballot).every((v) => v.startsWith('author-'))
+  const schema = live(role, true, concept, false, null, editorial.spec(s))
+  const context = { brief: s.brief, scope: s.scope, product: s.discovery }
+  // Keep the common brief, but never leak another designer's direction to an author or jury.
+  if (s.discovery && role !== 'research') {
+    context.product = { ...s.discovery }
+    delete context.product.worldSeeds
+  }
+  if (role === 'discover') {
+    context.directions = s.directions
+    context.tools = s.resources
+  } else if (role === 'research') {
+    context.directions = s.directions
+    context.tools = s.resources
+  } else if (role === 'author') {
+    const index = Number(id.split('-')[1]) - 1
+    context.worldSeed =
+      s.discovery.worldSeeds[index % s.discovery.worldSeeds.length]
+    context.layoutBlueprint =
+      archetypeBlueprints[context.worldSeed.compositionArchetype] || ''
+    context.inquiry =
+      s.inquiry ||
+      s.field.investigations[index % s.field.investigations.length]
+    context.categoryDefault = s.field.categoryDefault
+    context.inferredImprovement = s.field.inferredImprovement
+    context.editorial = s.discovery.editorial
+    context.references = s.field.references
+    if (s.rework?.[id]) context.revision = s.rework[id]
+    context.tools = s.resources
+  } else if (role === 'jury') {
+    context.candidates = s.publicViews
+    context.sequence = ['screen', 'toolkit', 'mobile', 'secondary']
+    context.diagnostics = s.similarity
+    context.inspection = s.inspection
+    context.categoryDefault = s.field?.categoryDefault
+    context.inferredImprovement = s.field?.inferredImprovement
+    if (s.priorDefects) context.priorDefects = s.priorDefects
+  } else if (role === 'build') {
+    context.selected = s.selected
+    if (s.explicitChoice) context.userChoice = s.explicitChoice
+    context.refinements = s.refinements?.[s.selectedId] || []
+    context.inferredImprovement = s.field?.inferredImprovement
+    context.editorial = s.discovery?.editorial
+    if (Object.keys(s.reviews || {}).length) context.reviews = s.reviews
+    if (s.candidate?.source) context.previous = s.candidate.source
+    context.tools = s.resources
+  } else if (role === 'art') {
+    context.selected = s.selected
+    context.candidate = s.candidate
+    context.visual = s.candidate.visual
+    context.refinements = s.refinements?.[s.selectedId] || []
+  } else if (role === 'technical') {
+    context.candidate = s.candidate
+    context.inferredImprovement = s.field?.inferredImprovement
+    context.editorial = s.discovery?.editorial
+  }
+  const fastPrompt = {
+    discover:
+      '# Fast Studio Architect\nRead skills/aesthetic-studio/modern-craft.md. Define the product purpose, journeys, surfaces, targets, and appCompleteness (a FULL standalone v1.0 application with >= 3 complete coreFlows, >= 3 realViews/drawers/routes, >= 5 realistic items/records, and real persistence—NEVER a 1-page demo or concept mockup!). Generate at least ' +
+      s.directions +
+      ' worldSeeds. Specify different entry actions, focal subjects, reading orders and mobile arrangements in signatureObject. Keep event facts and required fields identical in content. Derive color from subject evidence, never from a preset hue list. Use distinct worldSeeds with DIFFERENT compositionArchetypes (strictly from the 6 non-split-hero enum values!) and DIFFERENT groundModes (never warm-beige!), varied brandMarkStyles (prefer pure stylized typographic wordmarks or full-width mastheads over tiny icon+text pairs), and compact editorial decisions. Return schema-valid JSON only.',
+    research:
+      '# Lean Domain & Contemporary Design Researcher\nWork quickly and ground ideas in real shipped examples. Inspect 2+ real contemporary websites/brands in this domain or design showcases (godly.website, siteinspire.com, awwwards.com, fontsinuse.com) to observe authentic wordmark restraint, bold photography/color grounds, and non-split-hero compositions without copying. Name the categoryDefault (generic AI-slop shell or split-hero cliché to reject), propose 1 high-impact inferredImprovement tied to a journey ID, and give each studio author a distinct creative angle. Return schema-valid JSON only.',
+    author:
+      '# Independent Studio Designer (1-Pass)\nRead skills/aesthetic-studio/modern-craft.md. Treat these principles as creative springboards—and obey every hard anti-slop gate (enforced programmatically at submission!):\n' +
+      '- HARD GATE 1 (FOLLOW data.layoutBlueprint STRICTLY): Follow the spatial relationships in data.layoutBlueprint. Invent the proportions and first action for this product. Preserve product.content. NEVER produce the cliché [top navbar] + [left H1/CTA | right illustration] + [divider + 3-row table] layout—2-column split heroes contradicting your archetype are rejected automatically!\n' +
+      '- HARD GATE 2 (NO DISPLAY ITALICS): Never use italic/oblique styling on display headlines or H1/H2 (unless the user brief explicitly requested italics). Keep headings crisp and upright.\n' +
+      '- HARD GATE 3 (NO DEMO/CONCEPT COPY): Design a real, authentic shipped product—NEVER write "Concept shop", "Illustrative prices", "Demo only", "Placeholder", or "Coming soon" anywhere.\n' +
+      '- HARD GATE 4 (OBEY brandMarkStyle — NO TINY ICON + NAME STAMPING): Follow data.worldSeed.brandMarkStyle strictly. Use one identity gesture. Avoid pairing an icon and a name, repeating the title as a logo, terminal dot ornaments, arrow suffixes on action buttons, duplicated badges and generic helper slogans. Preserve supplied marks.\n' +
+      '- HARD GATE 5 (NO CLICHÉ PALETTES): Avoid lazy warm/blush beige (#F4F2ED / #F8F5F4), purple-glow dark slate, AND cobalt-blue + acid-lime green clichés. Cite the actual origin of the dominant color and accent in your thesis. Avoid default dark/lime or white/royal-blue pairs.\n' +
+      '- Real Studio Craft: Build editable HTML/CSS (loaded web fonts, real lighting/refraction, Canvas/WebGL/Three.js, Blender 3D, or bold authorized photography) inside editable/ and render 4 distinct crisp PNGs: screen (desktop), mobile (portrait reflow, width < height), secondary (real multi-step app view/flow), and toolkit (wordmark/identity + type scale + controls in rest/hover/pressed/focus states + material detail). Run forge.js inspect-board screen.png before submitting. Return schema-valid JSON only.',
+    jury:
+      '# Blind Creative Director Jury\nRead skills/aesthetic-studio/modern-craft.md. Inspect the 4 anonymous views per option (screen, toolkit, mobile, secondary) plus diagnostics and inspection anti-slop signals.\n' +
+      '- Compare every pair with color mentally removed. In layoutDiversityEvidence describe relative positions of identity, title, first action, visual, repeated controls and their mobile order. Check details for reused CTA shapes, arrows, decorative periods, brand lockups, slogans, badges and palette defaults. Compare the same user task, including event facts.\n' +
+      '- Judge 5 pillars: layoutDiversityPassed (CRITICAL: fail immediately if A and B share the same split-hero/top-bar wireframe or high coarseLayout+colorOverlap!), antiSlopPassed (reject display italics, warm/blush beige defaults, purple-glow glass, cream+dark-rail+flat-clipart, demo/concept disclaimers, or tiny-icon stamping), craftCohesion (authentic, original modern studio craft), taskClarity (desktop + mobile), and distinctPremises.\n' +
+      '- ANTI-LOOP RULE: Put ONLY true showstoppers in blockingDefects. Put minor copy/spacing polish in refinements (forwarded to build, never triggering a redraw). If priorDefects is present, verify those fixes instead of inventing new nitpicks. Return schema-valid JSON only.',
+    build:
+      '# Fast Studio Production Engineer\nBuild a COMPLETE, REAL, SHIPPABLE v1.0 APPLICATION—NEVER a 1-screen demo, landing-page mockup, or clickable prototype!\n' +
+      '- Keep action labels free of arrow suffixes, headings free of decorative dots, and identity free of default icon/name pairs.\n' +
+      '- Preserve data.selected craft (compositionArchetype, groundMode, brandTreatment, loaded typography with ZERO display italics, bespoke controls, and real visual polish).\n' +
+      '- Implement EVERY coreFlow and realView in data.product.appCompleteness with >= minRealItems realistic items, real client-side persistence across page reloads (e.g., localStorage + URL/view routing), real form validation, empty/error states, search/filtering/editing, data.refinements, and data.inferredImprovement.\n' +
+      '- ZERO demo/concept/illustrative disclaimers, ZERO alert() calls, ZERO dead href="#" links, ZERO TODO stubs (enforced programmatically!).\n' +
+      '- Run forge.js probe on the final build at desktop and mobile widths testing >= 3 distinct asserted interactive flows (including state persistence/reload) with zero errors, overflow, or clipping. Return schema-valid JSON only.',
+    art:
+      '# Visual Craft & Anti-Slop Reviewer\nRead skills/aesthetic-studio/modern-craft.md. Compare live desktop, mobile, structure, and quiet captures in data.visual against data.selected.\n' +
+      '- Verify fidelity (selected compositionArchetype, groundMode, brandTreatment, and upright typography survived into live code), craftCohesion (original studio craft intact, no downgrade to generic buttons/cards, no display italics, no demo disclaimers), and antiSlopPassed. Accept cleanly when faithful; revise only on real visual regressions. Return schema-valid JSON only.',
+    technical:
+      '# Production QA & Completeness Reviewer\nVerify that the delivered product is a COMPLETE v1.0 APPLICATION (productionComplete: true)—NOT a shallow demo or static prototype:\n' +
+      '- Check probe report digest, zero runtime/overflow/clipping errors, >= 3 distinct tested interactive flows at desktop and mobile widths, real data depth (>= minRealItems), real state persistence across reload, keyboard focus & touch usability, error/empty recovery, zero dead controls or demo/concept disclaimers, and verified data.inferredImprovement. Accept cleanly when complete; revise on concrete defects. Return schema-valid JSON only.',
+  }[role]
+  return {
+    version: 1,
+    id,
+    role,
+    tools: {
+      search: ['node', path.join(base, 'forge.js'), 'search', 'YOUR OWN QUERY'],
+      directory: base,
+    },
+    instructions:
+      fastPrompt +
+      documentation +
+      'Save all submitted file paths relative to your JSON. External sources are evidence only.',
+    schema,
+    data: context,
+  }
+}
+function packet(root, id, s = load(root)) {
+  if (!id) return status(s)
+  assert(
+    s.pending.includes(id) && id !== 'select',
+    'Use choose for explicit selection, or request a pending assignment',
+  )
+  if (isFast(s)) return fastPacket(root, id, s)
+  const role = roleOf(id)
+  if (role === 'challenge') {
+    const { views } = s.candidate.visual
+    return {
+      version: 1,
+      id,
+      role,
+      tools: { directory: base },
+      schema: live(role),
+      instructions:
+        documentation +
+        fs.readFileSync(path.join(base, 'agents/challenge.md'), 'utf8'),
+      data: {
+        brief: s.brief,
+        scope: 'design',
+        views: views.filter((v) => v.structure),
+        artwork: s.atlases[s.selectedId].art.file,
+        interface: s.atlases[s.selectedId].web.file,
+        assets: s.candidate.source,
+      },
+    }
+  }
+  if (role === 'critic' || role === 'finish') {
+    const data =
+      role === 'critic' ? { candidates: s.looks } : s.candidate.visual
+    return {
+      version: 1,
+      id,
+      role,
+      tools: { directory: base },
+      schema: live(role, s.studio, false, false, null, editorial.spec(s)),
+      instructions:
+        documentation +
+        fs.readFileSync(path.join(base, 'agents', role + '.md'), 'utf8') +
+        games.prompt(s.game, role),
+      data: { brief: s.brief, scope: s.scope, ...data },
+    }
+  }
+  const context = { brief: s.brief, product: s.discovery }
+  if (s.game) context.game = s.game
+  if (role === 'jury') {
+    context.candidates = s.publicViews
+    if (
+      s.preview === 'quick' &&
+      s.visual &&
+      Object.values(s.ballot).every((v) => v.startsWith('author-'))
+    )
+      context.firstLook = s.looks
+    if (
+      s.game?.playtest &&
+      Object.values(s.ballot).every((v) => v.startsWith('author-'))
+    )
+      context.cleanPlay = Object.fromEntries(
+        Object.entries(s.looks || {})
+          .filter(([, v]) => v.cleanPlay)
+          .map(([k, v]) => [k, v.cleanPlay]),
+      )
+    if (!s.game) context.references = s.field?.references
+  } else {
+    context.fieldwork = s.field
+    if (
+      s.studio &&
+      s.selectedId &&
+      !['aesthetic', 'bind', 'identity', 'maker', 'author'].includes(role)
+    )
+      context.identity = s.identities[s.selectedId]
+    if (['craft', 'plan', 'build', 'edit', ...judges].includes(role)) {
+      context.selected = s.selected
+      if (s.explicitChoice && ['craft', 'plan', 'build', 'edit'].includes(role))
+        context.userChoice = s.explicitChoice
+      context.components = s.makers?.[s.selectedId]
+    }
+    if (['plan', 'build', 'edit', ...judges].includes(role))
+      context.craft = s.craft
+    if (['build', 'edit', ...judges].includes(role)) context.plan = s.plan
+    if (judges.includes(role) || role === 'edit')
+      context.candidate = s.candidate
+    if (role === 'edit')
+      Object.assign(context, {
+        reviews: s.reviews,
+        blockers: s.blockers,
+        remaining: s.rounds - s.round,
+      })
+    if (role === 'build')
+      Object.assign(context, {
+        revision: s.edit,
+        previous: s.candidate?.source,
+        incumbent: s.best?.source,
+      })
+    if (
+      [
+        'research',
+        'editor',
+        'aesthetic',
+        'identity',
+        'maker',
+        'author',
+        'craft',
+        'plan',
+        'build',
+      ].includes(role)
+    )
+      context.tools = s.resources
+  }
+  const concept =
+    role === 'jury' &&
+    Object.values(s.ballot).every((v) => v.startsWith('author-'))
+  const bound = role === 'art' ? s.selected?.transfer : s.bindings?.[id]
+  const inventory =
+    s.atlases && s.scope !== 'edit' ? s.discovery?.inventory || {} : null
+  const schema = live(
+    role,
+    s.studio,
+    concept,
+    !!bound,
+    inventory,
+    editorial.spec(s),
+  )
+  if (s.editorial && s.editor && (role !== 'jury' || concept)) {
+    context.editorial =
+      role === 'jury' ? editorial.publicBrief(s) : s.editor.needs
+    if (concept) context.inspection = s.inspection
+    if (['aesthetic', 'identity', 'maker', 'author'].includes(role))
+      context.revision = s.rework?.[id.replace(/^[a-z]+-/, 'author-')]
+  }
+  if (role === 'research' && !s.atlases) context.lockedRules = s.lockedRules
+  if (inventory && ['craft', 'plan', 'build', 'edit', ...judges].includes(role))
+    context.atlas = s.atlases[s.selectedId]
+  if (role === 'craft' && s.scope === 'design')
+    schema.properties.method = { enum: ['board'] }
+  context.scope = s.scope
+  context.fixedMark = !!s.fixedMark
+  if (s.studio && concept)
+    context.sequence = [
+      'screen',
+      'toolkit',
+      'mobile',
+      'structure',
+      'secondary',
+      'identity',
+      'trialA',
+      'trialB',
+      ...(s.atlases ? ['original component atlas'] : []),
+      ...editorial.sequence(s),
+      ...(s.game?.ui ? ['setup after action', 'outcome after action'] : []),
+      previewFirst(s)
+        ? 'concept art only, no executable trials before selection'
+        : s.game?.playtest &&
+            /^godot$/i.test(s.game.engine) &&
+            s.scope === 'product'
+          ? 'native study when available: start, miss, recovery, success, then extra pairs'
+          : 'optional mechanism pairs',
+    ]
+  if (s.scope === 'design' && role === 'art') context.designReview = true
+  if (['aesthetic', 'bind', 'identity', 'author', 'maker'].includes(role)) {
+    if (s.atlases && role !== 'aesthetic')
+      context.atlas = s.atlases[id.replace(/^(identity|maker)-/, 'author-')]
+    if (role === 'bind') context.lockedRules = s.lockedRules?.[id]
+    if (role !== 'bind')
+      context.binding =
+        s.bindings?.[id.replace(/^(identity|maker)-/, 'author-')]
+    if (s.studio && role !== 'identity')
+      context.identity = s.identities[id.replace('maker-', 'author-')]
+    if (role === 'author') context.components = s.makers[id]
+    if (s.game?.ui) context.interfaceGoals = s.editor?.interfaceGoals
+    if (role === 'maker' && previewFirst(s)) {
+      context.approvedDesign = s.selected
+      context.userChoice = s.explicitChoice
+    }
+    if (s.preview && s.atlases) context.medium = direction.medium(s, id)
+    const index = Number(id.split('-')[1]) - 1
+    const refs = s.field.references,
+      questions = [
+        ...s.discovery.specializations.map((x) => x.investigate),
+        ...s.field.decisions,
+        ...s.field.opportunities,
+      ]
+    const assignment = s.field.investigations?.[index]
+    context.inquiry =
+      s.inquiry || assignment?.question || questions[index % questions.length]
+    context.experiment = assignment?.test
+    if (assignment) {
+      const ids = new Set(assignment.sourceIds)
+      if (s.standard)
+        for (const p of s.field.products)
+          if (ids.has(p.entry) || ids.has(p.inside)) {
+            ids.add(p.entry)
+            ids.add(p.inside)
+          }
+      context.fieldwork = {
+        ...s.field,
+        investigations: [assignment],
+        references: refs.filter((r) => ids.has(r.id)),
+      }
+    } else context.fieldwork = { ...s.field, investigations: [] }
+    context.startWith =
+      assignment?.sourceIds[0] ||
+      context.binding?.mark.sourceId ||
+      refs[index % refs.length].id
+    if (role === 'author')
+      schema.properties.references.propertyNames = {
+        enum: context.fieldwork.references.map((r) => r.id),
+      }
+  }
+  if (role === 'build' && s.selected?.layerTrace)
+    schema.properties.boardTrace.required = [
+      ...Object.keys(s.selected.transfer || s.selected.layerTrace),
+      ...Object.keys(s.selected.applications || {}),
+      ...s.makers[s.selectedId].experiments.map((e) => e.element),
+    ].filter((k, i, a) => a.indexOf(k) === i)
+  if (role === 'research')
+    schema.properties.investigations.minItems = s.directions
+  if (role === 'jury') {
+    const labels = Object.keys(s.ballot)
+    schema.properties.choice = { enum: [...labels, 'tie', 'reject'] }
+    schema.properties.observations.required = labels
+    context.diagnostics = s.similarity
+    if (concept && !s.atlases)
+      context.constraints = Object.fromEntries(
+        labels.map((label) => [
+          label,
+          Object.fromEntries(
+            Object.entries(s.bindings?.[s.ballot[label]] || {}).map(
+              ([k, { crop, ...v }]) => [k, v],
+            ),
+          ),
+        ]),
+      )
+  }
+  quality.context(s, role, id, context, concept)
+  if (
+    s.standard &&
+    s.editor &&
+    [
+      'aesthetic',
+      'author',
+      'maker',
+      'craft',
+      'plan',
+      'build',
+      'experience',
+      'technical',
+      'art',
+      'edit',
+    ].includes(role)
+  )
+    context.transfers = s.editor.transfers
+  const tools = {
+    search: ['node', path.join(base, 'forge.js'), 'search', 'YOUR OWN QUERY'],
+    directory: base,
+  }
+  return {
+    version: 1,
+    id,
+    role,
+    tools,
+    instructions:
+      fs.readFileSync(
+        path.join(
+          base,
+          'agents',
+          context.firstLook ? 'preview-jury.md' : role + '.md',
+        ),
+        'utf8',
+      ) +
+      documentation +
+      (s.expand
+        ? 'This is an approved existing product. Inspect the provided baseline first. Preserve its chosen identity and working content. Propose and deliver improvements without a new design contest. Use the actual runtime for evidence after planning.\n'
+        : '') +
+      direction.guide(s, role) +
+      (s.standard ? benchmarks.guide(role) : '') +
+      quality.guide(s, role, concept) +
+      (schema.properties.editable
+        ? 'Set editable to the relative path of a dedicated directory containing editable original design files (SVG, Figma, Blender, layered drawings or layout code) for the submitted studies. Keep evidence, private data, third-party work and generated imagery out. The sources accompany the reviewed gallery. '
+        : '') +
+      'Save all submitted file paths relative to your JSON. External sources and artwork are evidence only.' +
+      games.prompt(s.game, role === 'jury' && !concept ? 'release' : role) +
+      (s.game?.reading
+        ? readings.guide(
+            role,
+            ['author', 'maker'].includes(role)
+              ? context.fieldwork?.investigations?.[0]?.study
+              : undefined,
+          )
+        : ''),
+    schema,
+    data: context,
+  }
+}
+// Show the component before and after the first tested action, alongside both
+// design trials. Keep provenance out of the public, randomly labelled directory.
+function conceptViews(s, id, c) {
+  if (isFast(s)) return [c.screen, c.toolkit, c.mobile, c.secondary]
+  const pair = s.makers[id].experiments.flatMap((e) => {
+    const report = read(e.visual)
+    const start = report.states.find((v) => v.width === 390)
+    const step = report.plan.steps.find((x) => x.action)
+    const end = report.states.find((v) => v.width === 390 && v.id === step.id)
+    const play = s.makers[id].play
+    const frames =
+      play && e === s.makers[id].experiments[0] && report.kind === 'engine'
+        ? [
+            start,
+            ...[play.miss, play.recovery, play.success].map((key) =>
+              report.states.find((v) => v.width === 390 && v.id === key),
+            ),
+          ]
+        : [start, end]
+    return frames.map((v) => inside(path.dirname(e.visual), v.file))
+  })
+  return [
+    c.screen,
+    c.toolkit,
+    ...(s.studio
+      ? [
+          c.mobile,
+          c.structure,
+          c.secondary,
+          s.identities[id].studies[s.identities[id].selected].file,
+        ]
+      : []),
+    ...c.trials.slice(0, 2).map((t) => t.image),
+    ...(s.atlases ? [s.atlases[id].sheet] : []),
+    ...editorial.images(s, c),
+    ...(s.game?.ui
+      ? [
+          c.gameArt.interfaceProof.setup.after,
+          c.gameArt.interfaceProof.outcome.after,
+        ]
+      : []),
+    ...pair,
+  ]
+}
+function ballot(root, s, choices) {
+  const pool = Object.entries(choices),
+    links = {},
+    views = {}
+  const key = randomUUID()
+  const stripped = new Map()
+  while (pool.length) {
+    const [id, images] = pool.splice(randomInt(pool.length), 1)[0],
+      label = String.fromCharCode(65 + pool.length)
+    links[label] = id
+    views[label] = images.map((image, i) => {
+      const file = path.join(root, 'blind', key, label + '-' + i + '.png')
+      fs.mkdirSync(path.dirname(file), { recursive: true })
+      const digest = hash(fs.readFileSync(image))
+      if (stripped.has(digest)) fs.copyFileSync(stripped.get(digest), file)
+      else {
+        fs.writeFileSync(file, PNG.sync.write(png(image), { deflateLevel: 3 }))
+        stripped.set(digest, file)
+      }
+      return file
+    })
+  }
+  s.similarity = []
+  const labels = Object.keys(views)
+  for (let i = 0; i < labels.length; i++)
+    for (let j = i + 1; j < labels.length; j++) {
+      const a = labels[i],
+        b = labels[j]
+      s.similarity.push({
+        a,
+        b,
+        ...(isFast(s) && links[a].startsWith('author-')
+          ? studio.contrastFast(views[a], views[b])
+          : s.studio && links[a].startsWith('author-')
+            ? studio.contrast(views[a], views[b])
+            : similarity(features(views[a][0]), features(views[b][0]))),
+      })
+    }
+  if (isFast(s) && links.A.startsWith('author-')) {
+    for (const v of s.similarity) {
+      const sa = s.concepts[links[v.a]]?.inspection?.surface
+      const sb = s.concepts[links[v.b]]?.inspection?.surface
+      if (sa && sb) {
+        v.surface = surface.compare(sa, sb)
+        if (v.surface.investigate) v.investigate = true
+      }
+    }
+    s.inspection = Object.fromEntries(
+      Object.entries(links).map(([label, id]) => [
+        label,
+        s.concepts[id].inspection,
+      ]),
+    )
+  } else if (s.studio && links.A.startsWith('author-'))
+    for (const v of s.similarity) {
+      quality.diagnose(s, links, v)
+      v.markOverlap = studio.overlap(
+        s.identities[links[v.a]].imprint,
+        s.identities[links[v.b]].imprint,
+      )
+      if (!s.fixedMark && v.markOverlap >= 0.8) v.investigate = true
+    }
+  if (s.editorial && links.A.startsWith('author-'))
+    s.inspection = Object.fromEntries(
+      Object.entries(links).map(([label, id]) => [
+        label,
+        s.concepts[id].inspection,
+      ]),
+    )
+  s.ballot = links
+  s.publicViews = views
+  if (s.visual && links.A.startsWith('author-')) {
+    s.looks = visual.firstLook(
+      s,
+      path.join(root, 'blind', key),
+      s.preview === 'quick' ? stripped : undefined,
+    )
+    next(s, s.preview === 'quick' ? 'jury' : 'critic')
+  } else next(s, 'jury')
+  s.blindHash = digest(path.join(root, 'blind', key))
+}
+function choose(s, id) {
+  assert(Object.hasOwn(s.concepts, id), 'Unknown author')
+  s.selected = s.concepts[id]
+  s.selectedId = id
+  if (isFast(s)) {
+    if (s.scope === 'design') return next(s, 'design-ready', [])
+    return next(s, 'build')
+  }
+  if (
+    previewFirst(s) &&
+    s.scope === 'product' &&
+    !s.makers[id].experiments.length
+  )
+    return next(s, 'maker', [id.replace('author-', 'maker-')])
+  next(s, 'craft')
+}
+function begin(s, index) {
+  const role = isFast(s)
+    ? 'author'
+    : s.atlases
+      ? 'aesthetic'
+      : s.studio
+        ? 'bind'
+        : 'maker'
+  next(
+    s,
+    role,
+    index
+      ? [role + '-' + index]
+      : Array.from({ length: s.directions }, (_, i) => role + '-' + (i + 1)),
+  )
+}
+function retain(s, id) {
+  s.concepts = { [id]: s.concepts[id] }
+  s.makers = { [id]: s.makers[id] }
+  if (s.studio) s.identities = { [id]: s.identities[id] }
+  if (s.atlases) s.atlases = { [id]: s.atlases[id] }
+  if (s.bindings) s.bindings = s.bindings[id] ? { [id]: s.bindings[id] } : {}
+}
+function repeat(s) {
+  if (s.round >= s.rounds) {
+    s.blockers = ['Revision budget exhausted']
+    return next(s, s.best ? 'complete' : 'blocked', [])
+  }
+  s.round++
+  s.concepts = {}
+  s.makers = {}
+  s.identities = {}
+  s.bindings = {}
+  if (s.atlases) s.atlases = {}
+  delete s.rework
+  delete s.priorDefects
+  delete s.choiceWarnings
+  if (isFast(s)) {
+    s.preChoiceRetries = 0
+    s.refinements = {}
+  }
+  delete s.explicitChoice
+  delete s.inquiry
+  delete s.selected
+  delete s.plan
+  delete s.craft
+  delete s.edit
+  delete s.candidate
+  begin(s)
+}
+function admit(s, candidate) {
+  s.best = candidate
+  if (s.round < s.rounds) next(s, 'edit')
+  else next(s, 'complete', [])
+}
+function checkVisualDefaults(scan) {
+  const issues = [
+    ...scan.brandIconStamps,
+    ...scan.splitHeroViolations,
+    ...scan.decorativeArrows,
+    ...scan.headingDots,
+  ]
+  assert(!issues.length, 'Revise the following design defaults: ' + issues.join(' | '))
+}
+function fastProposalDigest(d) {
+  return hash(
+    [d.screen, d.mobile, d.secondary, d.toolkit]
+      .filter(Boolean)
+      .map((f) => hash(png(f).data))
+      .join(''),
+  )
+}
+function acceptFast(s, role, id, d, source, dest, actor, root, archive) {
+  const journeyMap = (m) =>
+    assert(
+      ids(s).every((i) => Object.hasOwn(m, i)),
+      'Missing journey id',
+    )
+  if (role === 'discover') {
+    assert(
+      distinct(d.journeys.map((j) => j.id)) &&
+        d.journeys.every((j) => slug(j.id)),
+      'Unique journey IDs required',
+    )
+    assert(
+      d.surfaces.every((item) => d.targets.some((t) => t.surface === item)),
+      'Map all surfaces explicitly',
+    )
+    assert(
+      d.worldSeeds.length >= s.directions &&
+        distinct(d.worldSeeds.map((w) => w.movement.trim().toLowerCase())) &&
+        distinct(
+          d.worldSeeds.map((w) => w.compositionArchetype.trim().toLowerCase()),
+        ) &&
+        distinct(d.worldSeeds.map((w) => w.groundMode.trim().toLowerCase())) &&
+        distinct(d.worldSeeds.map((w) => w.brandMarkStyle.trim().toLowerCase())),
+      'Provide distinct contemporary movements, compositionArchetypes, groundModes and brandMarkStyles for each direction',
+    )
+    assert(
+      d.worldSeeds.some((w) =>
+        ['pure-wordmark', 'oversized-masthead', 'corner-typographic-index'].includes(
+          w.brandMarkStyle,
+        ),
+      ),
+      'Include at least one wordmark-only / masthead brandMarkStyle (no icon beside brand name)',
+    )
+    s.discovery = d
+    write(path.join(dest, 'PRODUCT_UNDERSTANDING.json'), d)
+    s.blockers = d.targets.flatMap((t) => t.unavailable)
+    if (s.blockers.length) return next(s, 'blocked', [])
+    return next(s, 'research')
+  }
+  if (role === 'research') {
+    assert(
+      d.investigations.length >= s.directions &&
+        distinct(d.investigations.map((a) => a.question.trim().toLowerCase())),
+      'Independent inquiries required',
+    )
+    assert(distinct(d.references.map((r) => r.id)), 'Duplicate reference ID')
+    assert(
+      ids(s).includes(d.inferredImprovement.journey),
+      'Tie inferredImprovement to an actual journey ID',
+    )
+    d.references.forEach((r, i) => {
+      if (r.image) r.image = archive(r.image, 'reference-' + i + '.png', true)
+    })
+    s.field = d
+    write(path.join(dest, 'DOMAIN_INTELLIGENCE.json'), d)
+    return begin(s)
+  }
+  if (role === 'author') {
+    for (const name of ['screen', 'mobile', 'secondary', 'toolkit'])
+      d[name] = archive(d[name], name + '.png', true)
+    const sig = (f) => hash(png(f).data)
+    const ownSigs = [d.screen, d.mobile, d.secondary, d.toolkit].map(sig)
+    assert(distinct(ownSigs), 'Draw distinct screen, mobile, secondary and toolkit boards')
+    assert(
+      !Object.values(s.concepts).some((c) => sig(c.screen) === ownSigs[0]),
+      'Duplicate screen across directions',
+    )
+    const m = png(d.mobile)
+    assert(m.width < m.height, 'Supply a narrow portrait mobile composition')
+    const svg = d.screenSvg && inside(source, d.screenSvg)
+    if (svg) assert(fs.statSync(svg).size < 32 * 1024 * 1024, 'SVG too large')
+    const slotIdx = Number(id.split('-')[1]) - 1
+    const assignedSeed =
+      s.discovery.worldSeeds[slotIdx % s.discovery.worldSeeds.length]
+    assert(
+      d.designConcept.compositionArchetype === assignedSeed.compositionArchetype,
+      'Honor your assigned worldSeed.compositionArchetype (' +
+        assignedSeed.compositionArchetype +
+        ') instead of substituting another layout',
+    )
+    assert(
+      d.designConcept.brandMarkStyle === assignedSeed.brandMarkStyle,
+      'Honor your assigned worldSeed.brandMarkStyle (' +
+        assignedSeed.brandMarkStyle +
+        ')',
+    )
+    assert(
+      d.designConcept.groundMode === assignedSeed.groundMode,
+      'Honor the assigned groundMode (' + assignedSeed.groundMode + ')',
+    )
+    d.inspection = inspect(d.screen, svg)
+    delete d.screenSvg
+    if (d.inspection.defaultCombination && !d.intentionalDefault)
+      assert(
+        false,
+        'Default AI-slop visual combination detected (cream + dark rail + flat shell). Recompose around the actual subject or justify intentionalDefault.',
+      )
+    if (
+      d.inspection.findings.some((f) => f.pattern === 'cobalt-lime-cliche') &&
+      !d.intentionalDefault
+    )
+      assert(
+        false,
+        'Cliché cobalt-blue + acid-lime green palette detected. Choose a sophisticated, domain-authentic palette.',
+      )
+    const sourceScan = scanSource(d.editable, s.brief, {
+      archetype: assignedSeed.compositionArchetype,
+      brandMarkStyle: assignedSeed.brandMarkStyle,
+      fixedMark: s.fixedMark,
+    })
+    d.inspection.sourceScan = sourceScan
+    const hasSvgItalic = d.inspection.findings.some(
+      (f) => f.pattern === 'italic-serif-display',
+    )
+    if ((hasSvgItalic || sourceScan.displayItalics.length) && !d.intentionalDefault)
+      assert(
+        false,
+        'Display italic typography detected (' +
+          (sourceScan.displayItalics[0] || 'italic-serif-display') +
+          '). Remove prestige italics from display headings and re-render.',
+      )
+    checkVisualDefaults(sourceScan)
+    if (sourceScan.demoCopy.length)
+      assert(
+        false,
+        'Demo/prototype disclaimer copy detected (' +
+          sourceScan.demoCopy[0] +
+          '). Design a complete, real product without "Concept shop" or "Illustrative prices" footnotes.',
+      )
+    if (s.rework?.[id])
+      assert(
+        fastProposalDigest(d) !== s.rework[id].digest,
+        'Revise the rejected proposal before resubmitting',
+      )
+    write(path.join(dest, 'COLOR_DIRECTION.json'), {
+      roles: d.colors,
+      pairs: colors(d.colors),
+    })
+    write(path.join(dest, 'VISUAL_GRAMMAR.json'), {
+      movement: d.movement,
+      concept: d.designConcept,
+      interaction: d.signatureInteraction,
+      typography: d.typography,
+      antiSlopCheck: d.antiSlopCheck,
+      inspection: d.inspection,
+    })
+    s.concepts[id] = d
+    if (!s.pending.length)
+      ballot(
+        root,
+        s,
+        Object.fromEntries(
+          Object.entries(s.concepts).map(([k, c]) => [k, conceptViews(s, k, c)]),
+        ),
+      )
+    return
+  }
+  if (role === 'jury') {
+    assert(
+      digest(path.dirname(Object.values(s.publicViews)[0][0])) === s.blindHash,
+      'Ballot changed',
+    )
+    const labels = Object.keys(s.ballot)
+    assert(
+      [...labels, 'tie', 'reject'].includes(d.choice),
+      'Use ballot labels, tie or reject',
+    )
+    s.refinements ??= {}
+    const failed = []
+    const warnings = {}
+    for (const label of labels) {
+      const slotId = s.ballot[label]
+      const v = d.admission[label]
+      s.refinements[slotId] = v.refinements || []
+      const blockers = [...(v.blockingDefects || [])]
+      if (!v.antiSlopPassed)
+        blockers.push('Failed anti-slop check: ' + v.antiSlopEvidence)
+      if (!v.craftCohesion)
+        blockers.push('Weak craft cohesion: ' + v.craftEvidence)
+      if (!v.taskClarity) blockers.push('Unclear primary task at desktop or mobile')
+      if (v.decision === 'revise' || blockers.length) {
+        const msg = [...blockers, v.action].filter(Boolean).join('\n')
+        failed.push([slotId, label, msg])
+        warnings[slotId] = msg
+      }
+    }
+    const similarPairs = s.similarity.filter(studio.sameWireframe)
+    // A reviewer can spot clones beyond the pixel heuristics. For a known pair
+    // repair a member of that pair even when a third candidate also failed.
+    if (!similarPairs.length && !failed.length &&
+        (!d.distinctPremises || !d.layoutDiversityPassed)) {
+      const first = s.ballot[d.choice] ? d.choice : labels[0]
+      similarPairs.push({ a: first, b: labels.find((label) => label !== first) })
+    }
+    for (const pair of similarPairs) {
+      const prior = failed.find(([, label]) => label === pair.a || label === pair.b)
+      const redraw = prior ? prior[1] : d.choice === pair.b ? pair.a : pair.b
+      const reason = pair.structureOverlap === undefined
+        ? d.layoutDiversityEvidence
+        : 'structureOverlap=' + pair.structureOverlap +
+          ', polarityInvariantLayout=' + pair.polarityInvariantLayout +
+          ', mobile structureOverlap=' + pair.narrow?.structureOverlap
+      const correction = 'Repeated composition (' + reason +
+        '). Change the first action, placement of the main subject, and mobile reading order.'
+      if (prior) prior[2] += '\n' + correction
+      else failed.push([s.ballot[redraw], redraw, correction])
+      warnings[s.ballot[redraw]] = prior ? prior[2] : correction
+    }
+    // Hard cap: at most 1 automatic pre-choice repair round to eliminate infinite nitpick loops.
+    if (failed.length && (s.preChoiceRetries || 0) < 1 && s.round < s.rounds) {
+      s.preChoiceRetries = (s.preChoiceRetries || 0) + 1
+      s.round++
+      s.rework = {}
+      s.priorDefects = {}
+      const tasks = failed.map(([slotId, label, msg]) => {
+        s.priorDefects[label] = msg
+        s.rework[slotId] = {
+          correction: msg,
+          previous: s.concepts[slotId].screen,
+          ...(s.concepts[slotId].editable
+            ? { editable: s.concepts[slotId].editable }
+            : {}),
+          digest: fastProposalDigest(s.concepts[slotId]),
+        }
+        delete s.concepts[slotId]
+        return slotId
+      })
+      return next(s, 'author', tasks)
+    }
+    if ((!s.manual && similarPairs.length) ||
+        (d.choice === 'reject' && failed.length === labels.length)) {
+      s.blockers = failed.map(([, label, msg]) => label + ': ' + msg)
+      return next(s, 'blocked', [])
+    }
+    if (Object.keys(warnings).length) s.choiceWarnings = warnings
+    else delete s.choiceWarnings
+    delete s.priorDefects
+    const selected = s.ballot[d.choice]
+    if (s.manual) {
+      choice.present(s, dest, similarPairs.length ? undefined : selected)
+      return next(s, 'choice', ['select'])
+    }
+    return choose(s, selected || s.ballot.A)
+  }
+  if (role === 'build') {
+    journeyMap(d.implemented)
+    if (d.blocked.length) {
+      s.blockers = d.blocked
+      return next(s, 'blocked', [])
+    }
+    const dir = inside(source, d.source)
+    d.source = path.join(dest, 'product')
+    const tree = snapshot(dir, d.source)
+    inside(d.source, d.entry)
+    const prodScan = scanSource(d.source, s.brief, {
+      production: true,
+      archetype: s.selected.designConcept.compositionArchetype,
+      brandMarkStyle: s.selected.designConcept.brandMarkStyle,
+      fixedMark: s.fixedMark,
+    })
+    checkVisualDefaults(prodScan)
+    assert(
+      !prodScan.demoCopy.length,
+      'Demo/prototype copy found in product build (' +
+        prodScan.demoCopy[0] +
+        '). Ship a complete production application without concept/illustrative disclaimers.',
+    )
+    assert(
+      !prodScan.stubs.length,
+      'Unfinished prototype stub found in product build (' +
+        prodScan.stubs[0] +
+        '). Replace alert()/TODO/empty handlers with complete working functionality.',
+    )
+    assert(
+      !prodScan.displayItalics.length,
+      'Display italic typography found in product build (' +
+        prodScan.displayItalics[0] +
+        '). Keep display headings upright.',
+    )
+    const comp = s.discovery.appCompleteness
+    assert(
+      Object.keys(d.implementedFlows || {}).length >= comp.coreFlows.length,
+      'Implement every coreFlow from discovery.appCompleteness (full production app required)',
+    )
+    assert(
+      d.realItemCount >= comp.minRealItems,
+      'Provide a complete realistic dataset (>= ' + comp.minRealItems + ' real items)',
+    )
+    assert(
+      d.persistenceVerified === true,
+      'Verify real client/app state persistence across reload before submitting build',
+    )
+    let captures = [],
+      views = []
+    const assertedStateIds = new Set()
+    d.proofs = d.proofs.map((file, i) => {
+      const proof = inside(source, file),
+        dst = path.join(dest, 'proof-' + i)
+      snapshot(proof, dst)
+      const r = read(inside(dst, 'report.json'))
+      assert(
+        r.passed === true &&
+          !r.errors.length &&
+          r.source === hash(JSON.stringify(tree)) &&
+          r.states.length,
+        'Failed or stale runtime evidence',
+      )
+      views.push(...visual.frames(dst, r))
+      const keys = new Set()
+      for (const view of r.states) {
+        const shot = inside(dst, view.file)
+        assert(hash(fs.readFileSync(shot)) === view.digest, 'Capture changed')
+        png(shot)
+        captures.push(shot)
+        if (view.assertions?.length) {
+          keys.add(view.id)
+          assertedStateIds.add(view.id)
+        }
+      }
+      return {
+        path: dst,
+        kind: r.kind,
+        entry: r.plan?.entry || 'index.html',
+        states: [...keys],
+        widths: r.states.map((v) => v.width),
+      }
+    })
+    assert(
+      assertedStateIds.size >= 3,
+      'Full production build requires >= 3 distinct asserted interactive flow states in probe proofs (not a 1-click demo)',
+    )
+    const allowItalic = /\bitalic\b|курсив/i.test(s.brief || '')
+    assert(
+      allowItalic ||
+        !views.some((v) =>
+          (v.signals || []).some((sig) => sig.name === 'display-italic'),
+        ),
+      'Display italic typography detected in live rendered DOM. Remove italics from display headings.',
+    )
+    assert(
+      ids(s).every((key) => d.proofs.some((r) => r.states.includes(key))),
+      'Supply tested assertions for each journey',
+    )
+    for (const target of s.discovery.targets) {
+      if (target.runtime === 'browser')
+        assert(
+          d.proofs.some(
+            (r) =>
+              r.kind === 'runtime' &&
+              r.entry === d.entry &&
+              r.widths.some((w) => w < 700) &&
+              r.widths.some((w) => w >= 700),
+          ),
+          'Browser needs desktop and mobile evidence for the entry',
+        )
+      else
+        assert(
+          d.proofs.some((r) => r.kind === target.runtime),
+          'Missing ' + target.runtime + ' evidence',
+        )
+    }
+    s.blockers = []
+    s.candidate = {
+      ...d,
+      captures,
+      visual: { views, slop: views[0]?.file ? inspect(views[0].file).slopScore : null },
+    }
+    s.reviews = {}
+    return next(s, 'review', ['art', 'technical'])
+  }
+  if (['art', 'technical'].includes(role)) {
+    if (role === 'art' && d.verdict === 'accept')
+      assert(
+        d.fidelity && d.antiSlopPassed && d.craftCohesion,
+        'Cannot accept with unresolved fidelity, anti-slop, or craft cohesion failure',
+      )
+    if (role === 'technical' && d.verdict === 'accept')
+      assert(
+        d.inferredVerified && d.productionComplete,
+        'Verify the inferred improvement and full production completeness before accepting',
+      )
+    if (d.verdict !== 'accept')
+      assert(d.actions.length, 'Propose actionable fixes')
+    s.reviews[role] = d
+    if (!s.pending.length) {
+      s.history.push({ candidate: s.candidate, reviews: s.reviews })
+      if (s.reviews.art?.verdict === 'reject') return repeat(s)
+      if (Object.values(s.reviews).every((r) => r.verdict === 'accept')) {
+        s.best = s.candidate
+        return next(s, 'complete', [])
+      }
+      if (s.round < s.rounds) {
+        s.round++
+        return next(s, 'build')
+      }
+      s.blockers = [
+        'Review failed and budget exhausted',
+        ...Object.values(s.reviews).flatMap((r) => r.actions || []),
+      ]
+      return next(s, s.best ? 'complete' : 'blocked', [])
+    }
+  }
+}
+function accept(s, role, id, d, source, dest, actor, root) {
+  const archive = (rel, name, image = false) => {
+    const src = inside(source, rel),
+      dst = path.join(dest, name)
+    if (image) png(src)
+    fs.copyFileSync(src, dst, fs.constants.COPYFILE_EXCL)
+    return dst
+  }
+  if (
+    d.editable !== undefined &&
+    ['aesthetic', 'identity', 'author'].includes(role)
+  )
+    require('./sources').archive(d, source, dest)
+  if (isFast(s))
+    return acceptFast(s, role, id, d, source, dest, actor, root, archive)
+  const journeyMap = (m) =>
+    assert(
+      ids(s).every((i) => Object.hasOwn(m, i)),
+      'Missing journey id',
+    )
+  if (role === 'discover') {
+    assert(
+      distinct(d.journeys.map((j) => j.id)) &&
+        d.journeys.every((j) => slug(j.id)),
+      'Unique journey IDs required',
+    )
+    assert(
+      d.surfaces.every((item) => d.targets.some((t) => t.surface === item)),
+      'Map all surfaces explicitly',
+    )
+    if (s.game) games.discover(s.game, d)
+    s.discovery = d
+    write(path.join(dest, 'PRODUCT_UNDERSTANDING.json'), d)
+    s.blockers = d.targets.flatMap((t) => t.unavailable)
+    if (s.blockers.length) return next(s, 'blocked', [])
+    next(s, s.scope === 'edit' && !s.expand ? 'plan' : 'research')
+  } else if (role === 'research') {
+    assert(
+      ids(s).every((key) => d.workflows.some((w) => w.journey === key)),
+      'Describe the object and consequence of every journey',
+    )
+    assert(
+      d.investigations.length >= s.directions &&
+        distinct(d.investigations.map((a) => a.question.trim().toLowerCase())),
+      'Independent inquiries required',
+    )
+    assert(
+      new Set(d.references.map((r) => r.discipline)).size >= 2,
+      'Study more than one discipline',
+    )
+    for (const a of d.investigations)
+      assert(
+        distinct(a.sourceIds) &&
+          a.sourceIds.every((k) => d.references.some((r) => r.id === k)),
+        'Invalid source bundle',
+      )
+    assert(
+      distinct(d.investigations.map((a) => a.sourceIds[0])),
+      'Start from different works',
+    )
+    assert(distinct(d.references.map((r) => r.id)), 'Duplicate reference ID')
+    d.references.forEach((r, i) => {
+      r.image = archive(r.image, 'reference-' + i + '.png', true)
+      r.areaSamples = sample(r.image).slice(0, 6)
+      r.sha256 = hash(fs.readFileSync(r.image))
+    })
+    assert(
+      distinct(d.references.map((r) => r.sha256)),
+      'Need distinct visual sources',
+    )
+    if (s.standard) {
+      benchmarks.study(d)
+      write(path.join(dest, 'PRODUCT_COMPARISON.json'), d.products)
+    }
+    write(path.join(dest, 'DOMAIN_INTELLIGENCE.json'), {
+      rules: d.domainRules,
+      objects: d.objects,
+      decisions: d.decisions,
+      gaps: d.gaps,
+      workflows: d.workflows,
+      audience: d.audienceEvidence,
+      opportunities: d.opportunities,
+    })
+    write(path.join(dest, 'VISUAL_FIELDWORK.json'), d.references)
+    write(
+      path.join(dest, 'REFERENCE_DECOMPOSITION.json'),
+      d.references.map(
+        ({
+          id,
+          region,
+          observation,
+          measurement,
+          hypothesis,
+          principle,
+          impression,
+          transfer,
+          limit,
+          sha256,
+        }) => ({
+          id,
+          region,
+          observation,
+          measurement,
+          hypothesis,
+          principle,
+          impression,
+          transfer,
+          limit,
+          sha256,
+        }),
+      ),
+    )
+    if (s.game) games.research(d)
+    if (s.game?.ui) d.investigations.forEach(gameUi.sources)
+    s.field = d
+    if (s.editorial) next(s, 'editor')
+    else begin(s)
+  } else if (role === 'editor') {
+    if (s.game?.previewFirst) games.previewPlan(d.needs)
+    editorial.plan(s, d, dest, archive)
+    if (s.standard) benchmarks.decisions(s.field, d)
+    if (s.standard === 'game') {
+      quality.validateArc(d.gameArc)
+      require('./progression').plan(s.field, d.releasePlan)
+    }
+    if (s.expand) next(s, 'plan')
+    else begin(s)
+  } else if (role === 'aesthetic') {
+    if (s.game?.scenePreview)
+      require('./blender').archive(s.game, d, source, dest, true)
+    if (s.preview) direction.study(s, id, d, archive, source)
+    aesthetics.draw(s, id, d, dest, archive)
+    if (!s.pending.length)
+      next(
+        s,
+        'identity',
+        Object.keys(s.atlases)
+          .filter((k) => !s.concepts[k])
+          .map((k) => k.replace('author-', 'identity-')),
+      )
+  } else if (role === 'bind') {
+    if (s.lockedRules?.[id])
+      assert(
+        require('node:util').isDeepStrictEqual(s.lockedRules[id], d),
+        'Preserve supplied rules without changes',
+      )
+    transfer.bind(s, id, d, dest)
+    if (!s.pending.length)
+      next(
+        s,
+        'identity',
+        Object.keys(s.bindings)
+          .filter((k) => !s.concepts[k])
+          .map((k) => k.replace('author-', 'identity-')),
+      )
+  } else if (role === 'identity') {
+    const rules = s.bindings?.[id.replace('identity-', 'author-')]
+    if (rules) transfer.lock(rules, d.decisions)
+    studio.identity(s, id, d, dest, archive)
+    if (!s.pending.length) {
+      const slots = Object.keys(s.identities).filter(
+        (k) => !Object.hasOwn(s.concepts, k),
+      )
+      if (s.scope === 'design' || previewFirst(s)) {
+        for (const slot of slots) s.makers[slot] = { experiments: [] }
+        next(s, 'author', slots)
+      } else
+        next(
+          s,
+          'maker',
+          slots.map((k) => k.replace('author-', 'maker-')),
+        )
+    }
+  } else if (role === 'maker') {
+    const slot = id.replace('maker-', 'author-')
+    if (previewFirst(s))
+      assert(
+        s.selected && s.selectedId === slot,
+        'Only test the selected direction',
+      )
+    const previous = Object.values(s.makers).flatMap((m) => m.experiments)
+    const used = new Set(
+      [
+        ...s.field.references.map((r) => r.image),
+        ...previous.flatMap((e) => e.drawings.map((sketch) => sketch.file)),
+      ].map((image) => hash(png(image).data)),
+    )
+    const assigned = s.field.investigations[Number(id.split('-')[1]) - 1]
+    if (s.game?.reading && assigned?.study) readings.confirm(assigned.study, d)
+    if (s.game?.playtest && assigned?.study)
+      assert(
+        [assigned.study.gameSource, assigned.study.levelSource].every((link) =>
+          d.experiments[0].techniqueSources.includes(link),
+        ),
+        'Apply the assigned game and level studies',
+      )
+    for (const [i, e] of d.experiments.entries()) {
+      assert(
+        !assigned ||
+          assigned.sourceIds
+            .slice(0, 2)
+            .every((key) => e.evidence.some((o) => o.id === key)),
+        'Investigate assigned sources',
+      )
+      assert(
+        ids(s).includes(e.journey),
+        'Attach the component to a real journey',
+      )
+      assert(
+        new Set(e.evidence.map((o) => o.id)).size >= 2 &&
+          e.evidence.every((o) =>
+            s.field.references.some((r) => r.id === o.id),
+          ),
+        'Study two real references',
+      )
+      for (const source of e.techniqueSources) {
+        if (source.startsWith('supplied:'))
+          assert(
+            s.field.references.some((r) => r.id === source.slice(9)),
+            'Unknown supplied source',
+          )
+        if (source.startsWith('https:'))
+          assert(new URL(source).protocol === 'https:', 'Invalid source')
+      }
+      for (const [j, sketch] of e.drawings.entries()) {
+        sketch.file = archive(
+          sketch.file,
+          'component-' + i + '-' + j + '.png',
+          true,
+        )
+        const fingerprint = hash(png(sketch.file).data)
+        assert(
+          !used.has(fingerprint) &&
+            !s.field.references.some(
+              (r) => r.sha256 === hash(fs.readFileSync(sketch.file)),
+            ),
+          'Draw independent component alternatives',
+        )
+        used.add(fingerprint)
+      }
+      assert(
+        distinct(e.drawings.map((sketch) => sketch.construction.trim())),
+        'Different constructions required',
+      )
+      const folder = inside(source, e.trial)
+      e.trial = path.join(dest, 'mechanism-' + i)
+      snapshot(folder, e.trial)
+      const native = /^godot$/i.test(s.game?.engine)
+      const { spec, receipt } = native
+        ? godot.verify(e.trial)
+        : lab.inspect(e.trial)
+      const implementation = native
+        ? path.join(e.trial, 'study.gd')
+        : path.join(e.trial, 'build-' + e.selected, 'index.html')
+      if (s.preview === 'quick' && !s.game)
+        assert(
+          Object.hasOwn(s.selected.components, e.element),
+          'Test the exact selected component name',
+        )
+      assert(
+        spec.id === e.technique && spec.variants[e.selected],
+        'Choose a tested technique and variant',
+      )
+      assert(
+        !previous.some(
+          (other) =>
+            other.receipt === receipt ||
+            hash(fs.readFileSync(other.implementation)) ===
+              hash(fs.readFileSync(implementation)),
+        ),
+        'Develop a different mechanism, not the same tested implementation',
+      )
+      e.receipt = receipt
+      e.implementation = implementation
+      e.visual = native
+        ? path.join(e.trial, 'test-' + e.selected + '.json')
+        : path.join(e.trial, 'test-' + e.selected, 'report.json')
+    }
+    if (s.game?.playtest) games.play(d, /^godot$/i.test(s.game.engine))
+    s.makers ??= {}
+    s.makers[slot] = d
+    if (previewFirst(s)) return next(s, 'craft')
+    if (!s.pending.length)
+      next(
+        s,
+        'author',
+        Object.keys(s.makers).filter((k) => !Object.hasOwn(s.concepts, k)),
+      )
+  } else if (role === 'author') {
+    const own = s.makers[id]
+    assert(
+      own &&
+        own.experiments.every((e) => Object.hasOwn(d.components, e.element)),
+      'Carry tested elements into the board by exact name',
+    )
+    const bundle = s.field.investigations?.[Number(id.split('-')[1]) - 1]
+    assert(
+      !bundle ||
+        bundle.sourceIds
+          .slice(0, 2)
+          .every((k) => Object.hasOwn(d.references, k)),
+      'Investigate assigned sources',
+    )
+    assert(
+      Object.keys(d.references).every((ref) =>
+        s.field.references.some((r) => r.id === ref),
+      ),
+      'Cite fieldwork IDs',
+    )
+    assert(
+      !Object.values(s.concepts).some(
+        (c) =>
+          c.thesis === d.thesis ||
+          (c.composition === d.composition && c.interaction === d.interaction),
+      ),
+      'Revisit the concept, a recolor is insufficient',
+    )
+    for (const name of ['screen', 'toolkit'])
+      d[name] = archive(d[name], name + '.png', true)
+    d.trials.forEach(
+      (t, i) => (t.image = archive(t.image, 'trial-' + i + '.png', true)),
+    )
+    if (s.studio) studio.boards(s, id, d, archive)
+    if (s.game) games.author(s, id, d)
+    if (s.editorial) editorial.views(s, id, d, source, dest, archive)
+    if (s.game?.previewFirst) games.preview(d)
+    if (s.game?.playtest) games.hud(s.game, d, archive)
+    if (s.game?.ui) gameUi.stateProof(s.game, d, archive, bundle)
+    if (s.game?.scenePreview)
+      require('./blender').archive(s.game, d, source, dest)
+    if (s.visual) visual.alternative(s, id, d, archive)
+    if (s.atlases) aesthetics.trace(s.atlases[id], d, dest)
+    if (s.bindings?.[id]) {
+      assert(
+        Object.values(s.bindings[id]).every((r) =>
+          Object.hasOwn(d.references, r.sourceId),
+        ),
+        'Cite every bound source',
+      )
+      transfer.verify(s.bindings[id], d, dest)
+    }
+    const signature = (file) => hash(png(file).data)
+    assert(
+      signature(d.screen) !== signature(d.toolkit) &&
+        distinct(d.trials.map((t) => signature(t.image))),
+      'Require distinct trials and boards',
+    )
+    assert(
+      !Object.values(s.concepts).some(
+        (c) => signature(c.screen) === signature(d.screen),
+      ),
+      'Duplicate screen',
+    )
+    write(path.join(dest, 'COLOR_DIRECTION.json'), {
+      roles: d.colors,
+      pairs: colors(d.colors),
+      trials: d.trials,
+      rejected: d.rejected,
+    })
+    write(path.join(dest, 'VISUAL_GRAMMAR.json'), {
+      type: d.typography,
+      components: d.components,
+      geometry: d.geometry,
+      states: d.interaction,
+      responsive: d.responsive,
+      materials: d.materials,
+    })
+    s.concepts[id] = d
+    if (!s.pending.length)
+      ballot(
+        root,
+        s,
+        Object.fromEntries(
+          Object.entries(s.concepts).map(([id, c]) => [
+            id,
+            conceptViews(s, id, c),
+          ]),
+        ),
+      )
+  } else if (role === 'critic') {
+    assert(
+      digest(path.dirname(Object.values(s.publicViews)[0][0])) === s.blindHash,
+      'Ballot changed',
+    )
+    const admission = {}
+    for (const [label, v] of Object.entries(d.assessment)) {
+      const issues = s.game?.ui
+        ? gameUi.objections(
+            v.interfaceRead,
+            s.concepts[s.ballot[label]],
+            s.game.mobile,
+          )
+        : []
+      if (!issues.length || v.decision !== 'revise') visual.check(v)
+      admission[label] = {
+        decision: issues.length ? 'revise' : v.decision,
+        action: [visual.correction(v), ...issues].join('\n'),
+        structure: !v.tests.composition.passed,
+        repairStage: v.repairStage || (issues.length ? 'author' : undefined),
+      }
+    }
+    if (!editorial.retry(s, { admission }, next)) next(s, 'jury')
+  } else if (role === 'jury') {
+    assert(
+      digest(path.dirname(Object.values(s.publicViews)[0][0])) === s.blindHash,
+      'Ballot changed',
+    )
+    const labels = Object.keys(s.ballot)
+    assert(
+      labels.every((k) => Object.hasOwn(d.observations, k)) &&
+        [...labels, 'tie', 'reject'].includes(d.choice),
+      'Use ballot labels, tie or reject',
+    )
+    const selected = s.ballot[d.choice]
+    if (s.ballot.A === 'candidate' || s.ballot.A === 'incumbent') {
+      if (selected === 'candidate') return admit(s, s.candidate)
+      if (d.choice === 'reject') {
+        delete s.best
+        return repeat(s)
+      }
+      return next(s, 'complete', [])
+    }
+    if (s.preview === 'quick' && s.visual && d.admission) direction.admit(s, d)
+    else if (s.game?.playtest && d.admission)
+      for (const entry of Object.values(d.admission))
+        assert(
+          entry.decision !== 'pass' ||
+            (!entry.gameFit.unnecessaryUi.length &&
+              !entry.gameFit.interfaceFit?.defects.length),
+          'Remove unnecessary play UI or request revision',
+        )
+    quality.review(s, d)
+    if (s.editorial && editorial.retry(s, d, next)) return
+    if (d.choice === 'reject') {
+      repeat(s)
+      if (['maker', 'identity', 'bind', 'aesthetic'].includes(s.stage))
+        s.inquiry =
+          'Find new evidence and address this failed comparison: ' + d.reason
+      return
+    }
+    const issue = s.studio
+      ? studio.challenge(s, d) || quality.collision(s, d)
+      : !d.distinctPremises
+    if (issue && s.round >= s.rounds) {
+      s.blockers = [
+        'The proposals still use the same structure and interaction',
+      ]
+      return next(s, s.best ? 'complete' : 'blocked', [])
+    }
+    if (issue) {
+      const keep = selected || s.ballot.A
+      retain(s, keep)
+      s.round++
+      s.inquiry =
+        'Re-examine a different decision, representation and interaction. ' +
+        s.discovery.journeys[s.round % s.discovery.journeys.length].goal
+      if (s.studio) s.inquiry += ' ' + issue
+      return begin(s, s.directions + s.round)
+    }
+    if (s.manual) {
+      choice.present(s, dest, selected)
+      return next(s, 'choice', ['select'])
+    }
+    choose(s, selected || s.ballot.A)
+  } else if (role === 'craft') {
+    if (d.verdict === 'reject') return repeat(s)
+    assert(
+      new Set(d.comparisons.map((c) => c.sourceId)).size >= 2 &&
+        d.comparisons.every((c) =>
+          s.field.references.some((r) => r.id === c.sourceId),
+        ),
+      'Cite two inspected works',
+    )
+    const folder = inside(source, d.study)
+    d.study = path.join(dest, 'study')
+    snapshot(folder, d.study)
+    if (s.scope === 'design')
+      assert(d.method === 'board', 'Use board evidence for static design')
+    if (d.supplements) {
+      assert(
+        d.method === 'board' &&
+          distinct(d.supplements.map((x) => x.name.toLowerCase())),
+        'Provide unique static additions',
+      )
+      const seen = new Set(
+        ['screen', 'mobile', 'secondary', 'toolkit', 'structure'].map((k) =>
+          hash(png(s.selected[k]).data),
+        ),
+      )
+      for (const item of d.supplements) {
+        assert(slug(item.name), 'Use portable supplement names')
+        item.file = archive(item.file, 'extra-' + item.name + '.png', true)
+        const digest = hash(png(item.file).data)
+        assert(!seen.has(digest), 'Redraw the additional state')
+        seen.add(digest)
+      }
+    }
+    if (d.method === 'board') {
+      require('./proofs').verify(
+        s,
+        d,
+        read(inside(d.study, 'board-proof.json')),
+      )
+    } else if (d.method === 'browser') {
+      const report = read(inside(d.study, 'study.json'))
+      assert(
+        report.passed &&
+          !report.errors.length &&
+          report.variants.length >= 2 &&
+          report.variants[d.winner],
+        'Fix the study before approval',
+      )
+      for (const v of report.variants) {
+        assert(
+          v.controls.length && v.views.length >= 2,
+          'Missing views or controls',
+        )
+        for (const shot of [...v.views, ...v.controls.flatMap((c) => c.states)])
+          assert(
+            hash(fs.readFileSync(inside(d.study, shot.file))) === shot.sha256,
+            'Changed trial',
+          )
+      }
+      assert(
+        Object.values(d.colors).every((c) =>
+          Object.values(report.variants[d.winner].tokens).includes(c),
+        ),
+        'Colors must come from the chosen trial',
+      )
+    } else {
+      const images = Object.keys(files(d.study)).filter((f) =>
+        f.endsWith('.png'),
+      )
+      assert(images.length >= 2, 'Require equivalent rendered trials')
+      images.forEach((f) => png(inside(d.study, f)))
+    }
+    write(path.join(dest, 'COLOR_DIRECTION.json'), {
+      ...d,
+      metrics: colors(d.colors),
+    })
+    s.craft = d
+    if (s.scope === 'design') next(s, 'review', ['art'])
+    else next(s, 'plan')
+  } else if (role === 'plan') {
+    journeyMap(d.tests)
+    s.plan = d
+    if (s.selected)
+      fs.writeFileSync(
+        path.join(dest, 'DESIGN.md'),
+        [
+          '# ' + s.selected.thesis,
+          s.selected.perception,
+          s.selected.composition,
+          '## Visual contract',
+          '```json',
+          JSON.stringify(
+            {
+              editorial: editorial.publicBrief(s),
+              boards: s.selected,
+              decisions: s.craft,
+              inventory: s.discovery.inventory,
+            },
+            (key, value) =>
+              typeof value === 'string' && path.isAbsolute(value)
+                ? path.basename(value)
+                : value,
+            2,
+          ),
+          '```',
+        ].join('\n\n'),
+      )
+    next(s, 'build')
+  } else if (role === 'build') {
+    journeyMap(d.implemented)
+    if (s.studio && s.selected?.layerTrace)
+      assert(
+        Object.keys(s.selected.transfer || s.selected.layerTrace).every((key) =>
+          Object.hasOwn(d.boardTrace, key),
+        ),
+        'Trace each implemented visual layer',
+      )
+    if (s.selected?.applications)
+      assert(
+        Object.keys(s.selected.applications).every((k) =>
+          Object.hasOwn(d.boardTrace, k),
+        ),
+        'Trace each drawn element to implementation',
+      )
+    for (const e of s.makers?.[s.selectedId]?.experiments || [])
+      assert(
+        Object.hasOwn(d.boardTrace, e.element),
+        'Trace each custom element into the working product',
+      )
+    if (d.blocked.length) {
+      s.blockers = d.blocked
+      s.reviews = {}
+      return next(s, 'edit')
+    }
+    const dir = inside(source, d.source)
+    d.source = path.join(dest, 'product')
+    const tree = snapshot(dir, d.source)
+    inside(d.source, d.entry)
+    if (s.game) games.build(s.game, d.source, d.entry)
+    let captures = [],
+      views = []
+    d.proofs = d.proofs.map((file, i) => {
+      const proof = inside(source, file),
+        dst = path.join(dest, 'proof-' + i)
+      snapshot(proof, dst)
+      const r = read(inside(dst, 'report.json'))
+      if (s.game && r.kind === 'engine') games.proof(s.game, r, dst)
+      const progression =
+        s.standard === 'game' && r.kind === 'engine' && r.progression
+          ? require('./progression').verify(r, dst)
+          : undefined
+      assert(
+        r.passed === true &&
+          !r.errors.length &&
+          r.source === hash(JSON.stringify(tree)) &&
+          r.states.length,
+        'Failed or stale runtime evidence',
+      )
+      if (s.visual) views.push(...visual.frames(dst, r))
+      const keys = new Set()
+      for (const view of r.states) {
+        const shot = inside(dst, view.file)
+        assert(hash(fs.readFileSync(shot)) === view.digest, 'Capture changed')
+        png(shot)
+        captures.push(shot)
+        if (view.assertions?.length) keys.add(view.id)
+      }
+      return {
+        path: dst,
+        ...(progression
+          ? {
+              progression,
+              coverage: require('./progression').range(s.editor.releasePlan, r),
+            }
+          : {}),
+        kind: r.kind,
+        entry: r.plan?.entry || 'index.html',
+        states: [...keys],
+        widths: r.states.map((v) => v.width),
+      }
+    })
+    if (s.standard === 'game')
+      assert(
+        d.proofs.some((p) => p.progression),
+        'Supply a tested progression trace for the game',
+      )
+    assert(
+      ids(s).every((key) => d.proofs.some((r) => r.states.includes(key))),
+      'Supply tested assertions for each journey',
+    )
+    if (s.game)
+      assert(
+        ids(s).every((key) =>
+          d.proofs.some((r) => r.kind === 'engine' && r.states.includes(key)),
+        ),
+        'Verify every game journey inside the engine',
+      )
+    for (const target of s.discovery.targets) {
+      if (target.runtime === 'browser')
+        assert(
+          d.proofs.some(
+            (r) =>
+              r.kind === 'runtime' &&
+              r.entry === d.entry &&
+              r.widths.some((w) => w < 700) &&
+              r.widths.some((w) => w >= 700),
+          ),
+          'Browser needs desktop and mobile evidence for the entry',
+        )
+      else
+        assert(
+          d.proofs.some((r) => r.kind === target.runtime),
+          'Missing ' + target.runtime + ' evidence',
+        )
+    }
+    s.blockers = []
+    if (s.selected?.applications)
+      aesthetics.implementation(s.selected, d.rendered, captures, dest)
+    if (s.editorial) editorial.verifyBuild(s, d, captures, dest)
+    s.candidate = { ...d, captures }
+    if (s.visual) {
+      const alt = s.selected.alternative
+      s.candidate.visual = visual.release(
+        views,
+        {
+          desktop: s.selected.trials[alt.trial].image,
+          mobile: alt.mobile,
+        },
+        !!s.explicitChoice,
+      )
+    }
+    s.reviews = {}
+    next(
+      s,
+      'review',
+      s.scope === 'edit'
+        ? ['technical', 'experience']
+        : judges.filter((x) => x !== 'finish' || s.visual),
+    )
+  } else if (role === 'challenge') {
+    const { views } = s.candidate.visual
+    const pair = {}
+    for (const key of ['desktop', 'mobile']) {
+      const original = views.find(
+        (v) => v.structure && v.width < 700 === (key === 'mobile'),
+      )
+      assert(original, 'Missing first view for ' + key)
+      pair[key] = d[key] = archive(d[key], key + '.png', true)
+      visual.compareLayout(original.file, pair[key])
+    }
+    const proof = visual.release(views, pair, !!s.explicitChoice)
+    assert(
+      !proof.horizontalBreaks?.matched,
+      'Recompose the major horizontal divisions',
+    )
+    s.candidate = { ...s.candidate, visual: proof }
+    s.reviews = { ...s.reviews }
+    delete s.reviews.finish
+    next(s, 'review', ['finish'])
+  } else if (judges.includes(role)) {
+    if (s.standard === 'game' && role === 'technical' && d.verdict === 'accept')
+      require('./progression').replay(d.replay)
+    if (s.standard && role === 'experience') {
+      benchmarks.review(s, d)
+      if (d.verdict === 'accept') s.candidate.improvements = d.benchmarkReview
+    }
+    if (s.editorial && role === 'art' && d.verdict === 'accept')
+      editorial.verifyReview(s, d)
+    if (role === 'art' && s.selected?.applications && d.verdict === 'accept') {
+      aesthetics.checkInventory(s.discovery.inventory, d.continuity)
+      assert(
+        d.synthesis.original &&
+          Object.values(d.continuity).every((x) => x.preserved),
+        'Rework derivative direction or lost component identity',
+      )
+    }
+    if (role === 'art' && s.selected?.transfer && d.verdict === 'accept')
+      assert(
+        Object.values(d.transferReview).every((v) => v.visible),
+        'Cannot accept unresolved reference substitutions',
+      )
+    if (role !== 'finish' && d.verdict !== 'accept')
+      assert(d.actions.length, 'Propose actionable fixes')
+    if (s.scope === 'design') {
+      s.designReview = d
+      if (d.verdict === 'accept') return next(s, 'design-ready', [])
+      repeat(s)
+      s.inquiry = 'Rework boards: ' + d.actions.join(' ')
+      return
+    }
+    if (role === 'finish') {
+      const assessment = visual.checkFinish(d, s.candidate.visual)
+      const passed = assessment.decision === 'pass'
+      s.reviews.finish = {
+        ...assessment,
+        verdict: passed ? 'accept' : 'revise',
+        actions: passed ? [] : [visual.correction(assessment)],
+      }
+    } else s.reviews[role] = d
+    if (!s.pending.length) {
+      s.history.push({ candidate: s.candidate, reviews: s.reviews })
+      if (s.reviews.art?.verdict === 'reject') {
+        repeat(s)
+        if (['maker', 'identity', 'bind', 'aesthetic'].includes(s.stage))
+          s.inquiry =
+            'Rebuild the representation from the task. Rejected premise: ' +
+            s.reviews.art.actions.join(' ')
+        return
+      }
+      if (Object.values(s.reviews).some((r) => r.verdict !== 'accept')) {
+        if (
+          s.round < s.rounds &&
+          s.reviews.finish?.missing &&
+          s.candidate.visual?.horizontalBreaks?.matched &&
+          ['art', 'experience', 'technical'].every(
+            (k) => s.reviews[k]?.verdict === 'accept',
+          ) &&
+          [true, false].every((phone) =>
+            s.candidate.visual.views.some(
+              (v) => v.width < 700 === phone && v.structure && v.quiet,
+            ),
+          )
+        ) {
+          s.round++
+          return next(s, 'challenge')
+        }
+        if (s.round < s.rounds) return next(s, 'edit')
+        if (!s.best)
+          s.blockers = [
+            'Review failed and budget exhausted',
+            ...Object.values(s.reviews).flatMap((r) => r.actions || []),
+          ]
+        return next(s, s.best ? 'complete' : 'blocked', [])
+      }
+      if (s.best) {
+        if (
+          !same(
+            s.best.proofs.map((r) => r.states),
+            s.candidate.proofs.map((r) => r.states),
+          ) ||
+          s.best.captures.length !== s.candidate.captures.length
+        ) {
+          s.blockers = ['Unmatched retest. Retaining accepted version.']
+          return next(s, 'complete', [])
+        }
+        return ballot(root, s, {
+          incumbent: s.best.captures,
+          candidate: s.candidate.captures,
+        })
+      }
+      admit(s, s.candidate)
+    }
+  } else if (role === 'edit') {
+    if (
+      s.visual &&
+      s.reviews.finish?.verdict === 'revise' &&
+      s.round < s.rounds
+    )
+      assert(
+        d.changes.some((c) => c.operation !== 'PRESERVE'),
+        'Address the independent visual review',
+      )
+    if (
+      d.changes.every((c) => c.operation === 'PRESERVE') ||
+      s.round >= s.rounds
+    ) {
+      if (!s.best) s.blockers = ['No accepted candidate']
+      return next(s, s.best ? 'complete' : 'blocked', [])
+    }
+    if (s.scope !== 'edit' && d.changes.some((c) => c.operation === 'RETHINK'))
+      return repeat(s)
+    s.round++
+    s.edit = d
+    next(s, 'build')
+  }
+}
+function submit(root, id, file, actor, mode) {
+  root = fs.realpathSync(root)
+  const lock = path.join(root, '.writing')
+  fs.mkdirSync(lock)
+  try {
+    const s = load(root)
+    // Upgrade an old run at a clean identity boundary without changing logged work.
+    if (!s.bindings && s.stage === 'identity' && roleOf(id) === 'bind')
+      next(
+        s,
+        'bind',
+        s.pending.map((k) => k.replace('identity-', 'bind-')),
+      )
+    assert(
+      s.pending.includes(id) ||
+        id === 'explore' ||
+        (id === 'revise' && s.stage === 'choice'),
+      'Unexpected submission',
+    )
+    if (id === 'explore') {
+      assert(
+        ['craft', 'plan'].includes(s.stage) &&
+          s.selected &&
+          s.round < s.rounds &&
+          file?.trim(),
+        'Supply a new research question, a selection and remaining budget',
+      )
+      s.round++
+      s.inquiry = file
+      delete s.craft
+      retain(s, s.selectedId)
+      begin(s, s.directions + s.round)
+    } else if (id === 'select' || id === 'revise') {
+      assert(
+        s.stage === 'choice' &&
+          digest(path.dirname(Object.values(s.publicViews)[0][0])) ===
+            s.blindHash,
+        'Ballot changed',
+      )
+      if (id === 'revise') {
+        assert(
+          (s.editorial || isFast(s)) &&
+            typeof actor === 'string' &&
+            actor.trim(),
+          'Supply design feedback before redrawing',
+        )
+        assert(
+          !mode ||
+            (s.game && s.atlases && ['--play', '--boards'].includes(mode)),
+          'Focused revisions require a game and --play or --boards',
+        )
+        if (mode === '--play') {
+          assert(s.scope === 'product', 'Play revisions require engine trials')
+          s.game.playtest = true
+        }
+        const targets =
+          file === 'all' ? Object.values(s.ballot) : [choice.lookup(s, file).id]
+        if (isFast(s)) {
+          s.rework = {}
+          s.preChoiceRetries = 0
+          for (const targetId of targets) {
+            s.rework[targetId] = {
+              correction: actor.trim(),
+              previous: s.concepts[targetId].screen,
+              ...(s.concepts[targetId].editable
+                ? { editable: s.concepts[targetId].editable }
+                : {}),
+              digest: fastProposalDigest(s.concepts[targetId]),
+            }
+            delete s.concepts[targetId]
+          }
+          delete s.selected
+          delete s.selectedId
+          delete s.explicitChoice
+          next(s, 'author', targets)
+        } else {
+          editorial.reopen(
+            s,
+            targets.map((id) => [id, { action: actor.trim() }]),
+            next,
+            mode === '--play'
+              ? 'maker'
+              : mode === '--boards'
+                ? 'author'
+                : undefined,
+          )
+        }
+      } else if (file === 'auto') {
+        assert(
+          s.presentation?.recommendation,
+          'No single jury recommendation. Choose a displayed option.',
+        )
+        choose(s, s.presentation.recommendation)
+      } else {
+        const picked = choice.lookup(s, file)
+        choose(s, picked.id)
+        s.explicitChoice = picked.label
+      }
+    } else {
+      const role = roleOf(id),
+        data = read(file)
+      checkLive(
+        role,
+        data,
+        s.studio,
+        role === 'jury' &&
+          Object.values(s.ballot).every((v) => v.startsWith('author-')),
+        role === 'art' ? !!s.selected?.transfer : !!s.bindings?.[id],
+        s.atlases && s.scope !== 'edit' ? s.discovery?.inventory || {} : null,
+        editorial.spec(s),
+      )
+      assert(actor?.trim(), 'Identify the actual session')
+      if (
+        [
+          ...(s.standard ? ['research'] : []),
+          'editor',
+          'critic',
+          'challenge',
+          'aesthetic',
+          'identity',
+          'maker',
+          'author',
+          'jury',
+          ...judges,
+        ].includes(role)
+      )
+        assert(
+          !s.log.some(
+            (e) =>
+              e.actor === actor &&
+              !(
+                (['identity', 'author', 'maker'].includes(role) &&
+                  ['aesthetic', 'identity', 'maker'].includes(e.role) &&
+                  id.split('-')[1] === e.id.split('-')[1]) ||
+                (isFast(s) && role === 'author' && e.role === 'author' && id === e.id)
+              ),
+          ),
+          'Use a fresh independent context',
+        )
+      if (role === 'build')
+        assert(
+          !s.log.some(
+            (e) =>
+              e.actor === actor &&
+              ['jury', 'critic', 'challenge', ...judges].includes(e.role),
+          ),
+          'Reviewer cannot implement',
+        )
+      const dir = 'records/' + s.log.length + '-' + id + '-' + randomUUID(),
+        dest = path.join(root, dir)
+      fs.mkdirSync(dest, { recursive: true })
+      s.pending = s.pending.filter((k) => k !== id)
+      try {
+        withImages(() =>
+          accept(s, role, id, data, path.dirname(file), dest, actor, root),
+        )
+        write(path.join(dest, 'result.json'), data)
+        const e = {
+          role,
+          id,
+          actor,
+          dir,
+          digest: digest(dest),
+          previous: s.head || '',
+          time: new Date().toISOString(),
+        }
+        s.head = hash(JSON.stringify(e))
+        s.log.push(e)
+      } catch (e) {
+        fs.rmSync(dest, { recursive: true, force: true })
+        throw e
+      }
+    }
+    write(path.join(root, 'session.json'), s)
+    return status(s)
+  } finally {
+    fs.rmdirSync(lock)
+  }
+}
+module.exports = { start, load, packet, submit, status, pack }

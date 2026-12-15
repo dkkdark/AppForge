@@ -1,0 +1,39 @@
+{
+  "verdict": "accept",
+  "study": "refined",
+  "method": "browser",
+  "reason": "The bright moving mark shares priority with transport. Separate sound from silence through dashing. Preserve button position on press.",
+  "comparisons": [
+    {
+      "sourceId": "korg",
+      "region": "top panel",
+      "relationship": "Small light on a large absorbing surface, larger target for transport",
+      "adaptation": "Use area and luminance to separate transport from tempo"
+    },
+    {
+      "sourceId": "trainer",
+      "region": "practice modal",
+      "relationship": "Outline silent slots to distinguish missing sound from lost time",
+      "adaptation": "Represent silence as a dashed lane"
+    }
+  ],
+  "winner": 0,
+  "colors": {
+    "--ground": "#251715",
+    "--plate": "#4c302b",
+    "--light": "#ffe9bb",
+    "--mark": "#ff9674",
+    "--key": "#ffce57",
+    "--label": "#20130f"
+  },
+  "controls": {
+    "go": "72/56 px with stable bounds while pressing",
+    "tempo": "two repeating keys, numeric input and a separate tap target"
+  },
+  "checks": [
+    "Tap separately from transport",
+    "Test audio return after gap",
+    "Check reduced motion and legibility"
+  ],
+  "rejected": "Other options either weaken the pointer against the dial or give tuning keys too much weight. Remove filter and translation under press."
+}

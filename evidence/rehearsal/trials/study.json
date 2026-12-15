@@ -1,0 +1,4781 @@
+{
+  "source": "e35e6a90f3b0728e37945760a23e97673d80998f31a6d258a6bd830d1a4f6898",
+  "version": 1,
+  "plan": {
+    "controls": [
+      "#go",
+      "#tap",
+      "#plus"
+    ],
+    "variants": [
+      {
+        "--ground": "#251715",
+        "--plate": "#4c302b",
+        "--light": "#ffe9bb",
+        "--mark": "#ff9674",
+        "--key": "#ffce57",
+        "--label": "#20130f",
+        "--curve": "5px",
+        "--edge": "4px"
+      },
+      {
+        "--ground": "#D7DFDF",
+        "--plate": "#F9FAF6",
+        "--light": "#162148",
+        "--mark": "#992B51",
+        "--key": "#19254E",
+        "--label": "#FFFFFF",
+        "--curve": "0px",
+        "--edge": "2px"
+      },
+      {
+        "--ground": "#281638",
+        "--plate": "#46315A",
+        "--light": "#F0E3FF",
+        "--mark": "#FF9BC6",
+        "--key": "#98F1D9",
+        "--label": "#231436",
+        "--curve": "19px",
+        "--edge": "0px"
+      }
+    ]
+  },
+  "variants": [
+    {
+      "tokens": {
+        "--ground": "#251715",
+        "--plate": "#4c302b",
+        "--light": "#ffe9bb",
+        "--mark": "#ff9674",
+        "--key": "#ffce57",
+        "--label": "#20130f",
+        "--curve": "5px",
+        "--edge": "4px"
+      },
+      "views": [
+        {
+          "file": "0-390-composition.png",
+          "sha256": "b845724301b2ac6f179d76a12168d34e4bf4625a81678b2e404614756fa29a6b",
+          "width": 390,
+          "palette": [
+            {
+              "hex": "#251715",
+              "area": 0.8128569692550736,
+              "oklch": [
+                0.2222440829667497,
+                0.023262858627940326,
+                28.15127339106408
+              ]
+            },
+            {
+              "hex": "#ffce57",
+              "area": 0.0591475270385223,
+              "oklch": [
+                0.8729888114480616,
+                0.14477362663422919,
+                86.35753833058351
+              ]
+            },
+            {
+              "hex": "#4c302b",
+              "area": 0.053639567383643214,
+              "oklch": [
+                0.3415030581683322,
+                0.04232742031283853,
+                30.52891913613496
+              ]
+            },
+            {
+              "hex": "#fee8ba",
+              "area": 0.01791833758658403,
+              "oklch": [
+                0.937575034994675,
+                0.06408627853540191,
+                85.39785043667416
+              ]
+            },
+            {
+              "hex": "#160e0d",
+              "area": 0.009903998055656824,
+              "oklch": [
+                0.1740901926883297,
+                0.013959519254309166,
+                26.732124404476565
+              ]
+            },
+            {
+              "hex": "#9a826a",
+              "area": 0.004757564710171345,
+              "oklch": [
+                0.6224435436736552,
+                0.04540677546254565,
+                66.8287914792324
+              ]
+            },
+            {
+              "hex": "#6d5c4b",
+              "area": 0.004751488637744562,
+              "oklch": [
+                0.4866206899172186,
+                0.03423052009210148,
+                66.87530023849598
+              ]
+            },
+            {
+              "hex": "#ff9674",
+              "area": 0.004405152509417912,
+              "oklch": [
+                0.7761365604161813,
+                0.1352839059389276,
+                38.67494749944035
+              ]
+            },
+            {
+              "hex": "#925745",
+              "area": 0.003442095029772755,
+              "oklch": [
+                0.5196302859683577,
+                0.08353991689495258,
+                37.74126461803655
+              ]
+            },
+            {
+              "hex": "#5c372d",
+              "area": 0.002782841171466764,
+              "oklch": [
+                0.37894859163133204,
+                0.05605052148044081,
+                35.884713991308104
+              ]
+            },
+            {
+              "hex": "#c9765c",
+              "area": 0.0025337222019686475,
+              "oklch": [
+                0.6507284765248911,
+                0.11140044999753208,
+                38.15652690998314
+              ]
+            },
+            {
+              "hex": "#644c47",
+              "area": 0.001382306477093207,
+              "oklch": [
+                0.44031878927761914,
+                0.03379955376214882,
+                31.905625853838387
+              ]
+            }
+          ],
+          "layout": {
+            "bins": {
+              "100": 0.8125774699234415,
+              "110": 0.0009235630088710657,
+              "111": 0.0014218009478672985,
+              "210": 0.00023089075221776644,
+              "211": 0.05684773362498481,
+              "221": 0.0009600194434317657,
+              "222": 0.0003645643456069996,
+              "311": 0.00006076072426783327,
+              "321": 0.0002916514764855997,
+              "322": 0.007388504070968526,
+              "331": 0.000012152144853566655,
+              "332": 0.0014704095272815652,
+              "421": 0.00002430428970713331,
+              "422": 0.003548426297241463,
+              "431": 0.00047393364928909954,
+              "432": 0.0009114108640174991,
+              "433": 0.0009357151537246324,
+              "442": 0.00002430428970713331,
+              "443": 0.005030987969376595,
+              "531": 0.00003645643456069996,
+              "532": 0.00017013002794993317,
+              "541": 0.0001093693036820999,
+              "542": 0.0001093693036820999,
+              "543": 0.0018228217280349982,
+              "544": 0.00027949933163203303,
+              "554": 0.001057236602260299,
+              "632": 0.002491189694981164,
+              "633": 0.00008506501397496658,
+              "642": 0.0001336735933892332,
+              "643": 0.00007291286912139993,
+              "652": 0.000315955766192733,
+              "654": 0.0017985174383278648,
+              "664": 0.0005103900838497995,
+              "665": 0.00047393364928909954,
+              "743": 0.004909466520840928,
+              "752": 0.0001093693036820999,
+              "762": 0.06015311702515494,
+              "763": 0.00002430428970713331,
+              "765": 0.0033904484141450966,
+              "775": 0.01845910803256775,
+              "000": 0.00998906306963179
+            },
+            "cells": [
+              0.14830944540685237,
+              0.1692979805302486,
+              0.13957298753902514,
+              0.1297673087544934,
+              0.13133943712184656,
+              0.12723404101077757,
+              0.11215159833630899,
+              0.16112511554622594,
+              0.13991347355912637,
+              0.14622898249300242,
+              0.14109258670741606,
+              0.11289359803922028,
+              0.1134113606654824,
+              0.14785812044818442,
+              0.14770560869196603,
+              0.1417448592437013,
+              0.12836888515406475,
+              0.11477879551821135,
+              0.1708717498096195,
+              0.17914615265121092,
+              0.16588205468103556,
+              0.1342639333057245,
+              0.16752373578369414,
+              0.21553231703949757,
+              0.325315616331385,
+              0.4171766754201704,
+              0.36990587895764354,
+              0.42438018767507213,
+              0.45016002614379214,
+              0.3476405266106476,
+              0.12205111246923546,
+              0.13566414565826904,
+              0.14780099176641132,
+              0.1350856677170952,
+              0.11063411017741044,
+              0.10130196078431829
+            ]
+          }
+        },
+        {
+          "file": "0-1280-composition.png",
+          "sha256": "81254b785b64652ca04af2dfa89eeec68312d9c997d1d4e66c392294aec6c77c",
+          "width": 1280,
+          "palette": [
+            {
+              "hex": "#251715",
+              "area": 0.911459567535545,
+              "oklch": [
+                0.2222440829667497,
+                0.023262858627940326,
+                28.15127339106408
+              ]
+            },
+            {
+              "hex": "#ffce57",
+              "area": 0.03013181279620853,
+              "oklch": [
+                0.8729888114480616,
+                0.14477362663422919,
+                86.35753833058351
+              ]
+            },
+            {
+              "hex": "#4c302b",
+              "area": 0.022093453791469195,
+              "oklch": [
+                0.3415030581683322,
+                0.04232742031283853,
+                30.52891913613496
+              ]
+            },
+            {
+              "hex": "#ffe9bb",
+              "area": 0.011611374407582939,
+              "oklch": [
+                0.9405853962196201,
+                0.06404602460720198,
+                85.39923548823208
+              ]
+            },
+            {
+              "hex": "#ff9674",
+              "area": 0.004187648104265403,
+              "oklch": [
+                0.7761365604161813,
+                0.1352839059389276,
+                38.67494749944035
+              ]
+            },
+            {
+              "hex": "#160e0d",
+              "area": 0.003698904028436019,
+              "oklch": [
+                0.1740901926883297,
+                0.013959519254309166,
+                26.732124404476565
+              ]
+            },
+            {
+              "hex": "#9a826a",
+              "area": 0.0017809537914691943,
+              "oklch": [
+                0.6224435436736552,
+                0.04540677546254565,
+                66.8287914792324
+              ]
+            },
+            {
+              "hex": "#925745",
+              "area": 0.0016957938388625592,
+              "oklch": [
+                0.5196302859683577,
+                0.08353991689495258,
+                37.74126461803655
+              ]
+            },
+            {
+              "hex": "#6c5b4b",
+              "area": 0.00139218009478673,
+              "oklch": [
+                0.483327671156269,
+                0.03319273252048599,
+                65.18231127218502
+              ]
+            },
+            {
+              "hex": "#5c372d",
+              "area": 0.0013255331753554503,
+              "oklch": [
+                0.37894859163133204,
+                0.05605052148044081,
+                35.884713991308104
+              ]
+            },
+            {
+              "hex": "#c9765c",
+              "area": 0.0011329976303317535,
+              "oklch": [
+                0.6507284765248911,
+                0.11140044999753208,
+                38.15652690998314
+              ]
+            },
+            {
+              "hex": "#ffd56d",
+              "area": 0.0008367890995260663,
+              "oklch": [
+                0.8888554535070408,
+                0.13105247299797523,
+                87.56524001781247
+              ]
+            }
+          ],
+          "layout": {
+            "bins": {
+              "100": 0.9118890699052132,
+              "110": 0.00024066943127962084,
+              "111": 0.000492446682464455,
+              "210": 0.00006664691943127962,
+              "211": 0.02391513625592417,
+              "221": 0.0004035841232227488,
+              "222": 0.00012218601895734596,
+              "311": 0.00001851303317535545,
+              "321": 0.00009626777251184835,
+              "322": 0.0019512736966824644,
+              "331": 0.00000370260663507109,
+              "332": 0.0005109597156398104,
+              "421": 0.00001481042654028436,
+              "422": 0.0016957938388625592,
+              "431": 0.0001110781990521327,
+              "432": 0.0003110189573459716,
+              "433": 0.00035545023696682463,
+              "442": 0.00001851303317535545,
+              "443": 0.0018290876777251185,
+              "532": 0.00018142772511848342,
+              "541": 0.00004443127962085308,
+              "542": 0.00000740521327014218,
+              "543": 0.0006294431279620853,
+              "544": 0.00004443127962085308,
+              "554": 0.0003776658767772512,
+              "632": 0.0011329976303317535,
+              "633": 0.00000370260663507109,
+              "642": 0.0000703495260663507,
+              "643": 0.00002962085308056872,
+              "652": 0.00004813388625592417,
+              "654": 0.0007220082938388625,
+              "664": 0.0002925059241706161,
+              "665": 0.0002258590047393365,
+              "743": 0.0042950236966824646,
+              "752": 0.00005553909952606635,
+              "753": 0.00000740521327014218,
+              "762": 0.0301355154028436,
+              "763": 0.0008367890995260663,
+              "765": 0.0014625296208530805,
+              "775": 0.011611374407582939,
+              "000": 0.003739632701421801
+            },
+            "cells": [
+              0.1457904561914245,
+              0.12260145052098427,
+              0.11281944214306434,
+              0.11281944214306437,
+              0.11281944214306437,
+              0.11450810221299179,
+              0.10187876970602333,
+              0.12854787947329488,
+              0.10869843708050252,
+              0.14497617613026542,
+              0.15726699442392442,
+              0.1340080399556135,
+              0.11233555538104109,
+              0.15807503327312067,
+              0.13011811997252773,
+              0.12994336794157862,
+              0.1156910651064263,
+              0.140570583690085,
+              0.105491516517108,
+              0.15096653766837886,
+              0.12771606092344973,
+              0.20327474446826965,
+              0.2690324625561575,
+              0.22373542365549828,
+              0.10130196078432381,
+              0.11685227822718902,
+              0.10497932942234511,
+              0.2225953527578541,
+              0.3195470675148821,
+              0.2238128434014396,
+              0.11852444639913015,
+              0.12300484955104508,
+              0.11298397759104632,
+              0.11298397759104634,
+              0.12063605790728482,
+              0.11790271507849398
+            ]
+          }
+        }
+      ],
+      "controls": [
+        {
+          "selector": "#go",
+          "width": 390,
+          "states": [
+            {
+              "state": "rest",
+              "css": {
+                "color": "rgb(32, 19, 15)",
+                "backgroundColor": "rgb(255, 206, 87)",
+                "backgroundImage": "none",
+                "fontSize": "20px",
+                "fontWeight": "600",
+                "fontFamily": "\"Helvetica Neue\", Arial, sans-serif",
+                "letterSpacing": "normal",
+                "lineHeight": "normal",
+                "border": "0px none rgb(32, 19, 15)",
+                "borderRadius": "5px",
+                "padding": "0px 10px",
+                "gap": "normal",
+                "outline": "rgb(32, 19, 15) none 3px",
+                "outlineOffset": "0px",
+                "boxShadow": "rgba(0, 0, 0, 0.4) 0px 4px 0px 0px, rgba(255, 255, 255, 0.133) 0px 1px 0px 0px inset",
+                "transform": "none",
+                "transition": "all",
+                "opacity": "1",
+                "cursor": "pointer"
+              },
+              "bg": "rgb(255, 206, 87)",
+              "composite": false,
+              "box": [
+                19.5,
+                643.15625,
+                351,
+                56
+              ],
+              "textOffset": [
+                154.84375,
+                15.5,
+                125.890625,
+                16.5
+              ],
+              "label": "Начать",
+              "centerHit": true,
+              "pressed": null,
+              "disabled": false,
+              "overflow": false,
+              "visibleFocus": false,
+              "textContrast": 12.24,
+              "file": "0-390-1-rest.png",
+              "sha256": "d3e75b64ce7e3c1e1ab654da70e68ecfec5952472533e4ac990647af88bbc0e8"
+            },
+            {
+              "state": "focus",
+              "css": {
+                "color": "rgb(32, 19, 15)",
+                "backgroundColor": "rgb(255, 206, 87)",
+                "backgroundImage": "none",
+                "fontSize": "20px",
+                "fontWeight": "600",
+                "fontFamily": "\"Helvetica Neue\", Arial, sans-serif",
+                "letterSpacing": "normal",
+                "lineHeight": "normal",
+                "border": "0px none rgb(32, 19, 15)",
+                "borderRadius": "5px",
+                "padding": "0px 10px",
+                "gap": "normal",
+                "outline": "rgb(255, 150, 116) solid 3px",
+                "outlineOffset": "4px",
+                "boxShadow": "rgba(0, 0, 0, 0.4) 0px 4px 0px 0px, rgba(255, 255, 255, 0.133) 0px 1px 0px 0px inset",
+                "transform": "none",
+                "transition": "all",
+                "opacity": "1",
+                "cursor": "pointer"
+              },
+              "bg": "rgb(255, 206, 87)",
+              "composite": false,
+              "box": [
+                19.5,
+                643.15625,
+                351,
+                56
+              ],
+              "textOffset": [
+                154.84375,
+                15.5,
+                125.890625,
+                16.5
+              ],
+              "label": "Начать",
+              "centerHit": true,
+              "pressed": null,
+              "disabled": false,
+              "overflow": false,
+              "visibleFocus": true,
+              "textContrast": 12.24,
+              "file": "0-390-1-focus.png",
+              "sha256": "77099ef03baac2409662dc9e1624e8fd198181aebb235a95d4ec876e7df0f9ef"
+            },
+            {
+              "state": "hover",
+              "css": {
+                "color": "rgb(32, 19, 15)",
+                "backgroundColor": "rgb(255, 206, 87)",
+                "backgroundImage": "none",
+                "fontSize": "20px",
+                "fontWeight": "600",
+                "fontFamily": "\"Helvetica Neue\", Arial, sans-serif",
+                "letterSpacing": "normal",
+                "lineHeight": "normal",
+                "border": "0px none rgb(32, 19, 15)",
+                "borderRadius": "5px",
+                "padding": "0px 10px",
+                "gap": "normal",
+                "outline": "rgb(32, 19, 15) none 3px",
+                "outlineOffset": "0px",
+                "boxShadow": "rgba(0, 0, 0, 0.4) 0px 4px 0px 0px, rgba(255, 255, 255, 0.133) 0px 1px 0px 0px inset",
+                "transform": "none",
+                "transition": "all",
+                "opacity": "1",
+                "cursor": "pointer"
+              },
+              "bg": "rgb(255, 206, 87)",
+              "composite": true,
+              "box": [
+                19.5,
+                643.15625,
+                351,
+                56
+              ],
+              "textOffset": [
+                154.84375,
+                15.5,
+                125.890625,
+                16.5
+              ],
+              "label": "Начать",
+              "centerHit": true,
+              "pressed": null,
+              "disabled": false,
+              "overflow": false,
+              "visibleFocus": false,
+              "file": "0-390-1-hover.png",
+              "sha256": "522a8d50c597ff05f3e589e2f15bfa33d06027e5c97857598b48738907d1ac57"
+            },
+            {
+              "state": "down",
+              "css": {
+                "color": "rgb(32, 19, 15)",
+                "backgroundColor": "rgb(255, 206, 87)",
+                "backgroundImage": "none",
+                "fontSize": "20px",
+                "fontWeight": "600",
+                "fontFamily": "\"Helvetica Neue\", Arial, sans-serif",
+                "letterSpacing": "normal",
+                "lineHeight": "normal",
+                "border": "0px none rgb(32, 19, 15)",
+                "borderRadius": "5px",
+                "padding": "0px 10px",
+                "gap": "normal",
+                "outline": "rgb(32, 19, 15) none 3px",
+                "outlineOffset": "0px",
+                "boxShadow": "rgba(0, 0, 0, 0.333) 0px 3px 4px 0px inset",
+                "transform": "matrix(1, 0, 0, 1, 0, 2)",
+                "transition": "all",
+                "opacity": "1",
+                "cursor": "pointer"
+              },
+              "bg": "rgb(255, 206, 87)",
+              "composite": true,
+              "box": [
+                19.5,
+                645.15625,
+                351,
+                56
+              ],
+              "textOffset": [
+                154.84375,
+                15.5,
+                125.890625,
+                16.5
+              ],
+              "label": "Начать",
+              "centerHit": true,
+              "pressed": null,
+              "disabled": false,
+              "overflow": false,
+              "visibleFocus": false,
+              "file": "0-390-1-down.png",
+              "sha256": "0082d8b7319576b41331384090225a1861e665ac87ae78017faeb68872e90c63"
+            }
+          ]
+        },
+        {
+          "selector": "#tap",
+          "width": 390,
+          "states": [
+            {
+              "state": "rest",
+              "css": {
+                "color": "rgb(255, 233, 187)",
+                "backgroundColor": "rgb(76, 48, 43)",
+                "backgroundImage": "none",
+                "fontSize": "15px",
+                "fontWeight": "600",
+                "fontFamily": "\"Helvetica Neue\", Arial, sans-serif",
+                "letterSpacing": "normal",
+                "lineHeight": "normal",
+                "border": "1px solid color(srgb 1 0.913726 0.733333 / 0.44)",
+                "borderRadius": "5px",
+                "padding": "0px 10px",
+                "gap": "normal",
+                "outline": "rgb(255, 233, 187) none 3px",
+                "outlineOffset": "0px",
+                "boxShadow": "rgba(0, 0, 0, 0.4) 0px 4px 0px 0px, rgba(255, 255, 255, 0.133) 0px 1px 0px 0px inset",
+                "transform": "none",
+                "transition": "all",
+                "opacity": "1",
+                "cursor": "pointer"
+              },
+              "bg": "rgb(76, 48, 43)",
+              "composite": false,
+              "box": [
+                212.5625,
+                400.65625,
+                157.9375,
+                44
+              ],
+              "textOffset": [
+                40.65625,
+                13,
+                40.65625,
+                13
+              ],
+              "label": "Настучать",
+              "centerHit": true,
+              "pressed": null,
+              "disabled": false,
+              "overflow": false,
+              "visibleFocus": false,
+              "textContrast": 9.99,
+              "file": "0-390-2-rest.png",
+              "sha256": "d3e75b64ce7e3c1e1ab654da70e68ecfec5952472533e4ac990647af88bbc0e8"
+            },
+            {
+              "state": "focus",
+              "css": {
+                "color": "rgb(255, 233, 187)",
+                "backgroundColor": "rgb(76, 48, 43)",
+                "backgroundImage": "none",
+                "fontSize": "15px",
+                "fontWeight": "600",
+                "fontFamily": "\"Helvetica Neue\", Arial, sans-serif",
+                "letterSpacing": "normal",
+                "lineHeight": "normal",
+                "border": "1px solid color(srgb 1 0.913726 0.733333 / 0.44)",
+                "borderRadius": "5px",
+                "padding": "0px 10px",
+                "gap": "normal",
+                "outline": "rgb(255, 150, 116) solid 3px",
+                "outlineOffset": "4px",
+                "boxShadow": "rgba(0, 0, 0, 0.4) 0px 4px 0px 0px, rgba(255, 255, 255, 0.133) 0px 1px 0px 0px inset",
+                "transform": "none",
+                "transition": "all",
+                "opacity": "1",
+                "cursor": "pointer"
+              },
+              "bg": "rgb(76, 48, 43)",
+              "composite": false,
+              "box": [
+                212.5625,
+                400.65625,
+                157.9375,
+                44
+              ],
+              "textOffset": [
+                40.65625,
+                13,
+                40.65625,
+                13
+              ],
+              "label": "Настучать",
+              "centerHit": true,
+              "pressed": null,
+              "disabled": false,
+              "overflow": false,
+              "visibleFocus": true,
+              "textContrast": 9.99,
+              "file": "0-390-2-focus.png",
+              "sha256": "7658b05379f5e9b09045d63b4034eec6070c9cdc9cf72264abe642f36977804f"
+            },
+            {
+              "state": "hover",
+              "css": {
+                "color": "rgb(255, 233, 187)",
+                "backgroundColor": "rgb(76, 48, 43)",
+                "backgroundImage": "none",
+                "fontSize": "15px",
+                "fontWeight": "600",
+                "fontFamily": "\"Helvetica Neue\", Arial, sans-serif",
+                "letterSpacing": "normal",
+                "lineHeight": "normal",
+                "border": "1px solid rgb(255, 233, 187)",
+                "borderRadius": "5px",
+                "padding": "0px 10px",
+                "gap": "normal",
+                "outline": "rgb(255, 233, 187) none 3px",
+                "outlineOffset": "0px",
+                "boxShadow": "rgba(0, 0, 0, 0.4) 0px 4px 0px 0px, rgba(255, 255, 255, 0.133) 0px 1px 0px 0px inset",
+                "transform": "none",
+                "transition": "all",
+                "opacity": "1",
+                "cursor": "pointer"
+              },
+              "bg": "rgb(76, 48, 43)",
+              "composite": true,
+              "box": [
+                212.5625,
+                400.65625,
+                157.9375,
+                44
+              ],
+              "textOffset": [
+                40.65625,
+                13,
+                40.65625,
+                13
+              ],
+              "label": "Настучать",
+              "centerHit": true,
+              "pressed": null,
+              "disabled": false,
+              "overflow": false,
+              "visibleFocus": false,
+              "file": "0-390-2-hover.png",
+              "sha256": "f7e3f504f5d1073a11bf403ab08f9bd38b1b1a0172d6a052900d18c53f872982"
+            },
+            {
+              "state": "down",
+              "css": {
+                "color": "rgb(255, 233, 187)",
+                "backgroundColor": "rgb(76, 48, 43)",
+                "backgroundImage": "none",
+                "fontSize": "15px",
+                "fontWeight": "600",
+                "fontFamily": "\"Helvetica Neue\", Arial, sans-serif",
+                "letterSpacing": "normal",
+                "lineHeight": "normal",
+                "border": "1px solid rgb(255, 233, 187)",
+                "borderRadius": "5px",
+                "padding": "0px 10px",
+                "gap": "normal",
+                "outline": "rgb(255, 233, 187) none 3px",
+                "outlineOffset": "0px",
+                "boxShadow": "rgba(0, 0, 0, 0.333) 0px 3px 4px 0px inset",
+                "transform": "matrix(1, 0, 0, 1, 0, 2)",
+                "transition": "all",
+                "opacity": "1",
+                "cursor": "pointer"
+              },
+              "bg": "rgb(76, 48, 43)",
+              "composite": true,
+              "box": [
+                212.5625,
+                402.65625,
+                157.9375,
+                44
+              ],
+              "textOffset": [
+                40.65625,
+                13,
+                40.65625,
+                13
+              ],
+              "label": "Настучать",
+              "centerHit": true,
+              "pressed": null,
+              "disabled": false,
+              "overflow": false,
+              "visibleFocus": false,
+              "file": "0-390-2-down.png",
+              "sha256": "ee7e7bf144d2af7b5b1a83adf99966c17c8b9e23338dc320a18f9bd011506be3"
+            }
+          ]
+        },
+        {
+          "selector": "#plus",
+          "width": 390,
+          "states": [
+            {
+              "state": "rest",
+              "css": {
+                "color": "rgb(255, 233, 187)",
+                "backgroundColor": "rgb(76, 48, 43)",
+                "backgroundImage": "none",
+                "fontSize": "26px",
+                "fontWeight": "600",
+                "fontFamily": "\"Helvetica Neue\", Arial, sans-serif",
+                "letterSpacing": "normal",
+                "lineHeight": "normal",
+                "border": "1px solid color(srgb 1 0.913726 0.733333 / 0.44)",
+                "borderRadius": "5px",
+                "padding": "0px",
+                "gap": "normal",
+                "outline": "rgb(255, 233, 187) none 3px",
+                "outlineOffset": "0px",
+                "boxShadow": "rgba(0, 0, 0, 0.4) 0px 4px 0px 0px, rgba(255, 255, 255, 0.133) 0px 1px 0px 0px inset",
+                "transform": "none",
+                "transition": "all",
+                "opacity": "1",
+                "cursor": "pointer"
+              },
+              "bg": "rgb(76, 48, 43)",
+              "composite": false,
+              "box": [
+                151.09375,
+                400.65625,
+                42,
+                44
+              ],
+              "textOffset": [
+                13.1875,
+                6,
+                13.203125,
+                7
+              ],
+              "label": "Увеличить темп",
+              "centerHit": true,
+              "pressed": null,
+              "disabled": false,
+              "overflow": false,
+              "visibleFocus": false,
+              "textContrast": 9.99,
+              "file": "0-390-3-rest.png",
+              "sha256": "d3e75b64ce7e3c1e1ab654da70e68ecfec5952472533e4ac990647af88bbc0e8"
+            },
+            {
+              "state": "focus",
+              "css": {
+                "color": "rgb(255, 233, 187)",
+                "backgroundColor": "rgb(76, 48, 43)",
+                "backgroundImage": "none",
+                "fontSize": "26px",
+                "fontWeight": "600",
+                "fontFamily": "\"Helvetica Neue\", Arial, sans-serif",
+                "letterSpacing": "normal",
+                "lineHeight": "normal",
+                "border": "1px solid color(srgb 1 0.913726 0.733333 / 0.44)",
+                "borderRadius": "5px",
+                "padding": "0px",
+                "gap": "normal",
+                "outline": "rgb(255, 150, 116) solid 3px",
+                "outlineOffset": "4px",
+                "boxShadow": "rgba(0, 0, 0, 0.4) 0px 4px 0px 0px, rgba(255, 255, 255, 0.133) 0px 1px 0px 0px inset",
+                "transform": "none",
+                "transition": "all",
+                "opacity": "1",
+                "cursor": "pointer"
+              },
+              "bg": "rgb(76, 48, 43)",
+              "composite": false,
+              "box": [
+                151.09375,
+                400.65625,
+                42,
+                44
+              ],
+              "textOffset": [
+                13.1875,
+                6,
+                13.203125,
+                7
+              ],
+              "label": "Увеличить темп",
+              "centerHit": true,
+              "pressed": null,
+              "disabled": false,
+              "overflow": false,
+              "visibleFocus": true,
+              "textContrast": 9.99,
+              "file": "0-390-3-focus.png",
+              "sha256": "ad6b5f9206e1638ad8663d1df6f8bc409ca7f07ef4518ba010cd720734ae4f7e"
+            },
+            {
+              "state": "hover",
+              "css": {
+                "color": "rgb(255, 233, 187)",
+                "backgroundColor": "rgb(76, 48, 43)",
+                "backgroundImage": "none",
+                "fontSize": "26px",
+                "fontWeight": "600",
+                "fontFamily": "\"Helvetica Neue\", Arial, sans-serif",
+                "letterSpacing": "normal",
+                "lineHeight": "normal",
+                "border": "1px solid rgb(255, 233, 187)",
+                "borderRadius": "5px",
+                "padding": "0px",
+                "gap": "normal",
+                "outline": "rgb(255, 233, 187) none 3px",
+                "outlineOffset": "0px",
+                "boxShadow": "rgba(0, 0, 0, 0.4) 0px 4px 0px 0px, rgba(255, 255, 255, 0.133) 0px 1px 0px 0px inset",
+                "transform": "none",
+                "transition": "all",
+                "opacity": "1",
+                "cursor": "pointer"
+              },
+              "bg": "rgb(76, 48, 43)",
+              "composite": true,
+              "box": [
+                151.09375,
+                400.65625,
+                42,
+                44
+              ],
+              "textOffset": [
+                13.1875,
+                6,
+                13.203125,
+                7
+              ],
+              "label": "Увеличить темп",
+              "centerHit": true,
+              "pressed": null,
+              "disabled": false,
+              "overflow": false,
+              "visibleFocus": false,
+              "file": "0-390-3-hover.png",
+              "sha256": "7869bd1e222bab976d167a2f63dae044886555d86bc7a3fafb5145c3b84c6daf"
+            },
+            {
+              "state": "down",
+              "css": {
+                "color": "rgb(255, 233, 187)",
+                "backgroundColor": "rgb(76, 48, 43)",
+                "backgroundImage": "none",
+                "fontSize": "26px",
+                "fontWeight": "600",
+                "fontFamily": "\"Helvetica Neue\", Arial, sans-serif",
+                "letterSpacing": "normal",
+                "lineHeight": "normal",
+                "border": "1px solid rgb(255, 233, 187)",
+                "borderRadius": "5px",
+                "padding": "0px",
+                "gap": "normal",
+                "outline": "rgb(255, 233, 187) none 3px",
+                "outlineOffset": "0px",
+                "boxShadow": "rgba(0, 0, 0, 0.333) 0px 3px 4px 0px inset",
+                "transform": "matrix(1, 0, 0, 1, 0, 2)",
+                "transition": "all",
+                "opacity": "1",
+                "cursor": "pointer"
+              },
+              "bg": "rgb(76, 48, 43)",
+              "composite": true,
+              "box": [
+                151.09375,
+                402.65625,
+                42,
+                44
+              ],
+              "textOffset": [
+                13.1875,
+                6,
+                13.203125,
+                7
+              ],
+              "label": "Увеличить темп",
+              "centerHit": true,
+              "pressed": null,
+              "disabled": false,
+              "overflow": false,
+              "visibleFocus": false,
+              "file": "0-390-3-down.png",
+              "sha256": "6d95c5154fae22fd1b7df37e2797950f762a5c1d5236bcbaf7edd63eb43fdb00"
+            }
+          ]
+        },
+        {
+          "selector": "#go",
+          "width": 1280,
+          "states": [
+            {
+              "state": "rest",
+              "css": {
+                "color": "rgb(32, 19, 15)",
+                "backgroundColor": "rgb(255, 206, 87)",
+                "backgroundImage": "none",
+                "fontSize": "23px",
+                "fontWeight": "600",
+                "fontFamily": "\"Helvetica Neue\", Arial, sans-serif",
+                "letterSpacing": "normal",
+                "lineHeight": "normal",
+                "border": "0px none rgb(32, 19, 15)",
+                "borderRadius": "5px",
+                "padding": "0px 15px",
+                "gap": "normal",
+                "outline": "rgb(32, 19, 15) none 3px",
+                "outlineOffset": "0px",
+                "boxShadow": "rgba(0, 0, 0, 0.4) 0px 4px 0px 0px, rgba(255, 255, 255, 0.133) 0px 1px 0px 0px inset",
+                "transform": "none",
+                "transition": "all",
+                "opacity": "1",
+                "cursor": "pointer"
+              },
+              "bg": "rgb(255, 206, 87)",
+              "composite": false,
+              "box": [
+                732.46875,
+                534.46875,
+                457.515625,
+                72
+              ],
+              "textOffset": [
+                202.828125,
+                22,
+                173.875,
+                23
+              ],
+              "label": "Начать",
+              "centerHit": true,
+              "pressed": null,
+              "disabled": false,
+              "overflow": false,
+              "visibleFocus": false,
+              "textContrast": 12.24,
+              "file": "0-1280-4-rest.png",
+              "sha256": "81254b785b64652ca04af2dfa89eeec68312d9c997d1d4e66c392294aec6c77c"
+            },
+            {
+              "state": "focus",
+              "css": {
+                "color": "rgb(32, 19, 15)",
+                "backgroundColor": "rgb(255, 206, 87)",
+                "backgroundImage": "none",
+                "fontSize": "23px",
+                "fontWeight": "600",
+                "fontFamily": "\"Helvetica Neue\", Arial, sans-serif",
+                "letterSpacing": "normal",
+                "lineHeight": "normal",
+                "border": "0px none rgb(32, 19, 15)",
+                "borderRadius": "5px",
+                "padding": "0px 15px",
+                "gap": "normal",
+                "outline": "rgb(255, 150, 116) solid 3px",
+                "outlineOffset": "4px",
+                "boxShadow": "rgba(0, 0, 0, 0.4) 0px 4px 0px 0px, rgba(255, 255, 255, 0.133) 0px 1px 0px 0px inset",
+                "transform": "none",
+                "transition": "all",
+                "opacity": "1",
+                "cursor": "pointer"
+              },
+              "bg": "rgb(255, 206, 87)",
+              "composite": false,
+              "box": [
+                732.46875,
+                534.46875,
+                457.515625,
+                72
+              ],
+              "textOffset": [
+                202.828125,
+                22,
+                173.875,
+                23
+              ],
+              "label": "Начать",
+              "centerHit": true,
+              "pressed": null,
+              "disabled": false,
+              "overflow": false,
+              "visibleFocus": true,
+              "textContrast": 12.24,
+              "file": "0-1280-4-focus.png",
+              "sha256": "6aa804d4bf41adf54f4e9ebb33acd61311f9e194a370a8f722f2dfbf089423fd"
+            },
+            {
+              "state": "hover",
+              "css": {
+                "color": "rgb(32, 19, 15)",
+                "backgroundColor": "rgb(255, 206, 87)",
+                "backgroundImage": "none",
+                "fontSize": "23px",
+                "fontWeight": "600",
+                "fontFamily": "\"Helvetica Neue\", Arial, sans-serif",
+                "letterSpacing": "normal",
+                "lineHeight": "normal",
+                "border": "0px none rgb(32, 19, 15)",
+                "borderRadius": "5px",
+                "padding": "0px 15px",
+                "gap": "normal",
+                "outline": "rgb(32, 19, 15) none 3px",
+                "outlineOffset": "0px",
+                "boxShadow": "rgba(0, 0, 0, 0.4) 0px 4px 0px 0px, rgba(255, 255, 255, 0.133) 0px 1px 0px 0px inset",
+                "transform": "none",
+                "transition": "all",
+                "opacity": "1",
+                "cursor": "pointer"
+              },
+              "bg": "rgb(255, 206, 87)",
+              "composite": true,
+              "box": [
+                732.46875,
+                534.46875,
+                457.515625,
+                72
+              ],
+              "textOffset": [
+                202.828125,
+                22,
+                173.875,
+                23
+              ],
+              "label": "Начать",
+              "centerHit": true,
+              "pressed": null,
+              "disabled": false,
+              "overflow": false,
+              "visibleFocus": false,
+              "file": "0-1280-4-hover.png",
+              "sha256": "a8fa4d76c95e6bf7f6458c6882fed7438e91cbb1583a7ca40601ff300e89b544"
+            },
+            {
+              "state": "down",
+              "css": {
+                "color": "rgb(32, 19, 15)",
+                "backgroundColor": "rgb(255, 206, 87)",
+                "backgroundImage": "none",
+                "fontSize": "23px",
+                "fontWeight": "600",
+                "fontFamily": "\"Helvetica Neue\", Arial, sans-serif",
+                "letterSpacing": "normal",
+                "lineHeight": "normal",
+                "border": "0px none rgb(32, 19, 15)",
+                "borderRadius": "5px",
+                "padding": "0px 15px",
+                "gap": "normal",
+                "outline": "rgb(32, 19, 15) none 3px",
+                "outlineOffset": "0px",
+                "boxShadow": "rgba(0, 0, 0, 0.333) 0px 3px 4px 0px inset",
+                "transform": "matrix(1, 0, 0, 1, 0, 2)",
+                "transition": "all",
+                "opacity": "1",
+                "cursor": "pointer"
+              },
+              "bg": "rgb(255, 206, 87)",
+              "composite": true,
+              "box": [
+                732.46875,
+                536.46875,
+                457.515625,
+                72
+              ],
+              "textOffset": [
+                202.828125,
+                22,
+                173.875,
+                23
+              ],
+              "label": "Начать",
+              "centerHit": true,
+              "pressed": null,
+              "disabled": false,
+              "overflow": false,
+              "visibleFocus": false,
+              "file": "0-1280-4-down.png",
+              "sha256": "2f5342f4fe310f9f7d262a0aad6ddeded81bf19ab5de4493c1e8c9de984c7af0"
+            }
+          ]
+        },
+        {
+          "selector": "#tap",
+          "width": 1280,
+          "states": [
+            {
+              "state": "rest",
+              "css": {
+                "color": "rgb(255, 233, 187)",
+                "backgroundColor": "rgb(76, 48, 43)",
+                "backgroundImage": "none",
+                "fontSize": "17px",
+                "fontWeight": "600",
+                "fontFamily": "\"Helvetica Neue\", Arial, sans-serif",
+                "letterSpacing": "normal",
+                "lineHeight": "normal",
+                "border": "1px solid color(srgb 1 0.913726 0.733333 / 0.44)",
+                "borderRadius": "5px",
+                "padding": "0px 15px",
+                "gap": "normal",
+                "outline": "rgb(255, 233, 187) none 3px",
+                "outlineOffset": "0px",
+                "boxShadow": "rgba(0, 0, 0, 0.4) 0px 4px 0px 0px, rgba(255, 255, 255, 0.133) 0px 1px 0px 0px inset",
+                "transform": "none",
+                "transition": "all",
+                "opacity": "1",
+                "cursor": "pointer"
+              },
+              "bg": "rgb(76, 48, 43)",
+              "composite": false,
+              "box": [
+                984.109375,
+                191.96875,
+                205.875,
+                50
+              ],
+              "textOffset": [
+                59.515625,
+                14.5,
+                59.515625,
+                14.5
+              ],
+              "label": "Настучать",
+              "centerHit": true,
+              "pressed": null,
+              "disabled": false,
+              "overflow": false,
+              "visibleFocus": false,
+              "textContrast": 9.99,
+              "file": "0-1280-5-rest.png",
+              "sha256": "81254b785b64652ca04af2dfa89eeec68312d9c997d1d4e66c392294aec6c77c"
+            },
+            {
+              "state": "focus",
+              "css": {
+                "color": "rgb(255, 233, 187)",
+                "backgroundColor": "rgb(76, 48, 43)",
+                "backgroundImage": "none",
+                "fontSize": "17px",
+                "fontWeight": "600",
+                "fontFamily": "\"Helvetica Neue\", Arial, sans-serif",
+                "letterSpacing": "normal",
+                "lineHeight": "normal",
+                "border": "1px solid color(srgb 1 0.913726 0.733333 / 0.44)",
+                "borderRadius": "5px",
+                "padding": "0px 15px",
+                "gap": "normal",
+                "outline": "rgb(255, 150, 116) solid 3px",
+                "outlineOffset": "4px",
+                "boxShadow": "rgba(0, 0, 0, 0.4) 0px 4px 0px 0px, rgba(255, 255, 255, 0.133) 0px 1px 0px 0px inset",
+                "transform": "none",
+                "transition": "all",
+                "opacity": "1",
+                "cursor": "pointer"
+              },
+              "bg": "rgb(76, 48, 43)",
+              "composite": false,
+              "box": [
+                984.109375,
+                191.96875,
+                205.875,
+                50
+              ],
+              "textOffset": [
+                59.515625,
+                14.5,
+                59.515625,
+                14.5
+              ],
+              "label": "Настучать",
+              "centerHit": true,
+              "pressed": null,
+              "disabled": false,
+              "overflow": false,
+              "visibleFocus": true,
+              "textContrast": 9.99,
+              "file": "0-1280-5-focus.png",
+              "sha256": "e374d1643c91df609c9f9901a1479620216e467174f65ab19e14edb5a3d0ec80"
+            },
+            {
+              "state": "hover",
+              "css": {
+                "color": "rgb(255, 233, 187)",
+                "backgroundColor": "rgb(76, 48, 43)",
+                "backgroundImage": "none",
+                "fontSize": "17px",
+                "fontWeight": "600",
+                "fontFamily": "\"Helvetica Neue\", Arial, sans-serif",
+                "letterSpacing": "normal",
+                "lineHeight": "normal",
+                "border": "1px solid rgb(255, 233, 187)",
+                "borderRadius": "5px",
+                "padding": "0px 15px",
+                "gap": "normal",
+                "outline": "rgb(255, 233, 187) none 3px",
+                "outlineOffset": "0px",
+                "boxShadow": "rgba(0, 0, 0, 0.4) 0px 4px 0px 0px, rgba(255, 255, 255, 0.133) 0px 1px 0px 0px inset",
+                "transform": "none",
+                "transition": "all",
+                "opacity": "1",
+                "cursor": "pointer"
+              },
+              "bg": "rgb(76, 48, 43)",
+              "composite": true,
+              "box": [
+                984.109375,
+                191.96875,
+                205.875,
+                50
+              ],
+              "textOffset": [
+                59.515625,
+                14.5,
+                59.515625,
+                14.5
+              ],
+              "label": "Настучать",
+              "centerHit": true,
+              "pressed": null,
+              "disabled": false,
+              "overflow": false,
+              "visibleFocus": false,
+              "file": "0-1280-5-hover.png",
+              "sha256": "8bc839f892f47b4f41ca0c12cb02c6f8a6b2831dc3e0dd274ea5b2367d8c8741"
+            },
+            {
+              "state": "down",
+              "css": {
+                "color": "rgb(255, 233, 187)",
+                "backgroundColor": "rgb(76, 48, 43)",
+                "backgroundImage": "none",
+                "fontSize": "17px",
+                "fontWeight": "600",
+                "fontFamily": "\"Helvetica Neue\", Arial, sans-serif",
+                "letterSpacing": "normal",
+                "lineHeight": "normal",
+                "border": "1px solid rgb(255, 233, 187)",
+                "borderRadius": "5px",
+                "padding": "0px 15px",
+                "gap": "normal",
+                "outline": "rgb(255, 233, 187) none 3px",
+                "outlineOffset": "0px",
+                "boxShadow": "rgba(0, 0, 0, 0.333) 0px 3px 4px 0px inset",
+                "transform": "matrix(1, 0, 0, 1, 0, 2)",
+                "transition": "all",
+                "opacity": "1",
+                "cursor": "pointer"
+              },
+              "bg": "rgb(76, 48, 43)",
+              "composite": true,
+              "box": [
+                984.109375,
+                193.96875,
+                205.875,
+                50
+              ],
+              "textOffset": [
+                59.515625,
+                14.5,
+                59.515625,
+                14.5
+              ],
+              "label": "Настучать",
+              "centerHit": true,
+              "pressed": null,
+              "disabled": false,
+              "overflow": false,
+              "visibleFocus": false,
+              "file": "0-1280-5-down.png",
+              "sha256": "b06e66ff3103be83d09379f5be6feb32a241e54d6cec3e541fb4238a3f7a5efb"
+            }
+          ]
+        },
+        {
+          "selector": "#plus",
+          "width": 1280,
+          "states": [
+            {
+              "state": "rest",
+              "css": {
+                "color": "rgb(255, 233, 187)",
+                "backgroundColor": "rgb(76, 48, 43)",
+                "backgroundImage": "none",
+                "fontSize": "26px",
+                "fontWeight": "600",
+                "fontFamily": "\"Helvetica Neue\", Arial, sans-serif",
+                "letterSpacing": "normal",
+                "lineHeight": "normal",
+                "border": "1px solid color(srgb 1 0.913726 0.733333 / 0.44)",
+                "borderRadius": "5px",
+                "padding": "0px",
+                "gap": "normal",
+                "outline": "rgb(255, 233, 187) none 3px",
+                "outlineOffset": "0px",
+                "boxShadow": "rgba(0, 0, 0, 0.4) 0px 4px 0px 0px, rgba(255, 255, 255, 0.133) 0px 1px 0px 0px inset",
+                "transform": "none",
+                "transition": "all",
+                "opacity": "1",
+                "cursor": "pointer"
+              },
+              "bg": "rgb(76, 48, 43)",
+              "composite": false,
+              "box": [
+                899.71875,
+                191.96875,
+                46,
+                50
+              ],
+              "textOffset": [
+                15.1875,
+                9,
+                15.203125,
+                10
+              ],
+              "label": "Увеличить темп",
+              "centerHit": true,
+              "pressed": null,
+              "disabled": false,
+              "overflow": false,
+              "visibleFocus": false,
+              "textContrast": 9.99,
+              "file": "0-1280-6-rest.png",
+              "sha256": "81254b785b64652ca04af2dfa89eeec68312d9c997d1d4e66c392294aec6c77c"
+            },
+            {
+              "state": "focus",
+              "css": {
+                "color": "rgb(255, 233, 187)",
+                "backgroundColor": "rgb(76, 48, 43)",
+                "backgroundImage": "none",
+                "fontSize": "26px",
+                "fontWeight": "600",
+                "fontFamily": "\"Helvetica Neue\", Arial, sans-serif",
+                "letterSpacing": "normal",
+                "lineHeight": "normal",
+                "border": "1px solid color(srgb 1 0.913726 0.733333 / 0.44)",
+                "borderRadius": "5px",
+                "padding": "0px",
+                "gap": "normal",
+                "outline": "rgb(255, 150, 116) solid 3px",
+                "outlineOffset": "4px",
+                "boxShadow": "rgba(0, 0, 0, 0.4) 0px 4px 0px 0px, rgba(255, 255, 255, 0.133) 0px 1px 0px 0px inset",
+                "transform": "none",
+                "transition": "all",
+                "opacity": "1",
+                "cursor": "pointer"
+              },
+              "bg": "rgb(76, 48, 43)",
+              "composite": false,
+              "box": [
+                899.71875,
+                191.96875,
+                46,
+                50
+              ],
+              "textOffset": [
+                15.1875,
+                9,
+                15.203125,
+                10
+              ],
+              "label": "Увеличить темп",
+              "centerHit": true,
+              "pressed": null,
+              "disabled": false,
+              "overflow": false,
+              "visibleFocus": true,
+              "textContrast": 9.99,
+              "file": "0-1280-6-focus.png",
+              "sha256": "a44939910fa1ceb287c973bc9d67efc8aa8bb4078e78b86e1ab5e9713730b76d"
+            },
+            {
+              "state": "hover",
+              "css": {
+                "color": "rgb(255, 233, 187)",
+                "backgroundColor": "rgb(76, 48, 43)",
+                "backgroundImage": "none",
+                "fontSize": "26px",
+                "fontWeight": "600",
+                "fontFamily": "\"Helvetica Neue\", Arial, sans-serif",
+                "letterSpacing": "normal",
+                "lineHeight": "normal",
+                "border": "1px solid rgb(255, 233, 187)",
+                "borderRadius": "5px",
+                "padding": "0px",
+                "gap": "normal",
+                "outline": "rgb(255, 233, 187) none 3px",
+                "outlineOffset": "0px",
+                "boxShadow": "rgba(0, 0, 0, 0.4) 0px 4px 0px 0px, rgba(255, 255, 255, 0.133) 0px 1px 0px 0px inset",
+                "transform": "none",
+                "transition": "all",
+                "opacity": "1",
+                "cursor": "pointer"
+              },
+              "bg": "rgb(76, 48, 43)",
+              "composite": true,
+              "box": [
+                899.71875,
+                191.96875,
+                46,
+                50
+              ],
+              "textOffset": [
+                15.1875,
+                9,
+                15.203125,
+                10
+              ],
+              "label": "Увеличить темп",
+              "centerHit": true,
+              "pressed": null,
+              "disabled": false,
+              "overflow": false,
+              "visibleFocus": false,
+              "file": "0-1280-6-hover.png",
+              "sha256": "ad4daef7a3a53bc106c9e58cd73387525de8c764297c288b96ada4c1527cb93a"
+            },
+            {
+              "state": "down",
+              "css": {
+                "color": "rgb(255, 233, 187)",
+                "backgroundColor": "rgb(76, 48, 43)",
+                "backgroundImage": "none",
+                "fontSize": "26px",
+                "fontWeight": "600",
+                "fontFamily": "\"Helvetica Neue\", Arial, sans-serif",
+                "letterSpacing": "normal",
+                "lineHeight": "normal",
+                "border": "1px solid rgb(255, 233, 187)",
+                "borderRadius": "5px",
+                "padding": "0px",
+                "gap": "normal",
+                "outline": "rgb(255, 233, 187) none 3px",
+                "outlineOffset": "0px",
+                "boxShadow": "rgba(0, 0, 0, 0.333) 0px 3px 4px 0px inset",
+                "transform": "matrix(1, 0, 0, 1, 0, 2)",
+                "transition": "all",
+                "opacity": "1",
+                "cursor": "pointer"
+              },
+              "bg": "rgb(76, 48, 43)",
+              "composite": true,
+              "box": [
+                899.71875,
+                193.96875,
+                46,
+                50
+              ],
+              "textOffset": [
+                15.1875,
+                9,
+                15.203125,
+                10
+              ],
+              "label": "Увеличить темп",
+              "centerHit": true,
+              "pressed": null,
+              "disabled": false,
+              "overflow": false,
+              "visibleFocus": false,
+              "file": "0-1280-6-down.png",
+              "sha256": "d607755d13719f0ba387b6c43b5ea9b1e3e5145142ad1b45ce7546e034cf47c1"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "tokens": {
+        "--ground": "#D7DFDF",
+        "--plate": "#F9FAF6",
+        "--light": "#162148",
+        "--mark": "#992B51",
+        "--key": "#19254E",
+        "--label": "#FFFFFF",
+        "--curve": "0px",
+        "--edge": "2px"
+      },
+      "views": [
+        {
+          "file": "1-390-composition.png",
+          "sha256": "d356f7c57615c78f4b0f61d7e1c718a0355c959a71a7ed09496bf4cc566ab79f",
+          "width": 390,
+          "palette": [
+            {
+              "hex": "#d7dfdf",
+              "area": 0.8185897435897436,
+              "oklch": [
+                0.89754128172117,
+                0.00863929161576167,
+                197.0022614229122
+              ]
+            },
+            {
+              "hex": "#18244d",
+              "area": 0.07362984566776036,
+              "oklch": [
+                0.27472371399595846,
+                0.07716327308006668,
+                268.65029228929325
+              ]
+            },
+            {
+              "hex": "#f9faf6",
+              "area": 0.05644063677239033,
+              "oklch": [
+                0.9832379674105083,
+                0.005367629571117227,
+                117.92119378637943
+              ]
+            },
+            {
+              "hex": "#959caa",
+              "area": 0.008391056021387774,
+              "oklch": [
+                0.6916130218214525,
+                0.02202864635348773,
+                264.42121220348054
+              ]
+            },
+            {
+              "hex": "#818686",
+              "area": 0.0050431401142301616,
+              "oklch": [
+                0.6158641060165989,
+                0.0059326349526731175,
+                197.00214098809906
+              ]
+            },
+            {
+              "hex": "#992b51",
+              "area": 0.004262364807388504,
+              "oklch": [
+                0.46892402840086744,
+                0.14783355414725854,
+                3.90766329274868
+              ]
+            },
+            {
+              "hex": "#b88598",
+              "area": 0.0033995625227852717,
+              "oklch": [
+                0.672351518071458,
+                0.06728955055594547,
+                354.9392830480215
+              ]
+            },
+            {
+              "hex": "#c8b2bc",
+              "area": 0.002691700085065014,
+              "oklch": [
+                0.7852681589455242,
+                0.028591180853962835,
+                348.53154067429006
+              ]
+            },
+            {
+              "hex": "#a95875",
+              "area": 0.0025215700571150808,
+              "oklch": [
+                0.5650319385868143,
+                0.11069609616185547,
+                358.48482601270376
+              ]
+            },
+            {
+              "hex": "#394365",
+              "area": 0.001950419248997448,
+              "oklch": [
+                0.3896390280660693,
+                0.05945510860848627,
+                270.9293357177492
+              ]
+            },
+            {
+              "hex": "#ccd4d6",
+              "area": 0.0014612954186413903,
+              "oklch": [
+                0.8643661915775773,
+                0.00916562468264505,
+                214.3467814880315
+              ]
+            },
+            {
+              "hex": "#7a8497",
+              "area": 0.0014248389840806903,
+              "oklch": [
+                0.611700235579289,
+                0.031152126203934906,
+                263.33333765832845
+              ]
+            }
+          ],
+          "layout": {
+            "bins": {
+              "112": 0.0024668854052740307,
+              "123": 0.0008141937051889659,
+              "223": 0.003025884068538097,
+              "233": 0.0012030623405030988,
+              "234": 0.0003038036213391664,
+              "334": 0.0026491675780775307,
+              "344": 0.0013974966581601653,
+              "412": 0.004666423623769595,
+              "444": 0.005699355936322761,
+              "445": 0.011216429699842023,
+              "455": 0.0008992587191639324,
+              "513": 0.000012152144853566655,
+              "523": 0.0026491675780775307,
+              "533": 0.0001093693036820999,
+              "534": 0.0002916514764855997,
+              "544": 0.003439056993559363,
+              "545": 0.00008506501397496658,
+              "555": 0.002296755377324098,
+              "556": 0.0014218009478672985,
+              "566": 0.0012759752096244987,
+              "655": 0.002491189694981164,
+              "656": 0.00006076072426783327,
+              "666": 0.8199295175598493,
+              "667": 0.000012152144853566655,
+              "677": 0.00004860857941426662,
+              "777": 0.05632519139628144,
+              "012": 0.07520962449872402
+            },
+            "cells": [
+              0.8288459631944458,
+              0.8106226556889907,
+              0.8326684823378283,
+              0.8405625445318488,
+              0.8431714577422427,
+              0.8478029121789047,
+              0.857972299804718,
+              0.8063500560223666,
+              0.8307731662846484,
+              0.8253253228290859,
+              0.8265645252524795,
+              0.8574292678570924,
+              0.8763184653254753,
+              0.8271655311624221,
+              0.8431205174432982,
+              0.8511305196078016,
+              0.8739328406756203,
+              0.8775742927170406,
+              0.8263186804247468,
+              0.8023394562965601,
+              0.8287362878159767,
+              0.8595220933443288,
+              0.8497369117855745,
+              0.8200141131593115,
+              0.6423958411000833,
+              0.548380245098074,
+              0.5963816684492257,
+              0.6007195185574455,
+              0.5712294008997768,
+              0.6568600409663901,
+              0.8543502089805106,
+              0.8434004044117169,
+              0.8343897981495142,
+              0.8431303609943481,
+              0.860350526101296,
+              0.8678399999999472
+            ]
+          }
+        },
+        {
+          "file": "1-1280-composition.png",
+          "sha256": "13b8ed61712dd76bcd932039587120b0cdea5f3643e832781af79ca4e508af15",
+          "width": 1280,
+          "palette": [
+            {
+              "hex": "#d7dfdf",
+              "area": 0.9135182168246445,
+              "oklch": [
+                0.89754128172117,
+                0.00863929161576167,
+                197.0022614229122
+              ]
+            },
+            {
+              "hex": "#18244c",
+              "area": 0.040599081753554506,
+              "oklch": [
+                0.27392294578113663,
+                0.07550832508896471,
+                268.50380042749265
+              ]
+            },
+            {
+              "hex": "#f9faf6",
+              "area": 0.023174614928909952,
+              "oklch": [
+                0.9832379674105083,
+                0.005367629571117227,
+                117.92119378637943
+              ]
+            },
+            {
+              "hex": "#992b51",
+              "area": 0.004154324644549763,
+              "oklch": [
+                0.46892402840086744,
+                0.14783355414725854,
+                3.90766329274868
+              ]
+            },
+            {
+              "hex": "#959caa",
+              "area": 0.002510367298578199,
+              "oklch": [
+                0.6916130218214525,
+                0.02202864635348773,
+                264.42121220348054
+              ]
+            },
+            {
+              "hex": "#818686",
+              "area": 0.0018735189573459716,
+              "oklch": [
+                0.6158641060165989,
+                0.0059326349526731175,
+                197.00214098809906
+              ]
+            },
+            {
+              "hex": "#b88598",
+              "area": 0.0017180094786729857,
+              "oklch": [
+                0.672351518071458,
+                0.06728955055594547,
+                354.9392830480215
+              ]
+            },
+            {
+              "hex": "#c8b2bc",
+              "area": 0.001277399289099526,
+              "oklch": [
+                0.7852681589455242,
+                0.028591180853962835,
+                348.53154067429006
+              ]
+            },
+            {
+              "hex": "#394366",
+              "area": 0.0012107523696682464,
+              "oklch": [
+                0.3901984479257103,
+                0.06107917826856901,
+                271.1861158672176
+              ]
+            },
+            {
+              "hex": "#a95875",
+              "area": 0.0011996445497630332,
+              "oklch": [
+                0.5650319385868143,
+                0.11069609616185547,
+                358.48482601270376
+              ]
+            },
+            {
+              "hex": "#7a8396",
+              "area": 0.0005553909952606635,
+              "oklch": [
+                0.6091275126921121,
+                0.030741944852701424,
+                265.31111073400734
+              ]
+            },
+            {
+              "hex": "#ccd4d7",
+              "area": 0.0004776362559241706,
+              "oklch": [
+                0.8646619890768792,
+                0.009677543827131633,
+                222.07104805685947
+              ]
+            }
+          ],
+          "layout": {
+            "bins": {
+              "112": 0.0009404620853080568,
+              "113": 0.00001110781990521327,
+              "123": 0.0012107523696682464,
+              "212": 0.00000370260663507109,
+              "223": 0.0012811018957345972,
+              "233": 0.00034434241706161135,
+              "234": 0.00016291469194312796,
+              "312": 0.00000370260663507109,
+              "323": 0.00000370260663507109,
+              "334": 0.0011626184834123224,
+              "344": 0.0005553909952606635,
+              "412": 0.004169135071090047,
+              "444": 0.0021882405213270143,
+              "445": 0.0029028436018957346,
+              "455": 0.0004072867298578199,
+              "513": 0.00001110781990521327,
+              "523": 0.0012181575829383886,
+              "533": 0.0001147808056872038,
+              "534": 0.0000777547393364929,
+              "544": 0.0017180094786729857,
+              "545": 0.00001851303317535545,
+              "555": 0.0007738447867298578,
+              "556": 0.00038136848341232226,
+              "566": 0.0004480154028436019,
+              "645": 0.00001110781990521327,
+              "655": 0.0012959123222748815,
+              "656": 0.00002221563981042654,
+              "666": 0.9146660248815166,
+              "667": 0.00000740521327014218,
+              "677": 0.00000740521327014218,
+              "777": 0.023274585308056872,
+              "012": 0.040606486966824645
+            },
+            "cells": [
+              0.8302002373484987,
+              0.8492480499267396,
+              0.8574659596795575,
+              0.8574659596795573,
+              0.8574659596795573,
+              0.8570979638689546,
+              0.8673216861173431,
+              0.8407249502865672,
+              0.8607605723798023,
+              0.8436541789051197,
+              0.8572347107515124,
+              0.8758322843400693,
+              0.8573910021727398,
+              0.8123748855204894,
+              0.8385836165106685,
+              0.845736226393274,
+              0.8561524532054932,
+              0.8551735864911219,
+              0.8640749906954069,
+              0.8183556607225466,
+              0.8408523308998508,
+              0.7694356238659082,
+              0.7199774597299361,
+              0.7862439637752018,
+              0.8678399999999054,
+              0.8529740936672832,
+              0.8645263217587987,
+              0.7416830637450447,
+              0.6509049532186034,
+              0.7404929039690551,
+              0.8541254443309121,
+              0.8500998480587596,
+              0.8573177591035495,
+              0.8573177591035493,
+              0.8517828276131976,
+              0.8545559267479664
+            ]
+          }
+        }
+      ],
+      "controls": [
+        {
+          "selector": "#go",
+          "width": 390,
+          "states": [
+            {
+              "state": "rest",
+              "css": {
+                "color": "rgb(255, 255, 255)",
+                "backgroundColor": "rgb(25, 37, 78)",
+                "backgroundImage": "none",
+                "fontSize": "20px",
+                "fontWeight": "600",
+                "fontFamily": "\"Helvetica Neue\", Arial, sans-serif",
+                "letterSpacing": "normal",
+                "lineHeight": "normal",
+                "border": "0px none rgb(255, 255, 255)",
+                "borderRadius": "0px",
+                "padding": "0px 10px",
+                "gap": "normal",
+                "outline": "rgb(255, 255, 255) none 3px",
+                "outlineOffset": "0px",
+                "boxShadow": "rgba(0, 0, 0, 0.4) 0px 2px 0px 0px, rgba(255, 255, 255, 0.133) 0px 1px 0px 0px inset",
+                "transform": "none",
+                "transition": "all",
+                "opacity": "1",
+                "cursor": "pointer"
+              },
+              "bg": "rgb(25, 37, 78)",
+              "composite": false,
+              "box": [
+                19.5,
+                643.15625,
+                351,
+                56
+              ],
+              "textOffset": [
+                154.84375,
+                15.5,
+                125.890625,
+                16.5
+              ],
+              "label": "Начать",
+              "centerHit": true,
+              "pressed": null,
+              "disabled": false,
+              "overflow": false,
+              "visibleFocus": false,
+              "textContrast": 14.83,
+              "file": "1-390-1-rest.png",
+              "sha256": "d356f7c57615c78f4b0f61d7e1c718a0355c959a71a7ed09496bf4cc566ab79f"
+            },
+            {
+              "state": "focus",
+              "css": {
+                "color": "rgb(255, 255, 255)",
+                "backgroundColor": "rgb(25, 37, 78)",
+                "backgroundImage": "none",
+                "fontSize": "20px",
+                "fontWeight": "600",
+                "fontFamily": "\"Helvetica Neue\", Arial, sans-serif",
+                "letterSpacing": "normal",
+                "lineHeight": "normal",
+                "border": "0px none rgb(255, 255, 255)",
+                "borderRadius": "0px",
+                "padding": "0px 10px",
+                "gap": "normal",
+                "outline": "rgb(153, 43, 81) solid 3px",
+                "outlineOffset": "4px",
+                "boxShadow": "rgba(0, 0, 0, 0.4) 0px 2px 0px 0px, rgba(255, 255, 255, 0.133) 0px 1px 0px 0px inset",
+                "transform": "none",
+                "transition": "all",
+                "opacity": "1",
+                "cursor": "pointer"
+              },
+              "bg": "rgb(25, 37, 78)",
+              "composite": false,
+              "box": [
+                19.5,
+                643.15625,
+                351,
+                56
+              ],
+              "textOffset": [
+                154.84375,
+                15.5,
+                125.890625,
+                16.5
+              ],
+              "label": "Начать",
+              "centerHit": true,
+              "pressed": null,
+              "disabled": false,
+              "overflow": false,
+              "visibleFocus": true,
+              "textContrast": 14.83,
+              "file": "1-390-1-focus.png",
+              "sha256": "a1627602fc017111b527261fc2556e58c259c4eea50d2a56f82fe48833fb004b"
+            },
+            {
+              "state": "hover",
+              "css": {
+                "color": "rgb(255, 255, 255)",
+                "backgroundColor": "rgb(25, 37, 78)",
+                "backgroundImage": "none",
+                "fontSize": "20px",
+                "fontWeight": "600",
+                "fontFamily": "\"Helvetica Neue\", Arial, sans-serif",
+                "letterSpacing": "normal",
+                "lineHeight": "normal",
+                "border": "0px none rgb(255, 255, 255)",
+                "borderRadius": "0px",
+                "padding": "0px 10px",
+                "gap": "normal",
+                "outline": "rgb(255, 255, 255) none 3px",
+                "outlineOffset": "0px",
+                "boxShadow": "rgba(0, 0, 0, 0.4) 0px 2px 0px 0px, rgba(255, 255, 255, 0.133) 0px 1px 0px 0px inset",
+                "transform": "none",
+                "transition": "all",
+                "opacity": "1",
+                "cursor": "pointer"
+              },
+              "bg": "rgb(25, 37, 78)",
+              "composite": true,
+              "box": [
+                19.5,
+                643.15625,
+                351,
+                56
+              ],
+              "textOffset": [
+                154.84375,
+                15.5,
+                125.890625,
+                16.5
+              ],
+              "label": "Начать",
+              "centerHit": true,
+              "pressed": null,
+              "disabled": false,
+              "overflow": false,
+              "visibleFocus": false,
+              "file": "1-390-1-hover.png",
+              "sha256": "e81731abc8cdfbfd75173cddd3d249ad321c05bcf588231c725040b2bb695460"
+            },
+            {
+              "state": "down",
+              "css": {
+                "color": "rgb(255, 255, 255)",
+                "backgroundColor": "rgb(25, 37, 78)",
+                "backgroundImage": "none",
+                "fontSize": "20px",
+                "fontWeight": "600",
+                "fontFamily": "\"Helvetica Neue\", Arial, sans-serif",
+                "letterSpacing": "normal",
+                "lineHeight": "normal",
+                "border": "0px none rgb(255, 255, 255)",
+                "borderRadius": "0px",
+                "padding": "0px 10px",
+                "gap": "normal",
+                "outline": "rgb(255, 255, 255) none 3px",
+                "outlineOffset": "0px",
+                "boxShadow": "rgba(0, 0, 0, 0.333) 0px 3px 4px 0px inset",
+                "transform": "matrix(1, 0, 0, 1, 0, 2)",
+                "transition": "all",
+                "opacity": "1",
+                "cursor": "pointer"
+              },
+              "bg": "rgb(25, 37, 78)",
+              "composite": true,
+              "box": [
+                19.5,
+                645.15625,
+                351,
+                56
+              ],
+              "textOffset": [
+                154.84375,
+                15.5,
+                125.890625,
+                16.5
+              ],
+              "label": "Начать",
+              "centerHit": true,
+              "pressed": null,
+              "disabled": false,
+              "overflow": false,
+              "visibleFocus": false,
+              "file": "1-390-1-down.png",
+              "sha256": "97ab8fc5de3a8794de5ff71cd8e0efa3b7b53e671562806430110f3da3543247"
+            }
+          ]
+        },
+        {
+          "selector": "#tap",
+          "width": 390,
+          "states": [
+            {
+              "state": "rest",
+              "css": {
+                "color": "rgb(22, 33, 72)",
+                "backgroundColor": "rgb(249, 250, 246)",
+                "backgroundImage": "none",
+                "fontSize": "15px",
+                "fontWeight": "600",
+                "fontFamily": "\"Helvetica Neue\", Arial, sans-serif",
+                "letterSpacing": "normal",
+                "lineHeight": "normal",
+                "border": "1px solid color(srgb 0.0862745 0.129412 0.282353 / 0.44)",
+                "borderRadius": "0px",
+                "padding": "0px 10px",
+                "gap": "normal",
+                "outline": "rgb(22, 33, 72) none 3px",
+                "outlineOffset": "0px",
+                "boxShadow": "rgba(0, 0, 0, 0.4) 0px 2px 0px 0px, rgba(255, 255, 255, 0.133) 0px 1px 0px 0px inset",
+                "transform": "none",
+                "transition": "all",
+                "opacity": "1",
+                "cursor": "pointer"
+              },
+              "bg": "rgb(249, 250, 246)",
+              "composite": false,
+              "box": [
+                212.5625,
+                400.65625,
+                157.9375,
+                44
+              ],
+              "textOffset": [
+                40.65625,
+                13,
+                40.65625,
+                13
+              ],
+              "label": "Настучать",
+              "centerHit": true,
+              "pressed": null,
+              "disabled": false,
+              "overflow": false,
+              "visibleFocus": false,
+              "textContrast": 14.89,
+              "file": "1-390-2-rest.png",
+              "sha256": "d356f7c57615c78f4b0f61d7e1c718a0355c959a71a7ed09496bf4cc566ab79f"
+            },
+            {
+              "state": "focus",
+              "css": {
+                "color": "rgb(22, 33, 72)",
+                "backgroundColor": "rgb(249, 250, 246)",
+                "backgroundImage": "none",
+                "fontSize": "15px",
+                "fontWeight": "600",
+                "fontFamily": "\"Helvetica Neue\", Arial, sans-serif",
+                "letterSpacing": "normal",
+                "lineHeight": "normal",
+                "border": "1px solid color(srgb 0.0862745 0.129412 0.282353 / 0.44)",
+                "borderRadius": "0px",
+                "padding": "0px 10px",
+                "gap": "normal",
+                "outline": "rgb(153, 43, 81) solid 3px",
+                "outlineOffset": "4px",
+                "boxShadow": "rgba(0, 0, 0, 0.4) 0px 2px 0px 0px, rgba(255, 255, 255, 0.133) 0px 1px 0px 0px inset",
+                "transform": "none",
+                "transition": "all",
+                "opacity": "1",
+                "cursor": "pointer"
+              },
+              "bg": "rgb(249, 250, 246)",
+              "composite": false,
+              "box": [
+                212.5625,
+                400.65625,
+                157.9375,
+                44
+              ],
+              "textOffset": [
+                40.65625,
+                13,
+                40.65625,
+                13
+              ],
+              "label": "Настучать",
+              "centerHit": true,
+              "pressed": null,
+              "disabled": false,
+              "overflow": false,
+              "visibleFocus": true,
+              "textContrast": 14.89,
+              "file": "1-390-2-focus.png",
+              "sha256": "62b47b21301f1ec75e655ace0ea2b2a729007d46bb64e007300177fa328a28fe"
+            },
+            {
+              "state": "hover",
+              "css": {
+                "color": "rgb(22, 33, 72)",
+                "backgroundColor": "rgb(249, 250, 246)",
+                "backgroundImage": "none",
+                "fontSize": "15px",
+                "fontWeight": "600",
+                "fontFamily": "\"Helvetica Neue\", Arial, sans-serif",
+                "letterSpacing": "normal",
+                "lineHeight": "normal",
+                "border": "1px solid rgb(22, 33, 72)",
+                "borderRadius": "0px",
+                "padding": "0px 10px",
+                "gap": "normal",
+                "outline": "rgb(22, 33, 72) none 3px",
+                "outlineOffset": "0px",
+                "boxShadow": "rgba(0, 0, 0, 0.4) 0px 2px 0px 0px, rgba(255, 255, 255, 0.133) 0px 1px 0px 0px inset",
+                "transform": "none",
+                "transition": "all",
+                "opacity": "1",
+                "cursor": "pointer"
+              },
+              "bg": "rgb(249, 250, 246)",
+              "composite": true,
+              "box": [
+                212.5625,
+                400.65625,
+                157.9375,
+                44
+              ],
+              "textOffset": [
+                40.65625,
+                13,
+                40.65625,
+                13
+              ],
+              "label": "Настучать",
+              "centerHit": true,
+              "pressed": null,
+              "disabled": false,
+              "overflow": false,
+              "visibleFocus": false,
+              "file": "1-390-2-hover.png",
+              "sha256": "abec58299fc78e2945714fb22ee7aced7c5f216e6f51756149244adc66ff55ae"
+            },
+            {
+              "state": "down",
+              "css": {
+                "color": "rgb(22, 33, 72)",
+                "backgroundColor": "rgb(249, 250, 246)",
+                "backgroundImage": "none",
+                "fontSize": "15px",
+                "fontWeight": "600",
+                "fontFamily": "\"Helvetica Neue\", Arial, sans-serif",
+                "letterSpacing": "normal",
+                "lineHeight": "normal",
+                "border": "1px solid rgb(22, 33, 72)",
+                "borderRadius": "0px",
+                "padding": "0px 10px",
+                "gap": "normal",
+                "outline": "rgb(22, 33, 72) none 3px",
+                "outlineOffset": "0px",
+                "boxShadow": "rgba(0, 0, 0, 0.333) 0px 3px 4px 0px inset",
+                "transform": "matrix(1, 0, 0, 1, 0, 2)",
+                "transition": "all",
+                "opacity": "1",
+                "cursor": "pointer"
+              },
+              "bg": "rgb(249, 250, 246)",
+              "composite": true,
+              "box": [
+                212.5625,
+                402.65625,
+                157.9375,
+                44
+              ],
+              "textOffset": [
+                40.65625,
+                13,
+                40.65625,
+                13
+              ],
+              "label": "Настучать",
+              "centerHit": true,
+              "pressed": null,
+              "disabled": false,
+              "overflow": false,
+              "visibleFocus": false,
+              "file": "1-390-2-down.png",
+              "sha256": "5f6fceec1e19335532d7da1c7ab89c40b7cf22887bda8177463416bfd537ef47"
+            }
+          ]
+        },
+        {
+          "selector": "#plus",
+          "width": 390,
+          "states": [
+            {
+              "state": "rest",
+              "css": {
+                "color": "rgb(22, 33, 72)",
+                "backgroundColor": "rgb(249, 250, 246)",
+                "backgroundImage": "none",
+                "fontSize": "26px",
+                "fontWeight": "600",
+                "fontFamily": "\"Helvetica Neue\", Arial, sans-serif",
+                "letterSpacing": "normal",
+                "lineHeight": "normal",
+                "border": "1px solid color(srgb 0.0862745 0.129412 0.282353 / 0.44)",
+                "borderRadius": "0px",
+                "padding": "0px",
+                "gap": "normal",
+                "outline": "rgb(22, 33, 72) none 3px",
+                "outlineOffset": "0px",
+                "boxShadow": "rgba(0, 0, 0, 0.4) 0px 2px 0px 0px, rgba(255, 255, 255, 0.133) 0px 1px 0px 0px inset",
+                "transform": "none",
+                "transition": "all",
+                "opacity": "1",
+                "cursor": "pointer"
+              },
+              "bg": "rgb(249, 250, 246)",
+              "composite": false,
+              "box": [
+                151.09375,
+                400.65625,
+                42,
+                44
+              ],
+              "textOffset": [
+                13.1875,
+                6,
+                13.203125,
+                7
+              ],
+              "label": "Увеличить темп",
+              "centerHit": true,
+              "pressed": null,
+              "disabled": false,
+              "overflow": false,
+              "visibleFocus": false,
+              "textContrast": 14.89,
+              "file": "1-390-3-rest.png",
+              "sha256": "d356f7c57615c78f4b0f61d7e1c718a0355c959a71a7ed09496bf4cc566ab79f"
+            },
+            {
+              "state": "focus",
+              "css": {
+                "color": "rgb(22, 33, 72)",
+                "backgroundColor": "rgb(249, 250, 246)",
+                "backgroundImage": "none",
+                "fontSize": "26px",
+                "fontWeight": "600",
+                "fontFamily": "\"Helvetica Neue\", Arial, sans-serif",
+                "letterSpacing": "normal",
+                "lineHeight": "normal",
+                "border": "1px solid color(srgb 0.0862745 0.129412 0.282353 / 0.44)",
+                "borderRadius": "0px",
+                "padding": "0px",
+                "gap": "normal",
+                "outline": "rgb(153, 43, 81) solid 3px",
+                "outlineOffset": "4px",
+                "boxShadow": "rgba(0, 0, 0, 0.4) 0px 2px 0px 0px, rgba(255, 255, 255, 0.133) 0px 1px 0px 0px inset",
+                "transform": "none",
+                "transition": "all",
+                "opacity": "1",
+                "cursor": "pointer"
+              },
+              "bg": "rgb(249, 250, 246)",
+              "composite": false,
+              "box": [
+                151.09375,
+                400.65625,
+                42,
+                44
+              ],
+              "textOffset": [
+                13.1875,
+                6,
+                13.203125,
+                7
+              ],
+              "label": "Увеличить темп",
+              "centerHit": true,
+              "pressed": null,
+              "disabled": false,
+              "overflow": false,
+              "visibleFocus": true,
+              "textContrast": 14.89,
+              "file": "1-390-3-focus.png",
+              "sha256": "2df1829dbc9bdb936e1ff2cb56a2e8aae38e0c90a37d29eaaf1c7979c7e54598"
+            },
+            {
+              "state": "hover",
+              "css": {
+                "color": "rgb(22, 33, 72)",
+                "backgroundColor": "rgb(249, 250, 246)",
+                "backgroundImage": "none",
+                "fontSize": "26px",
+                "fontWeight": "600",
+                "fontFamily": "\"Helvetica Neue\", Arial, sans-serif",
+                "letterSpacing": "normal",
+                "lineHeight": "normal",
+                "border": "1px solid rgb(22, 33, 72)",
+                "borderRadius": "0px",
+                "padding": "0px",
+                "gap": "normal",
+                "outline": "rgb(22, 33, 72) none 3px",
+                "outlineOffset": "0px",
+                "boxShadow": "rgba(0, 0, 0, 0.4) 0px 2px 0px 0px, rgba(255, 255, 255, 0.133) 0px 1px 0px 0px inset",
+                "transform": "none",
+                "transition": "all",
+                "opacity": "1",
+                "cursor": "pointer"
+              },
+              "bg": "rgb(249, 250, 246)",
+              "composite": true,
+              "box": [
+                151.09375,
+                400.65625,
+                42,
+                44
+              ],
+              "textOffset": [
+                13.1875,
+                6,
+                13.203125,
+                7
+              ],
+              "label": "Увеличить темп",
+              "centerHit": true,
+              "pressed": null,
+              "disabled": false,
+              "overflow": false,
+              "visibleFocus": false,
+              "file": "1-390-3-hover.png",
+              "sha256": "b83095a4316a59fc4dd2c32b77e2977e4a6e4236480e61660122c31038ad358f"
+            },
+            {
+              "state": "down",
+              "css": {
+                "color": "rgb(22, 33, 72)",
+                "backgroundColor": "rgb(249, 250, 246)",
+                "backgroundImage": "none",
+                "fontSize": "26px",
+                "fontWeight": "600",
+                "fontFamily": "\"Helvetica Neue\", Arial, sans-serif",
+                "letterSpacing": "normal",
+                "lineHeight": "normal",
+                "border": "1px solid rgb(22, 33, 72)",
+                "borderRadius": "0px",
+                "padding": "0px",
+                "gap": "normal",
+                "outline": "rgb(22, 33, 72) none 3px",
+                "outlineOffset": "0px",
+                "boxShadow": "rgba(0, 0, 0, 0.333) 0px 3px 4px 0px inset",
+                "transform": "matrix(1, 0, 0, 1, 0, 2)",
+                "transition": "all",
+                "opacity": "1",
+                "cursor": "pointer"
+              },
+              "bg": "rgb(249, 250, 246)",
+              "composite": true,
+              "box": [
+                151.09375,
+                402.65625,
+                42,
+                44
+              ],
+              "textOffset": [
+                13.1875,
+                6,
+                13.203125,
+                7
+              ],
+              "label": "Увеличить темп",
+              "centerHit": true,
+              "pressed": null,
+              "disabled": false,
+              "overflow": false,
+              "visibleFocus": false,
+              "file": "1-390-3-down.png",
+              "sha256": "6ad1e00056200aff2112ba8b4d746ffd202447f6f691e98e638a9d30c9fa0bcc"
+            }
+          ]
+        },
+        {
+          "selector": "#go",
+          "width": 1280,
+          "states": [
+            {
+              "state": "rest",
+              "css": {
+                "color": "rgb(255, 255, 255)",
+                "backgroundColor": "rgb(25, 37, 78)",
+                "backgroundImage": "none",
+                "fontSize": "23px",
+                "fontWeight": "600",
+                "fontFamily": "\"Helvetica Neue\", Arial, sans-serif",
+                "letterSpacing": "normal",
+                "lineHeight": "normal",
+                "border": "0px none rgb(255, 255, 255)",
+                "borderRadius": "0px",
+                "padding": "0px 15px",
+                "gap": "normal",
+                "outline": "rgb(255, 255, 255) none 3px",
+                "outlineOffset": "0px",
+                "boxShadow": "rgba(0, 0, 0, 0.4) 0px 2px 0px 0px, rgba(255, 255, 255, 0.133) 0px 1px 0px 0px inset",
+                "transform": "none",
+                "transition": "all",
+                "opacity": "1",
+                "cursor": "pointer"
+              },
+              "bg": "rgb(25, 37, 78)",
+              "composite": false,
+              "box": [
+                732.46875,
+                534.46875,
+                457.515625,
+                72
+              ],
+              "textOffset": [
+                202.828125,
+                22,
+                173.875,
+                23
+              ],
+              "label": "Начать",
+              "centerHit": true,
+              "pressed": null,
+              "disabled": false,
+              "overflow": false,
+              "visibleFocus": false,
+              "textContrast": 14.83,
+              "file": "1-1280-4-rest.png",
+              "sha256": "13b8ed61712dd76bcd932039587120b0cdea5f3643e832781af79ca4e508af15"
+            },
+            {
+              "state": "focus",
+              "css": {
+                "color": "rgb(255, 255, 255)",
+                "backgroundColor": "rgb(25, 37, 78)",
+                "backgroundImage": "none",
+                "fontSize": "23px",
+                "fontWeight": "600",
+                "fontFamily": "\"Helvetica Neue\", Arial, sans-serif",
+                "letterSpacing": "normal",
+                "lineHeight": "normal",
+                "border": "0px none rgb(255, 255, 255)",
+                "borderRadius": "0px",
+                "padding": "0px 15px",
+                "gap": "normal",
+                "outline": "rgb(153, 43, 81) solid 3px",
+                "outlineOffset": "4px",
+                "boxShadow": "rgba(0, 0, 0, 0.4) 0px 2px 0px 0px, rgba(255, 255, 255, 0.133) 0px 1px 0px 0px inset",
+                "transform": "none",
+                "transition": "all",
+                "opacity": "1",
+                "cursor": "pointer"
+              },
+              "bg": "rgb(25, 37, 78)",
+              "composite": false,
+              "box": [
+                732.46875,
+                534.46875,
+                457.515625,
+                72
+              ],
+              "textOffset": [
+                202.828125,
+                22,
+                173.875,
+                23
+              ],
+              "label": "Начать",
+              "centerHit": true,
+              "pressed": null,
+              "disabled": false,
+              "overflow": false,
+              "visibleFocus": true,
+              "textContrast": 14.83,
+              "file": "1-1280-4-focus.png",
+              "sha256": "e8c34f4276dd11f52a81bf457ac8530ba91cfec06603f17baf67b62c0cf95cb4"
+            },
+            {
+              "state": "hover",
+              "css": {
+                "color": "rgb(255, 255, 255)",
+                "backgroundColor": "rgb(25, 37, 78)",
+                "backgroundImage": "none",
+                "fontSize": "23px",
+                "fontWeight": "600",
+                "fontFamily": "\"Helvetica Neue\", Arial, sans-serif",
+                "letterSpacing": "normal",
+                "lineHeight": "normal",
+                "border": "0px none rgb(255, 255, 255)",
+                "borderRadius": "0px",
+                "padding": "0px 15px",
+                "gap": "normal",
+                "outline": "rgb(255, 255, 255) none 3px",
+                "outlineOffset": "0px",
+                "boxShadow": "rgba(0, 0, 0, 0.4) 0px 2px 0px 0px, rgba(255, 255, 255, 0.133) 0px 1px 0px 0px inset",
+                "transform": "none",
+                "transition": "all",
+                "opacity": "1",
+                "cursor": "pointer"
+              },
+              "bg": "rgb(25, 37, 78)",
+              "composite": true,
+              "box": [
+                732.46875,
+                534.46875,
+                457.515625,
+                72
+              ],
+              "textOffset": [
+                202.828125,
+                22,
+                173.875,
+                23
+              ],
+              "label": "Начать",
+              "centerHit": true,
+              "pressed": null,
+              "disabled": false,
+              "overflow": false,
+              "visibleFocus": false,
+              "file": "1-1280-4-hover.png",
+              "sha256": "45b98565cb197e6f831ff5e93c6c151f67b53859fba6b97b4c5e491822df02ee"
+            },
+            {
+              "state": "down",
+              "css": {
+                "color": "rgb(255, 255, 255)",
+                "backgroundColor": "rgb(25, 37, 78)",
+                "backgroundImage": "none",
+                "fontSize": "23px",
+                "fontWeight": "600",
+                "fontFamily": "\"Helvetica Neue\", Arial, sans-serif",
+                "letterSpacing": "normal",
+                "lineHeight": "normal",
+                "border": "0px none rgb(255, 255, 255)",
+                "borderRadius": "0px",
+                "padding": "0px 15px",
+                "gap": "normal",
+                "outline": "rgb(255, 255, 255) none 3px",
+                "outlineOffset": "0px",
+                "boxShadow": "rgba(0, 0, 0, 0.333) 0px 3px 4px 0px inset",
+                "transform": "matrix(1, 0, 0, 1, 0, 2)",
+                "transition": "all",
+                "opacity": "1",
+                "cursor": "pointer"
+              },
+              "bg": "rgb(25, 37, 78)",
+              "composite": true,
+              "box": [
+                732.46875,
+                536.46875,
+                457.515625,
+                72
+              ],
+              "textOffset": [
+                202.828125,
+                22,
+                173.875,
+                23
+              ],
+              "label": "Начать",
+              "centerHit": true,
+              "pressed": null,
+              "disabled": false,
+              "overflow": false,
+              "visibleFocus": false,
+              "file": "1-1280-4-down.png",
+              "sha256": "dd96bd00534b63024f88fa15c0725d16fe9d04d3697ca3b34137f2efd044767c"
+            }
+          ]
+        },
+        {
+          "selector": "#tap",
+          "width": 1280,
+          "states": [
+            {
+              "state": "rest",
+              "css": {
+                "color": "rgb(22, 33, 72)",
+                "backgroundColor": "rgb(249, 250, 246)",
+                "backgroundImage": "none",
+                "fontSize": "17px",
+                "fontWeight": "600",
+                "fontFamily": "\"Helvetica Neue\", Arial, sans-serif",
+                "letterSpacing": "normal",
+                "lineHeight": "normal",
+                "border": "1px solid color(srgb 0.0862745 0.129412 0.282353 / 0.44)",
+                "borderRadius": "0px",
+                "padding": "0px 15px",
+                "gap": "normal",
+                "outline": "rgb(22, 33, 72) none 3px",
+                "outlineOffset": "0px",
+                "boxShadow": "rgba(0, 0, 0, 0.4) 0px 2px 0px 0px, rgba(255, 255, 255, 0.133) 0px 1px 0px 0px inset",
+                "transform": "none",
+                "transition": "all",
+                "opacity": "1",
+                "cursor": "pointer"
+              },
+              "bg": "rgb(249, 250, 246)",
+              "composite": false,
+              "box": [
+                984.109375,
+                191.96875,
+                205.875,
+                50
+              ],
+              "textOffset": [
+                59.515625,
+                14.5,
+                59.515625,
+                14.5
+              ],
+              "label": "Настучать",
+              "centerHit": true,
+              "pressed": null,
+              "disabled": false,
+              "overflow": false,
+              "visibleFocus": false,
+              "textContrast": 14.89,
+              "file": "1-1280-5-rest.png",
+              "sha256": "45bd5c1cf9d0718dc85946ad0a7dc65e2e532f0bd1a43d2372253ab072850418"
+            },
+            {
+              "state": "focus",
+              "css": {
+                "color": "rgb(22, 33, 72)",
+                "backgroundColor": "rgb(249, 250, 246)",
+                "backgroundImage": "none",
+                "fontSize": "17px",
+                "fontWeight": "600",
+                "fontFamily": "\"Helvetica Neue\", Arial, sans-serif",
+                "letterSpacing": "normal",
+                "lineHeight": "normal",
+                "border": "1px solid color(srgb 0.0862745 0.129412 0.282353 / 0.44)",
+                "borderRadius": "0px",
+                "padding": "0px 15px",
+                "gap": "normal",
+                "outline": "rgb(153, 43, 81) solid 3px",
+                "outlineOffset": "4px",
+                "boxShadow": "rgba(0, 0, 0, 0.4) 0px 2px 0px 0px, rgba(255, 255, 255, 0.133) 0px 1px 0px 0px inset",
+                "transform": "none",
+                "transition": "all",
+                "opacity": "1",
+                "cursor": "pointer"
+              },
+              "bg": "rgb(249, 250, 246)",
+              "composite": false,
+              "box": [
+                984.109375,
+                191.96875,
+                205.875,
+                50
+              ],
+              "textOffset": [
+                59.515625,
+                14.5,
+                59.515625,
+                14.5
+              ],
+              "label": "Настучать",
+              "centerHit": true,
+              "pressed": null,
+              "disabled": false,
+              "overflow": false,
+              "visibleFocus": true,
+              "textContrast": 14.89,
+              "file": "1-1280-5-focus.png",
+              "sha256": "5050ecf1f8ed42e091d445e203c28f7eea9d0e11939e89f13d368e7c9c2a45e0"
+            },
+            {
+              "state": "hover",
+              "css": {
+                "color": "rgb(22, 33, 72)",
+                "backgroundColor": "rgb(249, 250, 246)",
+                "backgroundImage": "none",
+                "fontSize": "17px",
+                "fontWeight": "600",
+                "fontFamily": "\"Helvetica Neue\", Arial, sans-serif",
+                "letterSpacing": "normal",
+                "lineHeight": "normal",
+                "border": "1px solid rgb(22, 33, 72)",
+                "borderRadius": "0px",
+                "padding": "0px 15px",
+                "gap": "normal",
+                "outline": "rgb(22, 33, 72) none 3px",
+                "outlineOffset": "0px",
+                "boxShadow": "rgba(0, 0, 0, 0.4) 0px 2px 0px 0px, rgba(255, 255, 255, 0.133) 0px 1px 0px 0px inset",
+                "transform": "none",
+                "transition": "all",
+                "opacity": "1",
+                "cursor": "pointer"
+              },
+              "bg": "rgb(249, 250, 246)",
+              "composite": true,
+              "box": [
+                984.109375,
+                191.96875,
+                205.875,
+                50
+              ],
+              "textOffset": [
+                59.515625,
+                14.5,
+                59.515625,
+                14.5
+              ],
+              "label": "Настучать",
+              "centerHit": true,
+              "pressed": null,
+              "disabled": false,
+              "overflow": false,
+              "visibleFocus": false,
+              "file": "1-1280-5-hover.png",
+              "sha256": "931e578a5da1b23ca85857bf9d44f1be403f23b7eab8174103263c5242b50cb1"
+            },
+            {
+              "state": "down",
+              "css": {
+                "color": "rgb(22, 33, 72)",
+                "backgroundColor": "rgb(249, 250, 246)",
+                "backgroundImage": "none",
+                "fontSize": "17px",
+                "fontWeight": "600",
+                "fontFamily": "\"Helvetica Neue\", Arial, sans-serif",
+                "letterSpacing": "normal",
+                "lineHeight": "normal",
+                "border": "1px solid rgb(22, 33, 72)",
+                "borderRadius": "0px",
+                "padding": "0px 15px",
+                "gap": "normal",
+                "outline": "rgb(22, 33, 72) none 3px",
+                "outlineOffset": "0px",
+                "boxShadow": "rgba(0, 0, 0, 0.333) 0px 3px 4px 0px inset",
+                "transform": "matrix(1, 0, 0, 1, 0, 2)",
+                "transition": "all",
+                "opacity": "1",
+                "cursor": "pointer"
+              },
+              "bg": "rgb(249, 250, 246)",
+              "composite": true,
+              "box": [
+                984.109375,
+                193.96875,
+                205.875,
+                50
+              ],
+              "textOffset": [
+                59.515625,
+                14.5,
+                59.515625,
+                14.5
+              ],
+              "label": "Настучать",
+              "centerHit": true,
+              "pressed": null,
+              "disabled": false,
+              "overflow": false,
+              "visibleFocus": false,
+              "file": "1-1280-5-down.png",
+              "sha256": "65e91859dffa858d7e37037d8e885357d8b4f1416939305d98dd27256090b8d6"
+            }
+          ]
+        },
+        {
+          "selector": "#plus",
+          "width": 1280,
+          "states": [
+            {
+              "state": "rest",
+              "css": {
+                "color": "rgb(22, 33, 72)",
+                "backgroundColor": "rgb(249, 250, 246)",
+                "backgroundImage": "none",
+                "fontSize": "26px",
+                "fontWeight": "600",
+                "fontFamily": "\"Helvetica Neue\", Arial, sans-serif",
+                "letterSpacing": "normal",
+                "lineHeight": "normal",
+                "border": "1px solid color(srgb 0.0862745 0.129412 0.282353 / 0.44)",
+                "borderRadius": "0px",
+                "padding": "0px",
+                "gap": "normal",
+                "outline": "rgb(22, 33, 72) none 3px",
+                "outlineOffset": "0px",
+                "boxShadow": "rgba(0, 0, 0, 0.4) 0px 2px 0px 0px, rgba(255, 255, 255, 0.133) 0px 1px 0px 0px inset",
+                "transform": "none",
+                "transition": "all",
+                "opacity": "1",
+                "cursor": "pointer"
+              },
+              "bg": "rgb(249, 250, 246)",
+              "composite": false,
+              "box": [
+                899.71875,
+                191.96875,
+                46,
+                50
+              ],
+              "textOffset": [
+                15.1875,
+                9,
+                15.203125,
+                10
+              ],
+              "label": "Увеличить темп",
+              "centerHit": true,
+              "pressed": null,
+              "disabled": false,
+              "overflow": false,
+              "visibleFocus": false,
+              "textContrast": 14.89,
+              "file": "1-1280-6-rest.png",
+              "sha256": "45bd5c1cf9d0718dc85946ad0a7dc65e2e532f0bd1a43d2372253ab072850418"
+            },
+            {
+              "state": "focus",
+              "css": {
+                "color": "rgb(22, 33, 72)",
+                "backgroundColor": "rgb(249, 250, 246)",
+                "backgroundImage": "none",
+                "fontSize": "26px",
+                "fontWeight": "600",
+                "fontFamily": "\"Helvetica Neue\", Arial, sans-serif",
+                "letterSpacing": "normal",
+                "lineHeight": "normal",
+                "border": "1px solid color(srgb 0.0862745 0.129412 0.282353 / 0.44)",
+                "borderRadius": "0px",
+                "padding": "0px",
+                "gap": "normal",
+                "outline": "rgb(153, 43, 81) solid 3px",
+                "outlineOffset": "4px",
+                "boxShadow": "rgba(0, 0, 0, 0.4) 0px 2px 0px 0px, rgba(255, 255, 255, 0.133) 0px 1px 0px 0px inset",
+                "transform": "none",
+                "transition": "all",
+                "opacity": "1",
+                "cursor": "pointer"
+              },
+              "bg": "rgb(249, 250, 246)",
+              "composite": false,
+              "box": [
+                899.71875,
+                191.96875,
+                46,
+                50
+              ],
+              "textOffset": [
+                15.1875,
+                9,
+                15.203125,
+                10
+              ],
+              "label": "Увеличить темп",
+              "centerHit": true,
+              "pressed": null,
+              "disabled": false,
+              "overflow": false,
+              "visibleFocus": true,
+              "textContrast": 14.89,
+              "file": "1-1280-6-focus.png",
+              "sha256": "3a528fc801d132d8c61de86f20948542660a1895a5f423224fab2c53f62e00ec"
+            },
+            {
+              "state": "hover",
+              "css": {
+                "color": "rgb(22, 33, 72)",
+                "backgroundColor": "rgb(249, 250, 246)",
+                "backgroundImage": "none",
+                "fontSize": "26px",
+                "fontWeight": "600",
+                "fontFamily": "\"Helvetica Neue\", Arial, sans-serif",
+                "letterSpacing": "normal",
+                "lineHeight": "normal",
+                "border": "1px solid rgb(22, 33, 72)",
+                "borderRadius": "0px",
+                "padding": "0px",
+                "gap": "normal",
+                "outline": "rgb(22, 33, 72) none 3px",
+                "outlineOffset": "0px",
+                "boxShadow": "rgba(0, 0, 0, 0.4) 0px 2px 0px 0px, rgba(255, 255, 255, 0.133) 0px 1px 0px 0px inset",
+                "transform": "none",
+                "transition": "all",
+                "opacity": "1",
+                "cursor": "pointer"
+              },
+              "bg": "rgb(249, 250, 246)",
+              "composite": true,
+              "box": [
+                899.71875,
+                191.96875,
+                46,
+                50
+              ],
+              "textOffset": [
+                15.1875,
+                9,
+                15.203125,
+                10
+              ],
+              "label": "Увеличить темп",
+              "centerHit": true,
+              "pressed": null,
+              "disabled": false,
+              "overflow": false,
+              "visibleFocus": false,
+              "file": "1-1280-6-hover.png",
+              "sha256": "27c6b8e6e9f7b12f87d4ebb2e75fdc78bd3efcc38d3ecca80b371fd315040289"
+            },
+            {
+              "state": "down",
+              "css": {
+                "color": "rgb(22, 33, 72)",
+                "backgroundColor": "rgb(249, 250, 246)",
+                "backgroundImage": "none",
+                "fontSize": "26px",
+                "fontWeight": "600",
+                "fontFamily": "\"Helvetica Neue\", Arial, sans-serif",
+                "letterSpacing": "normal",
+                "lineHeight": "normal",
+                "border": "1px solid rgb(22, 33, 72)",
+                "borderRadius": "0px",
+                "padding": "0px",
+                "gap": "normal",
+                "outline": "rgb(22, 33, 72) none 3px",
+                "outlineOffset": "0px",
+                "boxShadow": "rgba(0, 0, 0, 0.333) 0px 3px 4px 0px inset",
+                "transform": "matrix(1, 0, 0, 1, 0, 2)",
+                "transition": "all",
+                "opacity": "1",
+                "cursor": "pointer"
+              },
+              "bg": "rgb(249, 250, 246)",
+              "composite": true,
+              "box": [
+                899.71875,
+                193.96875,
+                46,
+                50
+              ],
+              "textOffset": [
+                15.1875,
+                9,
+                15.203125,
+                10
+              ],
+              "label": "Увеличить темп",
+              "centerHit": true,
+              "pressed": null,
+              "disabled": false,
+              "overflow": false,
+              "visibleFocus": false,
+              "file": "1-1280-6-down.png",
+              "sha256": "2c92d956ba89e21394488c4cf85609cebbfdc4a5817ecfb87a7a4b53f4041630"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "tokens": {
+        "--ground": "#281638",
+        "--plate": "#46315A",
+        "--light": "#F0E3FF",
+        "--mark": "#FF9BC6",
+        "--key": "#98F1D9",
+        "--label": "#231436",
+        "--curve": "19px",
+        "--edge": "0px"
+      },
+      "views": [
+        {
+          "file": "2-390-composition.png",
+          "sha256": "e68640316a0e8bc8798a87b9f5be920d1b02acc261c7e2fcb2efd40701c08930",
+          "width": 390,
+          "palette": [
+            {
+              "hex": "#281638",
+              "area": 0.828451209138413,
+              "oklch": [
+                0.24294990400785182,
+                0.0655341895356624,
+                306.60272966056823
+              ]
+            },
+            {
+              "hex": "#98f1d9",
+              "area": 0.05800522542228703,
+              "oklch": [
+                0.8952037376723766,
+                0.09251537561528203,
+                175.08901558747527
+              ]
+            },
+            {
+              "hex": "#46315a",
+              "area": 0.05003038036213392,
+              "oklch": [
+                0.3561943967752923,
+                0.0731790436059525,
+                306.63743108450416
+              ]
+            },
+            {
+              "hex": "#f0e3ff",
+              "area": 0.014582573824279986,
+              "oklch": [
+                0.9345101952530263,
+                0.03984334250810578,
+                306.49051608760664
+              ]
+            },
+            {
+              "hex": "#6b5a7b",
+              "area": 0.005106938874711387,
+              "oklch": [
+                0.4967980276160507,
+                0.055383689575008624,
+                307.8815263560676
+              ]
+            },
+            {
+              "hex": "#ff9bc6",
+              "area": 0.004393000364564346,
+              "oklch": [
+                0.8039345498533742,
+                0.12903771994737223,
+                353.0933457650216
+              ]
+            },
+            {
+              "hex": "#94597f",
+              "area": 0.0033631060882245716,
+              "oklch": [
+                0.5428931522305012,
+                0.09265653872895638,
+                341.5696619934486
+              ]
+            },
+            {
+              "hex": "#e7daf6",
+              "area": 0.002998541742617572,
+              "oklch": [
+                0.9072162748566004,
+                0.040138571937802944,
+                306.4707694916976
+              ]
+            },
+            {
+              "hex": "#5e375c",
+              "area": 0.002709928302345364,
+              "oklch": [
+                0.39857636359140525,
+                0.0780526214564495,
+                328.74185772053016
+              ]
+            },
+            {
+              "hex": "#c97aa3",
+              "area": 0.002509417912261514,
+              "oklch": [
+                0.676081092657411,
+                0.1105403764562132,
+                348.040666344597
+              ]
+            },
+            {
+              "hex": "#584769",
+              "area": 0.002336249848098189,
+              "oklch": [
+                0.4293408062454849,
+                0.05870973573343514,
+                306.92050396678144
+              ]
+            },
+            {
+              "hex": "#917fa3",
+              "area": 0.002266375015190181,
+              "oklch": [
+                0.6254778258527076,
+                0.0569658752653311,
+                307.44864154524186
+              ]
+            }
+          ],
+          "layout": {
+            "bins": {
+              "101": 0.8271843480374286,
+              "102": 0.0002916514764855997,
+              "111": 0.000315955766192733,
+              "112": 0.002187386073641998,
+              "122": 0.00017013002794993317,
+              "212": 0.05258233078138291,
+              "213": 0.0001822821728034998,
+              "222": 0.00002430428970713331,
+              "223": 0.0031109490825130637,
+              "233": 0.0001822821728034998,
+              "234": 0.00027949933163203303,
+              "244": 0.00002430428970713331,
+              "312": 0.00003645643456069996,
+              "313": 0.00002430428970713331,
+              "323": 0.00635557175841536,
+              "324": 0.00032810791104629966,
+              "333": 0.000012152144853566655,
+              "334": 0.0020901689148134645,
+              "344": 0.000352412200753433,
+              "354": 0.00008506501397496658,
+              "355": 0.00023089075221776644,
+              "365": 0.00008506501397496658,
+              "423": 0.00341475270385223,
+              "424": 0.0001579778830963665,
+              "434": 0.0020537124802527647,
+              "435": 0.0023453639567383644,
+              "444": 0.00012152144853566654,
+              "445": 0.001543322396402965,
+              "455": 0.000012152144853566655,
+              "465": 0.00020658646251063312,
+              "466": 0.0001579778830963665,
+              "476": 0.05905942398833394,
+              "534": 0.00017013002794993317,
+              "545": 0.0018349738728885648,
+              "546": 0.00003645643456069996,
+              "555": 0.0001579778830963665,
+              "556": 0.001373192368453032,
+              "576": 0.00004860857941426662,
+              "634": 0.000012152144853566655,
+              "635": 0.002491189694981164,
+              "645": 0.00008506501397496658,
+              "656": 0.0011666059059423988,
+              "666": 0.00025519504192489975,
+              "667": 0.002102321059667031,
+              "745": 0.0002187386073641998,
+              "746": 0.004751488637744562,
+              "767": 0.0032446226759022968,
+              "777": 0.016842872767043382
+            },
+            "cells": [
+              0.15678170269388264,
+              0.17727234672742453,
+              0.14904174135723539,
+              0.13951985225076044,
+              0.14021497627476193,
+              0.1362102644297165,
+              0.12171542347848319,
+              0.17345123459383843,
+              0.15048192479416153,
+              0.15655963690476346,
+              0.15232269654528552,
+              0.12243381477591124,
+              0.1218395436720158,
+              0.1565547478991598,
+              0.1568161347933134,
+              0.15215128571428863,
+              0.13818047092776864,
+              0.12331221253501537,
+              0.17699710844986807,
+              0.18691533726871068,
+              0.17212284602445346,
+              0.14340412351560428,
+              0.17712302444494762,
+              0.22442731531344962,
+              0.33330671929378103,
+              0.44299270973390115,
+              0.3954971632289344,
+              0.4475917086834804,
+              0.47744273423309214,
+              0.353916001050423,
+              0.1311598458534938,
+              0.14444478571428657,
+              0.15629365011459204,
+              0.14388542822128936,
+              0.12001811764705968,
+              0.11090823529411856
+            ]
+          }
+        },
+        {
+          "file": "2-1280-composition.png",
+          "sha256": "c98b4798e8d339b3e29b23de43decc9489df588d22a7efeb78f4d558dab85d92",
+          "width": 1280,
+          "palette": [
+            {
+              "hex": "#281638",
+              "area": 0.916928317535545,
+              "oklch": [
+                0.24294990400785182,
+                0.0655341895356624,
+                306.60272966056823
+              ]
+            },
+            {
+              "hex": "#98f1d9",
+              "area": 0.029772659952606636,
+              "oklch": [
+                0.8952037376723766,
+                0.09251537561528203,
+                175.08901558747527
+              ]
+            },
+            {
+              "hex": "#46315a",
+              "area": 0.021001184834123224,
+              "oklch": [
+                0.3561943967752923,
+                0.0731790436059525,
+                306.63743108450416
+              ]
+            },
+            {
+              "hex": "#f0e3ff",
+              "area": 0.010404324644549764,
+              "oklch": [
+                0.9345101952530263,
+                0.03984334250810578,
+                306.49051608760664
+              ]
+            },
+            {
+              "hex": "#ff9bc6",
+              "area": 0.004180242890995261,
+              "oklch": [
+                0.8039345498533742,
+                0.12903771994737223,
+                353.0933457650216
+              ]
+            },
+            {
+              "hex": "#94597f",
+              "area": 0.0016698755924170615,
+              "oklch": [
+                0.5428931522305012,
+                0.09265653872895638,
+                341.5696619934486
+              ]
+            },
+            {
+              "hex": "#6a5a7a",
+              "area": 0.0014958530805687204,
+              "oklch": [
+                0.4953617639200024,
+                0.05356281522662337,
+                307.25444558056296
+              ]
+            },
+            {
+              "hex": "#5e375c",
+              "area": 0.0013144253554502369,
+              "oklch": [
+                0.39857636359140525,
+                0.0780526214564495,
+                328.74185772053016
+              ]
+            },
+            {
+              "hex": "#e7d9f6",
+              "area": 0.0012959123222748815,
+              "oklch": [
+                0.9053031238240443,
+                0.041784631122158376,
+                307.2274019015674
+              ]
+            },
+            {
+              "hex": "#c97aa3",
+              "area": 0.0011292950236966824,
+              "oklch": [
+                0.676081092657411,
+                0.1105403764562132,
+                348.040666344597
+              ]
+            },
+            {
+              "hex": "#917fa3",
+              "area": 0.000866409952606635,
+              "oklch": [
+                0.6254778258527076,
+                0.0569658752653311,
+                307.44864154524186
+              ]
+            },
+            {
+              "hex": "#a6f3de",
+              "area": 0.0007886552132701422,
+              "oklch": [
+                0.9081566940650146,
+                0.08135070706550435,
+                175.45120600832092
+              ]
+            }
+          ],
+          "layout": {
+            "bins": {
+              "101": 0.9169579383886256,
+              "102": 0.0000703495260663507,
+              "111": 0.00009997037914691943,
+              "112": 0.000740521327014218,
+              "122": 0.00001851303317535545,
+              "212": 0.022497037914691945,
+              "213": 0.00005183649289099526,
+              "222": 0.00001481042654028436,
+              "223": 0.001151510663507109,
+              "233": 0.00006664691943127962,
+              "234": 0.00006294431279620853,
+              "244": 0.00001110781990521327,
+              "312": 0.00001851303317535545,
+              "313": 0.00000370260663507109,
+              "323": 0.001610633886255924,
+              "324": 0.00011848341232227489,
+              "334": 0.0007146030805687204,
+              "344": 0.0000777547393364929,
+              "354": 0.00002591824644549763,
+              "355": 0.00009256516587677724,
+              "365": 0.00000740521327014218,
+              "423": 0.001684686018957346,
+              "424": 0.00002221563981042654,
+              "434": 0.0007775473933649289,
+              "435": 0.0008738151658767773,
+              "444": 0.00003332345971563981,
+              "445": 0.0006220379146919432,
+              "455": 0.00000740521327014218,
+              "465": 0.00002962085308056872,
+              "466": 0.00006294431279620853,
+              "476": 0.02988744075829384,
+              "534": 0.0001851303317535545,
+              "545": 0.0005664988151658768,
+              "546": 0.00001110781990521327,
+              "555": 0.00002221563981042654,
+              "556": 0.0006257405213270142,
+              "566": 0.00000370260663507109,
+              "576": 0.0007923578199052133,
+              "634": 0.00000370260663507109,
+              "635": 0.0011292950236966824,
+              "645": 0.00003332345971563981,
+              "656": 0.0005405805687203792,
+              "666": 0.00013329383886255924,
+              "667": 0.000866409952606635,
+              "745": 0.0001147808056872038,
+              "746": 0.004180242890995261,
+              "756": 0.00000370260663507109,
+              "767": 0.0013625592417061611,
+              "777": 0.011011552132701422
+            },
+            "cells": [
+              0.1543260404648909,
+              0.131695134870061,
+              0.12214843413421858,
+              0.12214843413421858,
+              0.12214843413421858,
+              0.12379664274958045,
+              0.11147082541427884,
+              0.13890696416136633,
+              0.11833716949421365,
+              0.15295529024320104,
+              0.16504712804000019,
+              0.1440120265313671,
+              0.12209286609597204,
+              0.16892766700699202,
+              0.1406956975846949,
+              0.1388845213749058,
+              0.12498107301238359,
+              0.15007360742032871,
+              0.11498068391289742,
+              0.1621763245037412,
+              0.138260443117455,
+              0.21505992654478698,
+              0.286781272380473,
+              0.2364983219479587,
+              0.11090823529411861,
+              0.1265787524280751,
+              0.11450047957296221,
+              0.23781159831409315,
+              0.3409230925416839,
+              0.23939247132815517,
+              0.1277162789601832,
+              0.13208884442001204,
+              0.12230900840336244,
+              0.12230900840336242,
+              0.1297760180109437,
+              0.12710882765181644
+            ]
+          }
+        }
+      ],
+      "controls": [
+        {
+          "selector": "#go",
+          "width": 390,
+          "states": [
+            {
+              "state": "rest",
+              "css": {
+                "color": "rgb(35, 20, 54)",
+                "backgroundColor": "rgb(152, 241, 217)",
+                "backgroundImage": "none",
+                "fontSize": "20px",
+                "fontWeight": "600",
+                "fontFamily": "\"Helvetica Neue\", Arial, sans-serif",
+                "letterSpacing": "normal",
+                "lineHeight": "normal",
+                "border": "0px none rgb(35, 20, 54)",
+                "borderRadius": "19px",
+                "padding": "0px 10px",
+                "gap": "normal",
+                "outline": "rgb(35, 20, 54) none 3px",
+                "outlineOffset": "0px",
+                "boxShadow": "rgba(0, 0, 0, 0.4) 0px 0px 0px 0px, rgba(255, 255, 255, 0.133) 0px 1px 0px 0px inset",
+                "transform": "none",
+                "transition": "all",
+                "opacity": "1",
+                "cursor": "pointer"
+              },
+              "bg": "rgb(152, 241, 217)",
+              "composite": false,
+              "box": [
+                19.5,
+                643.15625,
+                351,
+                56
+              ],
+              "textOffset": [
+                154.84375,
+                15.5,
+                125.890625,
+                16.5
+              ],
+              "label": "Начать",
+              "centerHit": true,
+              "pressed": null,
+              "disabled": false,
+              "overflow": false,
+              "visibleFocus": false,
+              "textContrast": 13,
+              "file": "2-390-1-rest.png",
+              "sha256": "e68640316a0e8bc8798a87b9f5be920d1b02acc261c7e2fcb2efd40701c08930"
+            },
+            {
+              "state": "focus",
+              "css": {
+                "color": "rgb(35, 20, 54)",
+                "backgroundColor": "rgb(152, 241, 217)",
+                "backgroundImage": "none",
+                "fontSize": "20px",
+                "fontWeight": "600",
+                "fontFamily": "\"Helvetica Neue\", Arial, sans-serif",
+                "letterSpacing": "normal",
+                "lineHeight": "normal",
+                "border": "0px none rgb(35, 20, 54)",
+                "borderRadius": "19px",
+                "padding": "0px 10px",
+                "gap": "normal",
+                "outline": "rgb(255, 155, 198) solid 3px",
+                "outlineOffset": "4px",
+                "boxShadow": "rgba(0, 0, 0, 0.4) 0px 0px 0px 0px, rgba(255, 255, 255, 0.133) 0px 1px 0px 0px inset",
+                "transform": "none",
+                "transition": "all",
+                "opacity": "1",
+                "cursor": "pointer"
+              },
+              "bg": "rgb(152, 241, 217)",
+              "composite": false,
+              "box": [
+                19.5,
+                643.15625,
+                351,
+                56
+              ],
+              "textOffset": [
+                154.84375,
+                15.5,
+                125.890625,
+                16.5
+              ],
+              "label": "Начать",
+              "centerHit": true,
+              "pressed": null,
+              "disabled": false,
+              "overflow": false,
+              "visibleFocus": true,
+              "textContrast": 13,
+              "file": "2-390-1-focus.png",
+              "sha256": "a2c6ac9708ea5cb6335a5d18c4eccd7b3a08a1b36979262a96deef2e29f4c185"
+            },
+            {
+              "state": "hover",
+              "css": {
+                "color": "rgb(35, 20, 54)",
+                "backgroundColor": "rgb(152, 241, 217)",
+                "backgroundImage": "none",
+                "fontSize": "20px",
+                "fontWeight": "600",
+                "fontFamily": "\"Helvetica Neue\", Arial, sans-serif",
+                "letterSpacing": "normal",
+                "lineHeight": "normal",
+                "border": "0px none rgb(35, 20, 54)",
+                "borderRadius": "19px",
+                "padding": "0px 10px",
+                "gap": "normal",
+                "outline": "rgb(35, 20, 54) none 3px",
+                "outlineOffset": "0px",
+                "boxShadow": "rgba(0, 0, 0, 0.4) 0px 0px 0px 0px, rgba(255, 255, 255, 0.133) 0px 1px 0px 0px inset",
+                "transform": "none",
+                "transition": "all",
+                "opacity": "1",
+                "cursor": "pointer"
+              },
+              "bg": "rgb(152, 241, 217)",
+              "composite": true,
+              "box": [
+                19.5,
+                643.15625,
+                351,
+                56
+              ],
+              "textOffset": [
+                154.84375,
+                15.5,
+                125.890625,
+                16.5
+              ],
+              "label": "Начать",
+              "centerHit": true,
+              "pressed": null,
+              "disabled": false,
+              "overflow": false,
+              "visibleFocus": false,
+              "file": "2-390-1-hover.png",
+              "sha256": "fe7998bfc5a62ae631d14d01c9b69406f45e27942234242b8b3a5979837aa008"
+            },
+            {
+              "state": "down",
+              "css": {
+                "color": "rgb(35, 20, 54)",
+                "backgroundColor": "rgb(152, 241, 217)",
+                "backgroundImage": "none",
+                "fontSize": "20px",
+                "fontWeight": "600",
+                "fontFamily": "\"Helvetica Neue\", Arial, sans-serif",
+                "letterSpacing": "normal",
+                "lineHeight": "normal",
+                "border": "0px none rgb(35, 20, 54)",
+                "borderRadius": "19px",
+                "padding": "0px 10px",
+                "gap": "normal",
+                "outline": "rgb(35, 20, 54) none 3px",
+                "outlineOffset": "0px",
+                "boxShadow": "rgba(0, 0, 0, 0.333) 0px 3px 4px 0px inset",
+                "transform": "matrix(1, 0, 0, 1, 0, 2)",
+                "transition": "all",
+                "opacity": "1",
+                "cursor": "pointer"
+              },
+              "bg": "rgb(152, 241, 217)",
+              "composite": true,
+              "box": [
+                19.5,
+                645.15625,
+                351,
+                56
+              ],
+              "textOffset": [
+                154.84375,
+                15.5,
+                125.890625,
+                16.5
+              ],
+              "label": "Начать",
+              "centerHit": true,
+              "pressed": null,
+              "disabled": false,
+              "overflow": false,
+              "visibleFocus": false,
+              "file": "2-390-1-down.png",
+              "sha256": "a2cd20d8ab7fed8f05fe10bf830f5d710e28bab53fe7f30293aed13dbe366e30"
+            }
+          ]
+        },
+        {
+          "selector": "#tap",
+          "width": 390,
+          "states": [
+            {
+              "state": "rest",
+              "css": {
+                "color": "rgb(240, 227, 255)",
+                "backgroundColor": "rgb(70, 49, 90)",
+                "backgroundImage": "none",
+                "fontSize": "15px",
+                "fontWeight": "600",
+                "fontFamily": "\"Helvetica Neue\", Arial, sans-serif",
+                "letterSpacing": "normal",
+                "lineHeight": "normal",
+                "border": "1px solid color(srgb 0.941176 0.890196 1 / 0.44)",
+                "borderRadius": "19px",
+                "padding": "0px 10px",
+                "gap": "normal",
+                "outline": "rgb(240, 227, 255) none 3px",
+                "outlineOffset": "0px",
+                "boxShadow": "rgba(0, 0, 0, 0.4) 0px 0px 0px 0px, rgba(255, 255, 255, 0.133) 0px 1px 0px 0px inset",
+                "transform": "none",
+                "transition": "all",
+                "opacity": "1",
+                "cursor": "pointer"
+              },
+              "bg": "rgb(70, 49, 90)",
+              "composite": false,
+              "box": [
+                212.5625,
+                400.65625,
+                157.9375,
+                44
+              ],
+              "textOffset": [
+                40.65625,
+                13,
+                40.65625,
+                13
+              ],
+              "label": "Настучать",
+              "centerHit": true,
+              "pressed": null,
+              "disabled": false,
+              "overflow": false,
+              "visibleFocus": false,
+              "textContrast": 9.28,
+              "file": "2-390-2-rest.png",
+              "sha256": "e68640316a0e8bc8798a87b9f5be920d1b02acc261c7e2fcb2efd40701c08930"
+            },
+            {
+              "state": "focus",
+              "css": {
+                "color": "rgb(240, 227, 255)",
+                "backgroundColor": "rgb(70, 49, 90)",
+                "backgroundImage": "none",
+                "fontSize": "15px",
+                "fontWeight": "600",
+                "fontFamily": "\"Helvetica Neue\", Arial, sans-serif",
+                "letterSpacing": "normal",
+                "lineHeight": "normal",
+                "border": "1px solid color(srgb 0.941176 0.890196 1 / 0.44)",
+                "borderRadius": "19px",
+                "padding": "0px 10px",
+                "gap": "normal",
+                "outline": "rgb(255, 155, 198) solid 3px",
+                "outlineOffset": "4px",
+                "boxShadow": "rgba(0, 0, 0, 0.4) 0px 0px 0px 0px, rgba(255, 255, 255, 0.133) 0px 1px 0px 0px inset",
+                "transform": "none",
+                "transition": "all",
+                "opacity": "1",
+                "cursor": "pointer"
+              },
+              "bg": "rgb(70, 49, 90)",
+              "composite": false,
+              "box": [
+                212.5625,
+                400.65625,
+                157.9375,
+                44
+              ],
+              "textOffset": [
+                40.65625,
+                13,
+                40.65625,
+                13
+              ],
+              "label": "Настучать",
+              "centerHit": true,
+              "pressed": null,
+              "disabled": false,
+              "overflow": false,
+              "visibleFocus": true,
+              "textContrast": 9.28,
+              "file": "2-390-2-focus.png",
+              "sha256": "d5e1ab83a64a4ae617d5ce607d67223b68ef3c57657379e190454760a6062962"
+            },
+            {
+              "state": "hover",
+              "css": {
+                "color": "rgb(240, 227, 255)",
+                "backgroundColor": "rgb(70, 49, 90)",
+                "backgroundImage": "none",
+                "fontSize": "15px",
+                "fontWeight": "600",
+                "fontFamily": "\"Helvetica Neue\", Arial, sans-serif",
+                "letterSpacing": "normal",
+                "lineHeight": "normal",
+                "border": "1px solid rgb(240, 227, 255)",
+                "borderRadius": "19px",
+                "padding": "0px 10px",
+                "gap": "normal",
+                "outline": "rgb(240, 227, 255) none 3px",
+                "outlineOffset": "0px",
+                "boxShadow": "rgba(0, 0, 0, 0.4) 0px 0px 0px 0px, rgba(255, 255, 255, 0.133) 0px 1px 0px 0px inset",
+                "transform": "none",
+                "transition": "all",
+                "opacity": "1",
+                "cursor": "pointer"
+              },
+              "bg": "rgb(70, 49, 90)",
+              "composite": true,
+              "box": [
+                212.5625,
+                400.65625,
+                157.9375,
+                44
+              ],
+              "textOffset": [
+                40.65625,
+                13,
+                40.65625,
+                13
+              ],
+              "label": "Настучать",
+              "centerHit": true,
+              "pressed": null,
+              "disabled": false,
+              "overflow": false,
+              "visibleFocus": false,
+              "file": "2-390-2-hover.png",
+              "sha256": "eb7074947a5220e7546699c279d95ae45ab4c26f46cec667232d07b2526ce4f7"
+            },
+            {
+              "state": "down",
+              "css": {
+                "color": "rgb(240, 227, 255)",
+                "backgroundColor": "rgb(70, 49, 90)",
+                "backgroundImage": "none",
+                "fontSize": "15px",
+                "fontWeight": "600",
+                "fontFamily": "\"Helvetica Neue\", Arial, sans-serif",
+                "letterSpacing": "normal",
+                "lineHeight": "normal",
+                "border": "1px solid rgb(240, 227, 255)",
+                "borderRadius": "19px",
+                "padding": "0px 10px",
+                "gap": "normal",
+                "outline": "rgb(240, 227, 255) none 3px",
+                "outlineOffset": "0px",
+                "boxShadow": "rgba(0, 0, 0, 0.333) 0px 3px 4px 0px inset",
+                "transform": "matrix(1, 0, 0, 1, 0, 2)",
+                "transition": "all",
+                "opacity": "1",
+                "cursor": "pointer"
+              },
+              "bg": "rgb(70, 49, 90)",
+              "composite": true,
+              "box": [
+                212.5625,
+                402.65625,
+                157.9375,
+                44
+              ],
+              "textOffset": [
+                40.65625,
+                13,
+                40.65625,
+                13
+              ],
+              "label": "Настучать",
+              "centerHit": true,
+              "pressed": null,
+              "disabled": false,
+              "overflow": false,
+              "visibleFocus": false,
+              "file": "2-390-2-down.png",
+              "sha256": "80fc597fd8c7fe4622d91fab06665a9db69613eaab3c70514e76e128e0e6e10e"
+            }
+          ]
+        },
+        {
+          "selector": "#plus",
+          "width": 390,
+          "states": [
+            {
+              "state": "rest",
+              "css": {
+                "color": "rgb(240, 227, 255)",
+                "backgroundColor": "rgb(70, 49, 90)",
+                "backgroundImage": "none",
+                "fontSize": "26px",
+                "fontWeight": "600",
+                "fontFamily": "\"Helvetica Neue\", Arial, sans-serif",
+                "letterSpacing": "normal",
+                "lineHeight": "normal",
+                "border": "1px solid color(srgb 0.941176 0.890196 1 / 0.44)",
+                "borderRadius": "19px",
+                "padding": "0px",
+                "gap": "normal",
+                "outline": "rgb(240, 227, 255) none 3px",
+                "outlineOffset": "0px",
+                "boxShadow": "rgba(0, 0, 0, 0.4) 0px 0px 0px 0px, rgba(255, 255, 255, 0.133) 0px 1px 0px 0px inset",
+                "transform": "none",
+                "transition": "all",
+                "opacity": "1",
+                "cursor": "pointer"
+              },
+              "bg": "rgb(70, 49, 90)",
+              "composite": false,
+              "box": [
+                151.09375,
+                400.65625,
+                42,
+                44
+              ],
+              "textOffset": [
+                13.1875,
+                6,
+                13.203125,
+                7
+              ],
+              "label": "Увеличить темп",
+              "centerHit": true,
+              "pressed": null,
+              "disabled": false,
+              "overflow": false,
+              "visibleFocus": false,
+              "textContrast": 9.28,
+              "file": "2-390-3-rest.png",
+              "sha256": "e68640316a0e8bc8798a87b9f5be920d1b02acc261c7e2fcb2efd40701c08930"
+            },
+            {
+              "state": "focus",
+              "css": {
+                "color": "rgb(240, 227, 255)",
+                "backgroundColor": "rgb(70, 49, 90)",
+                "backgroundImage": "none",
+                "fontSize": "26px",
+                "fontWeight": "600",
+                "fontFamily": "\"Helvetica Neue\", Arial, sans-serif",
+                "letterSpacing": "normal",
+                "lineHeight": "normal",
+                "border": "1px solid color(srgb 0.941176 0.890196 1 / 0.44)",
+                "borderRadius": "19px",
+                "padding": "0px",
+                "gap": "normal",
+                "outline": "rgb(255, 155, 198) solid 3px",
+                "outlineOffset": "4px",
+                "boxShadow": "rgba(0, 0, 0, 0.4) 0px 0px 0px 0px, rgba(255, 255, 255, 0.133) 0px 1px 0px 0px inset",
+                "transform": "none",
+                "transition": "all",
+                "opacity": "1",
+                "cursor": "pointer"
+              },
+              "bg": "rgb(70, 49, 90)",
+              "composite": false,
+              "box": [
+                151.09375,
+                400.65625,
+                42,
+                44
+              ],
+              "textOffset": [
+                13.1875,
+                6,
+                13.203125,
+                7
+              ],
+              "label": "Увеличить темп",
+              "centerHit": true,
+              "pressed": null,
+              "disabled": false,
+              "overflow": false,
+              "visibleFocus": true,
+              "textContrast": 9.28,
+              "file": "2-390-3-focus.png",
+              "sha256": "29d23dfe23f55b97f7a8662aca05f9f3ca5eac9fa84b16ce6a431952e8ada135"
+            },
+            {
+              "state": "hover",
+              "css": {
+                "color": "rgb(240, 227, 255)",
+                "backgroundColor": "rgb(70, 49, 90)",
+                "backgroundImage": "none",
+                "fontSize": "26px",
+                "fontWeight": "600",
+                "fontFamily": "\"Helvetica Neue\", Arial, sans-serif",
+                "letterSpacing": "normal",
+                "lineHeight": "normal",
+                "border": "1px solid rgb(240, 227, 255)",
+                "borderRadius": "19px",
+                "padding": "0px",
+                "gap": "normal",
+                "outline": "rgb(240, 227, 255) none 3px",
+                "outlineOffset": "0px",
+                "boxShadow": "rgba(0, 0, 0, 0.4) 0px 0px 0px 0px, rgba(255, 255, 255, 0.133) 0px 1px 0px 0px inset",
+                "transform": "none",
+                "transition": "all",
+                "opacity": "1",
+                "cursor": "pointer"
+              },
+              "bg": "rgb(70, 49, 90)",
+              "composite": true,
+              "box": [
+                151.09375,
+                400.65625,
+                42,
+                44
+              ],
+              "textOffset": [
+                13.1875,
+                6,
+                13.203125,
+                7
+              ],
+              "label": "Увеличить темп",
+              "centerHit": true,
+              "pressed": null,
+              "disabled": false,
+              "overflow": false,
+              "visibleFocus": false,
+              "file": "2-390-3-hover.png",
+              "sha256": "20f340aa41c8e9036038677f83325a91caff74063f3e0f48cf1250284d00b521"
+            },
+            {
+              "state": "down",
+              "css": {
+                "color": "rgb(240, 227, 255)",
+                "backgroundColor": "rgb(70, 49, 90)",
+                "backgroundImage": "none",
+                "fontSize": "26px",
+                "fontWeight": "600",
+                "fontFamily": "\"Helvetica Neue\", Arial, sans-serif",
+                "letterSpacing": "normal",
+                "lineHeight": "normal",
+                "border": "1px solid rgb(240, 227, 255)",
+                "borderRadius": "19px",
+                "padding": "0px",
+                "gap": "normal",
+                "outline": "rgb(240, 227, 255) none 3px",
+                "outlineOffset": "0px",
+                "boxShadow": "rgba(0, 0, 0, 0.333) 0px 3px 4px 0px inset",
+                "transform": "matrix(1, 0, 0, 1, 0, 2)",
+                "transition": "all",
+                "opacity": "1",
+                "cursor": "pointer"
+              },
+              "bg": "rgb(70, 49, 90)",
+              "composite": true,
+              "box": [
+                151.09375,
+                402.65625,
+                42,
+                44
+              ],
+              "textOffset": [
+                13.1875,
+                6,
+                13.203125,
+                7
+              ],
+              "label": "Увеличить темп",
+              "centerHit": true,
+              "pressed": null,
+              "disabled": false,
+              "overflow": false,
+              "visibleFocus": false,
+              "file": "2-390-3-down.png",
+              "sha256": "284bb87972cc6d6a3c598d49b7ce1f7f6789787694339fae216fb026d5e327d8"
+            }
+          ]
+        },
+        {
+          "selector": "#go",
+          "width": 1280,
+          "states": [
+            {
+              "state": "rest",
+              "css": {
+                "color": "rgb(35, 20, 54)",
+                "backgroundColor": "rgb(152, 241, 217)",
+                "backgroundImage": "none",
+                "fontSize": "23px",
+                "fontWeight": "600",
+                "fontFamily": "\"Helvetica Neue\", Arial, sans-serif",
+                "letterSpacing": "normal",
+                "lineHeight": "normal",
+                "border": "0px none rgb(35, 20, 54)",
+                "borderRadius": "19px",
+                "padding": "0px 15px",
+                "gap": "normal",
+                "outline": "rgb(35, 20, 54) none 3px",
+                "outlineOffset": "0px",
+                "boxShadow": "rgba(0, 0, 0, 0.4) 0px 0px 0px 0px, rgba(255, 255, 255, 0.133) 0px 1px 0px 0px inset",
+                "transform": "none",
+                "transition": "all",
+                "opacity": "1",
+                "cursor": "pointer"
+              },
+              "bg": "rgb(152, 241, 217)",
+              "composite": false,
+              "box": [
+                732.46875,
+                534.46875,
+                457.515625,
+                72
+              ],
+              "textOffset": [
+                202.828125,
+                22,
+                173.875,
+                23
+              ],
+              "label": "Начать",
+              "centerHit": true,
+              "pressed": null,
+              "disabled": false,
+              "overflow": false,
+              "visibleFocus": false,
+              "textContrast": 13,
+              "file": "2-1280-4-rest.png",
+              "sha256": "c98b4798e8d339b3e29b23de43decc9489df588d22a7efeb78f4d558dab85d92"
+            },
+            {
+              "state": "focus",
+              "css": {
+                "color": "rgb(35, 20, 54)",
+                "backgroundColor": "rgb(152, 241, 217)",
+                "backgroundImage": "none",
+                "fontSize": "23px",
+                "fontWeight": "600",
+                "fontFamily": "\"Helvetica Neue\", Arial, sans-serif",
+                "letterSpacing": "normal",
+                "lineHeight": "normal",
+                "border": "0px none rgb(35, 20, 54)",
+                "borderRadius": "19px",
+                "padding": "0px 15px",
+                "gap": "normal",
+                "outline": "rgb(255, 155, 198) solid 3px",
+                "outlineOffset": "4px",
+                "boxShadow": "rgba(0, 0, 0, 0.4) 0px 0px 0px 0px, rgba(255, 255, 255, 0.133) 0px 1px 0px 0px inset",
+                "transform": "none",
+                "transition": "all",
+                "opacity": "1",
+                "cursor": "pointer"
+              },
+              "bg": "rgb(152, 241, 217)",
+              "composite": false,
+              "box": [
+                732.46875,
+                534.46875,
+                457.515625,
+                72
+              ],
+              "textOffset": [
+                202.828125,
+                22,
+                173.875,
+                23
+              ],
+              "label": "Начать",
+              "centerHit": true,
+              "pressed": null,
+              "disabled": false,
+              "overflow": false,
+              "visibleFocus": true,
+              "textContrast": 13,
+              "file": "2-1280-4-focus.png",
+              "sha256": "bb5418dbe0c4ac3c54a6e4a47e226138b16620f7096065871cabc6e839321a15"
+            },
+            {
+              "state": "hover",
+              "css": {
+                "color": "rgb(35, 20, 54)",
+                "backgroundColor": "rgb(152, 241, 217)",
+                "backgroundImage": "none",
+                "fontSize": "23px",
+                "fontWeight": "600",
+                "fontFamily": "\"Helvetica Neue\", Arial, sans-serif",
+                "letterSpacing": "normal",
+                "lineHeight": "normal",
+                "border": "0px none rgb(35, 20, 54)",
+                "borderRadius": "19px",
+                "padding": "0px 15px",
+                "gap": "normal",
+                "outline": "rgb(35, 20, 54) none 3px",
+                "outlineOffset": "0px",
+                "boxShadow": "rgba(0, 0, 0, 0.4) 0px 0px 0px 0px, rgba(255, 255, 255, 0.133) 0px 1px 0px 0px inset",
+                "transform": "none",
+                "transition": "all",
+                "opacity": "1",
+                "cursor": "pointer"
+              },
+              "bg": "rgb(152, 241, 217)",
+              "composite": true,
+              "box": [
+                732.46875,
+                534.46875,
+                457.515625,
+                72
+              ],
+              "textOffset": [
+                202.828125,
+                22,
+                173.875,
+                23
+              ],
+              "label": "Начать",
+              "centerHit": true,
+              "pressed": null,
+              "disabled": false,
+              "overflow": false,
+              "visibleFocus": false,
+              "file": "2-1280-4-hover.png",
+              "sha256": "aa831fa63f545ebc8195cba55baf136ce6e4aac179261c5cdf2fa293e5d3f8e7"
+            },
+            {
+              "state": "down",
+              "css": {
+                "color": "rgb(35, 20, 54)",
+                "backgroundColor": "rgb(152, 241, 217)",
+                "backgroundImage": "none",
+                "fontSize": "23px",
+                "fontWeight": "600",
+                "fontFamily": "\"Helvetica Neue\", Arial, sans-serif",
+                "letterSpacing": "normal",
+                "lineHeight": "normal",
+                "border": "0px none rgb(35, 20, 54)",
+                "borderRadius": "19px",
+                "padding": "0px 15px",
+                "gap": "normal",
+                "outline": "rgb(35, 20, 54) none 3px",
+                "outlineOffset": "0px",
+                "boxShadow": "rgba(0, 0, 0, 0.333) 0px 3px 4px 0px inset",
+                "transform": "matrix(1, 0, 0, 1, 0, 2)",
+                "transition": "all",
+                "opacity": "1",
+                "cursor": "pointer"
+              },
+              "bg": "rgb(152, 241, 217)",
+              "composite": true,
+              "box": [
+                732.46875,
+                536.46875,
+                457.515625,
+                72
+              ],
+              "textOffset": [
+                202.828125,
+                22,
+                173.875,
+                23
+              ],
+              "label": "Начать",
+              "centerHit": true,
+              "pressed": null,
+              "disabled": false,
+              "overflow": false,
+              "visibleFocus": false,
+              "file": "2-1280-4-down.png",
+              "sha256": "99f18c410369acf6041540f4d4562e4cfabcce180b463f9ad960dc01c67925ab"
+            }
+          ]
+        },
+        {
+          "selector": "#tap",
+          "width": 1280,
+          "states": [
+            {
+              "state": "rest",
+              "css": {
+                "color": "rgb(240, 227, 255)",
+                "backgroundColor": "rgb(70, 49, 90)",
+                "backgroundImage": "none",
+                "fontSize": "17px",
+                "fontWeight": "600",
+                "fontFamily": "\"Helvetica Neue\", Arial, sans-serif",
+                "letterSpacing": "normal",
+                "lineHeight": "normal",
+                "border": "1px solid color(srgb 0.941176 0.890196 1 / 0.44)",
+                "borderRadius": "19px",
+                "padding": "0px 15px",
+                "gap": "normal",
+                "outline": "rgb(240, 227, 255) none 3px",
+                "outlineOffset": "0px",
+                "boxShadow": "rgba(0, 0, 0, 0.4) 0px 0px 0px 0px, rgba(255, 255, 255, 0.133) 0px 1px 0px 0px inset",
+                "transform": "none",
+                "transition": "all",
+                "opacity": "1",
+                "cursor": "pointer"
+              },
+              "bg": "rgb(70, 49, 90)",
+              "composite": false,
+              "box": [
+                984.109375,
+                191.96875,
+                205.875,
+                50
+              ],
+              "textOffset": [
+                59.515625,
+                14.5,
+                59.515625,
+                14.5
+              ],
+              "label": "Настучать",
+              "centerHit": true,
+              "pressed": null,
+              "disabled": false,
+              "overflow": false,
+              "visibleFocus": false,
+              "textContrast": 9.28,
+              "file": "2-1280-5-rest.png",
+              "sha256": "c98b4798e8d339b3e29b23de43decc9489df588d22a7efeb78f4d558dab85d92"
+            },
+            {
+              "state": "focus",
+              "css": {
+                "color": "rgb(240, 227, 255)",
+                "backgroundColor": "rgb(70, 49, 90)",
+                "backgroundImage": "none",
+                "fontSize": "17px",
+                "fontWeight": "600",
+                "fontFamily": "\"Helvetica Neue\", Arial, sans-serif",
+                "letterSpacing": "normal",
+                "lineHeight": "normal",
+                "border": "1px solid color(srgb 0.941176 0.890196 1 / 0.44)",
+                "borderRadius": "19px",
+                "padding": "0px 15px",
+                "gap": "normal",
+                "outline": "rgb(255, 155, 198) solid 3px",
+                "outlineOffset": "4px",
+                "boxShadow": "rgba(0, 0, 0, 0.4) 0px 0px 0px 0px, rgba(255, 255, 255, 0.133) 0px 1px 0px 0px inset",
+                "transform": "none",
+                "transition": "all",
+                "opacity": "1",
+                "cursor": "pointer"
+              },
+              "bg": "rgb(70, 49, 90)",
+              "composite": false,
+              "box": [
+                984.109375,
+                191.96875,
+                205.875,
+                50
+              ],
+              "textOffset": [
+                59.515625,
+                14.5,
+                59.515625,
+                14.5
+              ],
+              "label": "Настучать",
+              "centerHit": true,
+              "pressed": null,
+              "disabled": false,
+              "overflow": false,
+              "visibleFocus": true,
+              "textContrast": 9.28,
+              "file": "2-1280-5-focus.png",
+              "sha256": "aa5286ba7129808c0f3324d84e5b1f210470849a5cea6fc96468934bc31c0531"
+            },
+            {
+              "state": "hover",
+              "css": {
+                "color": "rgb(240, 227, 255)",
+                "backgroundColor": "rgb(70, 49, 90)",
+                "backgroundImage": "none",
+                "fontSize": "17px",
+                "fontWeight": "600",
+                "fontFamily": "\"Helvetica Neue\", Arial, sans-serif",
+                "letterSpacing": "normal",
+                "lineHeight": "normal",
+                "border": "1px solid rgb(240, 227, 255)",
+                "borderRadius": "19px",
+                "padding": "0px 15px",
+                "gap": "normal",
+                "outline": "rgb(240, 227, 255) none 3px",
+                "outlineOffset": "0px",
+                "boxShadow": "rgba(0, 0, 0, 0.4) 0px 0px 0px 0px, rgba(255, 255, 255, 0.133) 0px 1px 0px 0px inset",
+                "transform": "none",
+                "transition": "all",
+                "opacity": "1",
+                "cursor": "pointer"
+              },
+              "bg": "rgb(70, 49, 90)",
+              "composite": true,
+              "box": [
+                984.109375,
+                191.96875,
+                205.875,
+                50
+              ],
+              "textOffset": [
+                59.515625,
+                14.5,
+                59.515625,
+                14.5
+              ],
+              "label": "Настучать",
+              "centerHit": true,
+              "pressed": null,
+              "disabled": false,
+              "overflow": false,
+              "visibleFocus": false,
+              "file": "2-1280-5-hover.png",
+              "sha256": "d5d21ac91a27ccdabe8a37927fbdb029b578b0207ecb803d7b97884038ba99bb"
+            },
+            {
+              "state": "down",
+              "css": {
+                "color": "rgb(240, 227, 255)",
+                "backgroundColor": "rgb(70, 49, 90)",
+                "backgroundImage": "none",
+                "fontSize": "17px",
+                "fontWeight": "600",
+                "fontFamily": "\"Helvetica Neue\", Arial, sans-serif",
+                "letterSpacing": "normal",
+                "lineHeight": "normal",
+                "border": "1px solid rgb(240, 227, 255)",
+                "borderRadius": "19px",
+                "padding": "0px 15px",
+                "gap": "normal",
+                "outline": "rgb(240, 227, 255) none 3px",
+                "outlineOffset": "0px",
+                "boxShadow": "rgba(0, 0, 0, 0.333) 0px 3px 4px 0px inset",
+                "transform": "matrix(1, 0, 0, 1, 0, 2)",
+                "transition": "all",
+                "opacity": "1",
+                "cursor": "pointer"
+              },
+              "bg": "rgb(70, 49, 90)",
+              "composite": true,
+              "box": [
+                984.109375,
+                193.96875,
+                205.875,
+                50
+              ],
+              "textOffset": [
+                59.515625,
+                14.5,
+                59.515625,
+                14.5
+              ],
+              "label": "Настучать",
+              "centerHit": true,
+              "pressed": null,
+              "disabled": false,
+              "overflow": false,
+              "visibleFocus": false,
+              "file": "2-1280-5-down.png",
+              "sha256": "52bf8804ca4979d9c4c234b7913f8d0cd9b3ec4dc889291c01faf13e3f6596e3"
+            }
+          ]
+        },
+        {
+          "selector": "#plus",
+          "width": 1280,
+          "states": [
+            {
+              "state": "rest",
+              "css": {
+                "color": "rgb(240, 227, 255)",
+                "backgroundColor": "rgb(70, 49, 90)",
+                "backgroundImage": "none",
+                "fontSize": "26px",
+                "fontWeight": "600",
+                "fontFamily": "\"Helvetica Neue\", Arial, sans-serif",
+                "letterSpacing": "normal",
+                "lineHeight": "normal",
+                "border": "1px solid color(srgb 0.941176 0.890196 1 / 0.44)",
+                "borderRadius": "19px",
+                "padding": "0px",
+                "gap": "normal",
+                "outline": "rgb(240, 227, 255) none 3px",
+                "outlineOffset": "0px",
+                "boxShadow": "rgba(0, 0, 0, 0.4) 0px 0px 0px 0px, rgba(255, 255, 255, 0.133) 0px 1px 0px 0px inset",
+                "transform": "none",
+                "transition": "all",
+                "opacity": "1",
+                "cursor": "pointer"
+              },
+              "bg": "rgb(70, 49, 90)",
+              "composite": false,
+              "box": [
+                899.71875,
+                191.96875,
+                46,
+                50
+              ],
+              "textOffset": [
+                15.1875,
+                9,
+                15.203125,
+                10
+              ],
+              "label": "Увеличить темп",
+              "centerHit": true,
+              "pressed": null,
+              "disabled": false,
+              "overflow": false,
+              "visibleFocus": false,
+              "textContrast": 9.28,
+              "file": "2-1280-6-rest.png",
+              "sha256": "c98b4798e8d339b3e29b23de43decc9489df588d22a7efeb78f4d558dab85d92"
+            },
+            {
+              "state": "focus",
+              "css": {
+                "color": "rgb(240, 227, 255)",
+                "backgroundColor": "rgb(70, 49, 90)",
+                "backgroundImage": "none",
+                "fontSize": "26px",
+                "fontWeight": "600",
+                "fontFamily": "\"Helvetica Neue\", Arial, sans-serif",
+                "letterSpacing": "normal",
+                "lineHeight": "normal",
+                "border": "1px solid color(srgb 0.941176 0.890196 1 / 0.44)",
+                "borderRadius": "19px",
+                "padding": "0px",
+                "gap": "normal",
+                "outline": "rgb(255, 155, 198) solid 3px",
+                "outlineOffset": "4px",
+                "boxShadow": "rgba(0, 0, 0, 0.4) 0px 0px 0px 0px, rgba(255, 255, 255, 0.133) 0px 1px 0px 0px inset",
+                "transform": "none",
+                "transition": "all",
+                "opacity": "1",
+                "cursor": "pointer"
+              },
+              "bg": "rgb(70, 49, 90)",
+              "composite": false,
+              "box": [
+                899.71875,
+                191.96875,
+                46,
+                50
+              ],
+              "textOffset": [
+                15.1875,
+                9,
+                15.203125,
+                10
+              ],
+              "label": "Увеличить темп",
+              "centerHit": true,
+              "pressed": null,
+              "disabled": false,
+              "overflow": false,
+              "visibleFocus": true,
+              "textContrast": 9.28,
+              "file": "2-1280-6-focus.png",
+              "sha256": "88df593561b1480558da0e75316999f9f8f671987c09e104468d943d3bcf98a4"
+            },
+            {
+              "state": "hover",
+              "css": {
+                "color": "rgb(240, 227, 255)",
+                "backgroundColor": "rgb(70, 49, 90)",
+                "backgroundImage": "none",
+                "fontSize": "26px",
+                "fontWeight": "600",
+                "fontFamily": "\"Helvetica Neue\", Arial, sans-serif",
+                "letterSpacing": "normal",
+                "lineHeight": "normal",
+                "border": "1px solid rgb(240, 227, 255)",
+                "borderRadius": "19px",
+                "padding": "0px",
+                "gap": "normal",
+                "outline": "rgb(240, 227, 255) none 3px",
+                "outlineOffset": "0px",
+                "boxShadow": "rgba(0, 0, 0, 0.4) 0px 0px 0px 0px, rgba(255, 255, 255, 0.133) 0px 1px 0px 0px inset",
+                "transform": "none",
+                "transition": "all",
+                "opacity": "1",
+                "cursor": "pointer"
+              },
+              "bg": "rgb(70, 49, 90)",
+              "composite": true,
+              "box": [
+                899.71875,
+                191.96875,
+                46,
+                50
+              ],
+              "textOffset": [
+                15.1875,
+                9,
+                15.203125,
+                10
+              ],
+              "label": "Увеличить темп",
+              "centerHit": true,
+              "pressed": null,
+              "disabled": false,
+              "overflow": false,
+              "visibleFocus": false,
+              "file": "2-1280-6-hover.png",
+              "sha256": "c681ebbddf10eed61fe12cac62bffa01571a1c0738d29139b1b603e6737ec3d6"
+            },
+            {
+              "state": "down",
+              "css": {
+                "color": "rgb(240, 227, 255)",
+                "backgroundColor": "rgb(70, 49, 90)",
+                "backgroundImage": "none",
+                "fontSize": "26px",
+                "fontWeight": "600",
+                "fontFamily": "\"Helvetica Neue\", Arial, sans-serif",
+                "letterSpacing": "normal",
+                "lineHeight": "normal",
+                "border": "1px solid rgb(240, 227, 255)",
+                "borderRadius": "19px",
+                "padding": "0px",
+                "gap": "normal",
+                "outline": "rgb(240, 227, 255) none 3px",
+                "outlineOffset": "0px",
+                "boxShadow": "rgba(0, 0, 0, 0.333) 0px 3px 4px 0px inset",
+                "transform": "matrix(1, 0, 0, 1, 0, 2)",
+                "transition": "all",
+                "opacity": "1",
+                "cursor": "pointer"
+              },
+              "bg": "rgb(70, 49, 90)",
+              "composite": true,
+              "box": [
+                899.71875,
+                193.96875,
+                46,
+                50
+              ],
+              "textOffset": [
+                15.1875,
+                9,
+                15.203125,
+                10
+              ],
+              "label": "Увеличить темп",
+              "centerHit": true,
+              "pressed": null,
+              "disabled": false,
+              "overflow": false,
+              "visibleFocus": false,
+              "file": "2-1280-6-down.png",
+              "sha256": "67f58859a4a524017c075ed64879ca5384d4b1351a49d3f69fd5a46236a9cf0c"
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "errors": [],
+  "warnings": [
+    "Check composite contrast visually #go 390 hover",
+    "Check composite contrast visually #go 390 down",
+    "Check composite contrast visually #tap 390 hover",
+    "Check composite contrast visually #tap 390 down",
+    "Check composite contrast visually #plus 390 hover",
+    "Check composite contrast visually #plus 390 down",
+    "Check composite contrast visually #go 1280 hover",
+    "Check composite contrast visually #go 1280 down",
+    "Check composite contrast visually #tap 1280 hover",
+    "Check composite contrast visually #tap 1280 down",
+    "Check composite contrast visually #plus 1280 hover",
+    "Check composite contrast visually #plus 1280 down",
+    "Check composite contrast visually #go 390 hover",
+    "Check composite contrast visually #go 390 down",
+    "Check composite contrast visually #tap 390 hover",
+    "Check composite contrast visually #tap 390 down",
+    "Check composite contrast visually #plus 390 hover",
+    "Check composite contrast visually #plus 390 down",
+    "Check composite contrast visually #go 1280 hover",
+    "Check composite contrast visually #go 1280 down",
+    "Check composite contrast visually #tap 1280 hover",
+    "Check composite contrast visually #tap 1280 down",
+    "Check composite contrast visually #plus 1280 hover",
+    "Check composite contrast visually #plus 1280 down",
+    "Check composite contrast visually #go 390 hover",
+    "Check composite contrast visually #go 390 down",
+    "Check composite contrast visually #tap 390 hover",
+    "Check composite contrast visually #tap 390 down",
+    "Check composite contrast visually #plus 390 hover",
+    "Check composite contrast visually #plus 390 down",
+    "Check composite contrast visually #go 1280 hover",
+    "Check composite contrast visually #go 1280 down",
+    "Check composite contrast visually #tap 1280 hover",
+    "Check composite contrast visually #tap 1280 down",
+    "Check composite contrast visually #plus 1280 hover",
+    "Check composite contrast visually #plus 1280 down"
+  ],
+  "comparisons": [
+    {
+      "colorOverlap": 0,
+      "coarseLayout": 0.381,
+      "investigate": false
+    },
+    {
+      "colorOverlap": 0,
+      "coarseLayout": 0.989,
+      "investigate": false
+    }
+  ],
+  "passed": true
+}

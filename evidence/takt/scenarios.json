@@ -1,0 +1,9 @@
+{"steps":[
+{"id":"idle","checks":[{"selector":"#go","attribute":"aria-label","equals":"Начать"}]},
+{"id":"meter","action":"activate","selector":".pad:nth-child(3)","checks":[{"selector":".pad:nth-child(3)","attribute":"aria-pressed","equals":"true"}]},
+{"id":"tempo","action":"fill","selector":"#bpm","value":"176","checks":[{"selector":"#bpm","value":"176"}]},
+{"id":"play","action":"activate","selector":"#go","waitMs":195,"checks":[{"selector":"#go","attribute":"aria-label","equals":"Стоп"},{"selector":".pad.live"}]},
+{"id":"stop","action":"activate","selector":"#go","checks":[{"selector":".live","hidden":true}]},
+{"id":"change","action":"select","selector":"#meter","value":"4/4","checks":[{"selector":".pad:nth-child(5)","hidden":true}]},
+{"id":"toggle","action":"activate","selector":"#sound","key":"Space","checks":[{"selector":"#sound","attribute":"aria-pressed","equals":"false"}]},
+{"id":"restore","action":"reload","checks":[{"selector":"#bpm","value":"176"},{"selector":"#meter","value":"4/4"},{"selector":"#go","attribute":"aria-label","equals":"Начать"},{"selector":"#sound","attribute":"aria-pressed","equals":"false"}]}]}

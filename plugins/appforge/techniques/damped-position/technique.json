@@ -1,0 +1,56 @@
+{
+  "id": "damped-position",
+  "purpose": "Explore travel and settling time",
+  "principle": "Integrate a damped mass with bounded time steps",
+  "context": "spring motion movement timing spatial gesture feedback easing",
+  "mechanism": "Semi-implicit Euler substeps until settled, immediate reduced mode",
+  "alternative": "Discrete state indicator",
+  "accessibility": "Announce endpoint without moving focus",
+  "performance": "Stop drawing at rest",
+  "limits": "One axis and a fixed destination",
+  "variants": [
+    {
+      "k": 90,
+      "drag": 12
+    },
+    {
+      "k": 210,
+      "drag": 26
+    }
+  ],
+  "author": "AppForge Studio",
+  "version": 1,
+  "runtime": "html@1",
+  "dependencies": [],
+  "source": "Original study for AppForge",
+  "license": "MIT",
+  "plan": {
+    "steps": [
+      {
+        "id": "before",
+        "checks": [
+          {
+            "selector": "output",
+            "equals": "Before"
+          }
+        ]
+      },
+      {
+        "id": "change",
+        "action": "activate",
+        "selector": "button",
+        "checks": [
+          {
+            "selector": "output",
+            "equals": "After"
+          }
+        ],
+        "motion": {
+          "selector": "div",
+          "property": "x"
+        }
+      }
+    ],
+    "motion": true
+  }
+}

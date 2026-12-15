@@ -1,0 +1,24 @@
+{
+  "architecture": "Self-contained offline document with audio scheduling, per-frame visual phase and stored settings.",
+  "dependencies": [
+    "Web Audio API"
+  ],
+  "risks": [
+    "Timer throttling, unavailable storage, delayed audio output"
+  ],
+  "tests": {
+    "tempo": "Change by key, type out of range, tap a known interval",
+    "meter": "Change meter and accent. Count positions",
+    "play": "Start, observe, stop, restart, verify one muted measure",
+    "restore": "Reload and check settings without autoplay"
+  },
+  "implementation": [
+    "Derive beat duration and measure state",
+    "Schedule clicks and animate phase from audio time",
+    "Persist and recover settings"
+  ],
+  "designTransfer": {
+    "orbit": "Use measured track and needle geometry",
+    "go": "Keep stable key bounds. Separate start/stop by symbol."
+  }
+}

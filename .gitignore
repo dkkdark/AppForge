@@ -1,0 +1,19 @@
+node_modules/
+dist/
+*.tmp
+.forge/
+.DS_Store
+
+# Local design work and client exports
+/design/
+
+# Private exports, visual checks, and local order records
+/christmas-shop/
+/mera-hotel/
+/shop-preview/
+/otliv/
+/evidence/archive/
+.orders/
+.env
+.env.*
+!.env.example

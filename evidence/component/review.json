@@ -1,0 +1,6 @@
+{
+  "receipt": "f7b09860675259042064fa7ef52815bf4346ede81b45b70d0f16e0fd77f63966",
+  "reviewer": "AppForge coordinator, separate from component_forward",
+  "accepted": true,
+  "findings": "At 390px the second step gains height and the > mark on tap while the cursor stays over 4. Group brackets stay aligned below 2+2+3. This tests separation of momentary and persistent state. It is not a visual template, nor a test of audio or longer bars."
+}

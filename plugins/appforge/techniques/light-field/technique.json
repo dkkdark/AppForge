@@ -1,0 +1,66 @@
+{
+  "id": "light-field",
+  "purpose": "Render a directional light study",
+  "principle": "Use a normalized surface normal to expose depth",
+  "context": "WebGL procedural shader light materials texture depth shading spatial",
+  "mechanism": "Fragment shader evaluates Lambertian illumination and restores the program after loss",
+  "alternative": "Static CSS radial gradient",
+  "accessibility": "Provide the direction as text",
+  "performance": "One triangle and no animation loop",
+  "limits": "Requires WebGL 2 for the study",
+  "variants": [
+    {
+      "tilt": 0.25
+    },
+    {
+      "tilt": 1.6
+    }
+  ],
+  "author": "AppForge Studio",
+  "version": 1,
+  "runtime": "html@1",
+  "dependencies": [],
+  "source": "Original study for AppForge",
+  "license": "MIT",
+  "plan": {
+    "steps": [
+      {
+        "id": "before",
+        "checks": [
+          {
+            "selector": "output",
+            "equals": "Before"
+          }
+        ]
+      },
+      {
+        "id": "change",
+        "action": "activate",
+        "selector": "button",
+        "checks": [
+          {
+            "selector": "output",
+            "equals": "After"
+          }
+        ]
+      },
+      {
+        "id": "recovery",
+        "action": "recover",
+        "selector": "canvas",
+        "checks": [
+          {
+            "selector": "output",
+            "equals": "After"
+          },
+          {
+            "selector": "canvas",
+            "attribute": "data-frame",
+            "equals": "ready"
+          }
+        ]
+      }
+    ],
+    "motion": false
+  }
+}

@@ -1,0 +1,11 @@
+{"motion":true,"steps":[
+{"id":"idle","checks":[{"selector":"#go","equals":"Начать"}]},
+{"id":"tempo","action":"fill","selector":"#bpm","value":"266","checks":[{"selector":"#bpm","value":"266"}]},
+{"id":"clamp","action":"key","key":"Enter","checks":[{"selector":"#bpm","value":"240"}]},
+{"id":"tempo","action":"activate","selector":"#minus","checks":[{"selector":"#bpm","value":"239"}]},
+{"id":"meter","action":"select","selector":"#meter","value":"2/4","checks":[{"selector":"#meter","value":"2/4"}]},
+{"id":"gap","action":"select","selector":"#gap","value":"1","checks":[{"selector":"#legend","equals":"1 СО ЗВУКОМ / 1 БЕЗ ЗВУКА"}]},
+{"id":"accent","action":"activate","selector":"#accent","key":"Space","checks":[{"selector":"#accent","attribute":"aria-checked","equals":"false"}]},
+{"id":"play","action":"activate","selector":"#go","waitMs":205,"checks":[{"selector":"#go","equals":"Стоп"}]},
+{"id":"stop","action":"activate","selector":"#go","checks":[{"selector":"#cue","equals":"Готово"}]},
+{"id":"restore","action":"reload","checks":[{"selector":"#bpm","value":"239"},{"selector":"#gap","value":"1"},{"selector":"#go","equals":"Начать"}]}]}

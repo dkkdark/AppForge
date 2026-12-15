@@ -1,0 +1,114 @@
+[
+  {
+    "id": "column-proof",
+    "receipt": "33e5f62f2fe651a460fe889530b96052dcc5e161fa244bfea9679eee75541e02",
+    "variants": [
+      {
+        "params": {
+          "ink": "#261f25",
+          "face": "Georgia",
+          "size": 24,
+          "gap": 12
+        },
+        "passed": true,
+        "states": 4
+      },
+      {
+        "params": {
+          "ink": "#183f46",
+          "face": "Arial",
+          "size": 29,
+          "gap": 30
+        },
+        "passed": true,
+        "states": 4
+      }
+    ]
+  },
+  {
+    "id": "damped-position",
+    "receipt": "a5d27a432b50a9e82b1f74aae1c1ba082fd7e54b4fa7e21248cbedf659a339f4",
+    "variants": [
+      {
+        "params": {
+          "k": 90,
+          "drag": 12
+        },
+        "passed": true,
+        "states": 8
+      },
+      {
+        "params": {
+          "k": 210,
+          "drag": 26
+        },
+        "passed": true,
+        "states": 8
+      }
+    ]
+  },
+  {
+    "id": "interval-marks",
+    "receipt": "1e4e5f32015fed74f61e3800e1dbd08e73f7873259b31db5f3d64ca39477c621",
+    "variants": [
+      {
+        "params": {
+          "radius": 5,
+          "stroke": 1
+        },
+        "passed": true,
+        "states": 4
+      },
+      {
+        "params": {
+          "radius": 9,
+          "stroke": 4
+        },
+        "passed": true,
+        "states": 4
+      }
+    ]
+  },
+  {
+    "id": "phase-lens",
+    "receipt": "ca6eb00ed4ab0c75c743b4c2d5fa2f0a76d84338c168d3b8d73776330b3f1aa2",
+    "variants": [
+      {
+        "params": {
+          "cycles": 2,
+          "offset": 45
+        },
+        "passed": true,
+        "states": 4
+      },
+      {
+        "params": {
+          "cycles": 4,
+          "offset": 90
+        },
+        "passed": true,
+        "states": 4
+      }
+    ]
+  },
+  {
+    "id": "light-field",
+    "receipt": "03c9bb1a65ccb86aaab69407370aeae18c6aa673b5b079f40410a10defc2f3ab",
+    "variants": [
+      {
+        "params": {
+          "tilt": 0.25
+        },
+        "passed": true,
+        "states": 6
+      },
+      {
+        "params": {
+          "tilt": 1.6
+        },
+        "passed": true,
+        "states": 6
+      }
+    ]
+  }
+]

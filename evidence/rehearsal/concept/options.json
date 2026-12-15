@@ -1,0 +1,4 @@
+{"controls":["#go","#tap","#plus"],"variants":[
+{"--ground":"#251715","--plate":"#4c302b","--light":"#ffe9bb","--mark":"#ff9674","--key":"#ffce57","--label":"#20130f","--curve":"5px","--edge":"4px"},
+{"--ground":"#D7DFDF","--plate":"#F9FAF6","--light":"#162148","--mark":"#992B51","--key":"#19254E","--label":"#FFFFFF","--curve":"0px","--edge":"2px"},
+{"--ground":"#281638","--plate":"#46315A","--light":"#F0E3FF","--mark":"#FF9BC6","--key":"#98F1D9","--label":"#231436","--curve":"19px","--edge":"0px"}]}

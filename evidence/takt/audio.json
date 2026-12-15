@@ -1,0 +1,24 @@
+{
+  "ticks": [
+    {
+      "at": 0.045,
+      "hz": 1470
+    },
+    {
+      "at": 0.295,
+      "hz": 880
+    },
+    {
+      "at": 1.045,
+      "hz": 1470
+    },
+    {
+      "at": 1.295,
+      "hz": 880
+    }
+  ],
+  "restart": "pass",
+  "simulatedTapInterval": 500,
+  "bpm": 120,
+  "scope": "Scheduled Web Audio events, not acoustic latency"
+}

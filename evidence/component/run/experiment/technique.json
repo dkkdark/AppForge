@@ -1,0 +1,20 @@
+{
+ "id":"meter-accent-rail",
+ "version":1,"author":"AppForge component study","runtime":"html@1","dependencies":[],
+ "source":"Original offline study. Visual observations from KDM-3 and PO-32 supplied photographs only. No reused imagery or code.",
+ "license":"MIT",
+ "purpose":"Correct a beat in one tap while keeping phase and grouping readable.",
+ "principle":"Separate fixed beat address, mutable stress height and transient cursor.",
+ "context":"Music rhythm touch metronome keyboard toggle beat accent",
+ "mechanism":"Full-column native toggle. Shape and height encode the accent. setBeat(n) moves only a dot. Group rules sit below.",
+ "alternative":"Checkbox per beat or two rows of radio choices.",
+ "accessibility":"Named buttons with stable aria-pressed, aria-current=step, focus-visible and non-color state cues.",
+ "performance":"No idle timer. One button mutation per toggle and two attributes per external phase change.",
+ "limits":"Six or seven eighths in one row. No sound engine or saved projects. At 320px only 44px per beat for seven beats.",
+ "variants":[{"count":7,"pattern":"1010100","groups":"2+2+3"},{"count":6,"pattern":"100100","groups":"3+3"}],
+ "plan":{"steps":[
+ {"id":"start","checks":[{"selector":"#beat4","attribute":"aria-current","equals":"step"},{"selector":"#beat2","attribute":"aria-pressed","equals":"false"}]},
+ {"id":"meter","action":"activate","selector":"#beat2","checks":[{"selector":"#beat2","attribute":"aria-pressed","equals":"true"},{"selector":"#beat1","attribute":"aria-pressed","equals":"true"},{"selector":"#beat4","attribute":"aria-current","equals":"step"}]},
+ {"id":"undo","action":"activate","selector":"#beat2","key":"Space","checks":[{"selector":"#beat2","attribute":"aria-pressed","equals":"false"},{"selector":"#beat2","attribute":"aria-label","equals":"Акцент на доле 2"}]}
+ ]}
+}

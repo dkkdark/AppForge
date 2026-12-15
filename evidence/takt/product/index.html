@@ -1,0 +1,847 @@
+<!doctype html>
+<html lang="ru">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>Такт · Метроном</title>
+    <style>
+      * {
+        box-sizing: border-box;
+      }
+      :root {
+        --ink: #191a18;
+        --red: #d93513;
+        --paper: #f8f7f1;
+        --quiet: #595a54;
+        --rule: #c5c6bd;
+      }
+      body {
+        margin: 0;
+        background: var(--paper);
+        color: var(--ink);
+        font:
+          500 16px/1.2 'Helvetica Neue',
+          Arial,
+          sans-serif;
+        letter-spacing: -0.025em;
+      }
+      main {
+        width: min(90%, 1390px);
+        margin: auto;
+        padding: clamp(20px, 4svh, 55px) 0;
+      }
+      header,
+      .brand,
+      .adjust,
+      .readout,
+      .legend,
+      .bar,
+      footer,
+      .mode,
+      .transport,
+      .marks,
+      .settings,
+      .slab {
+        display: flex;
+        align-items: center;
+      }
+      header,
+      .legend,
+      .bar,
+      footer {
+        justify-content: space-between;
+      }
+      header {
+        padding-bottom: 17px;
+        border-bottom: 2px solid;
+      }
+      h1 {
+        font-size: 35px;
+        line-height: 1;
+        letter-spacing: -0.07em;
+        margin: 0 12px 0 0;
+      }
+      .brand svg {
+        height: 30px;
+        width: 42px;
+        margin-right: 8px;
+        fill: var(--red);
+      }
+      .brand span {
+        border-left: 1px solid var(--rule);
+        padding-left: 12px;
+      }
+      button,
+      input,
+      select {
+        cursor: pointer;
+        background: none;
+        color: inherit;
+        padding: 0;
+        border: 0;
+        font: inherit;
+        letter-spacing: inherit;
+        touch-action: manipulation;
+        min-height: 44px;
+      }
+      :focus-visible {
+        outline: 2px solid #0968aa;
+        outline-offset: 3px;
+      }
+      #help {
+        text-decoration: underline;
+        text-underline-offset: 4px;
+      }
+      .adjust {
+        display: grid;
+        grid-template-columns: 30% auto max-content;
+        gap: 4vw;
+        padding: clamp(22px, 4.5vh, 68px) 0;
+      }
+      .readout {
+        align-items: baseline;
+        gap: 12px;
+      }
+      #digits {
+        font-size: clamp(98px, 11.7vw, 185px);
+        line-height: 0.81;
+        font-weight: 500;
+        letter-spacing: -0.058em;
+        margin-left: -0.06em;
+        font-variant-numeric: tabular-nums;
+      }
+      .unit {
+        white-space: nowrap;
+        font-size: clamp(14px, 1.45vw, 22px);
+      }
+      .tempo {
+        --thumb: 24px;
+        min-width: 0;
+      }
+      input[type='range'] {
+        appearance: none;
+        display: block;
+        width: 100%;
+        margin: 0;
+        height: 60px;
+        background:
+          linear-gradient(to top, currentColor 0 2px, transparent 2px) center
+            bottom 9px/100% 100% no-repeat,
+          repeating-linear-gradient(
+              90deg,
+              currentColor 0 1px,
+              transparent 1px calc((100% - 1px) / 7)
+            )
+            center bottom 9px / calc(100% - var(--thumb)) 34px no-repeat,
+          repeating-linear-gradient(
+              90deg,
+              var(--quiet) 0 1px,
+              transparent 1px calc((100% - 1px) / 70)
+            )
+            center bottom 9px / calc(100% - var(--thumb)) 14px no-repeat;
+      }
+      input::-webkit-slider-thumb {
+        appearance: none;
+        width: 24px;
+        height: 60px;
+        background: var(--red);
+        clip-path: polygon(5% 0, 95% 0, 68% 21%, 68% 100%, 32% 100%, 32% 21%);
+      }
+      input::-moz-range-thumb {
+        width: 24px;
+        height: 60px;
+        background: var(--red);
+        border: none;
+      }
+      .legend {
+        margin: 2px 12px 0;
+        font-size: 14px;
+        font-variant-numeric: tabular-nums;
+      }
+      .legend span {
+        width: 0;
+        display: grid;
+        justify-content: center;
+      }
+      #tap {
+        border: 1.5px solid;
+        border-radius: 50%;
+        width: clamp(86px, 8.5vw, 120px);
+        aspect-ratio: 1;
+        display: grid;
+        place-content: center;
+        justify-items: center;
+        gap: 4px;
+        line-height: 1;
+      }
+      #tap svg {
+        width: 32px;
+        height: 25px;
+        stroke: currentColor;
+        fill: none;
+        stroke-width: 1.8;
+      }
+      #tap:active {
+        color: var(--paper);
+        background: var(--ink);
+      }
+      .bar {
+        font-size: 15px;
+        min-height: 38px;
+        border-bottom: 1px solid;
+      }
+      #cue {
+        color: var(--quiet);
+      }
+      .beats {
+        display: flex;
+        gap: clamp(2px, 0.66vw, 12px);
+        padding: clamp(16px, 3.8vh, 52px) 0 12px;
+        border-bottom: 1px solid;
+      }
+      .pad {
+        flex: 1;
+        display: flex;
+        flex-direction: column;
+        justify-content: flex-end;
+        align-items: stretch;
+        position: relative;
+        min-width: 0;
+      }
+      .pad svg {
+        width: 100%;
+        height: clamp(145px, 29vh, 380px);
+        display: block;
+        overflow: visible;
+      }
+      .pad[aria-pressed='true'] svg {
+        color: var(--red);
+      }
+      .pad b {
+        margin-top: 7px;
+        padding: 8px 0 6px;
+        font-size: 20px;
+        font-weight: 500;
+      }
+      .pad.live b {
+        background: var(--ink);
+        color: var(--paper);
+      }
+      .pad:disabled {
+        display: none;
+      }
+      .pad:active svg {
+        transform: translateY(3px);
+      }
+      .settings {
+        justify-content: space-between;
+        gap: 2vw;
+        padding-top: clamp(22px, 4vh, 58px);
+      }
+      .marks,
+      .mode {
+        gap: clamp(22px, 5vw, 90px);
+      }
+      .marks label,
+      .mode button {
+        text-align: left;
+        color: var(--quiet);
+        font-size: 14px;
+      }
+      select,
+      .state {
+        font-size: clamp(18px, 1.72vw, 28px);
+        color: var(--ink);
+        display: flex;
+        align-items: center;
+        letter-spacing: -0.04em;
+      }
+      select {
+        appearance: none;
+        padding-right: 25px;
+        background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 10'%3E%3Cpath d='M1 1L8 8L15 1' fill='none' stroke='%23191a18' stroke-width='2'/%3E%3C/svg%3E")
+          right center/14px no-repeat;
+        field-sizing: content;
+      }
+      .state {
+        min-height: 44px;
+        gap: 7px;
+        min-width: 5.1em;
+      }
+      .state:before {
+        content: '';
+        display: block;
+        width: 15px;
+        height: 15px;
+        border: 1.5px solid;
+        border-radius: 50%;
+      }
+      [aria-pressed='true'] .state:before {
+        background: var(--ink);
+        box-shadow: inset 0 0 0 2px var(--paper);
+      }
+      #go {
+        background: var(--ink);
+        color: var(--paper);
+        justify-content: center;
+        gap: 15px;
+        min-height: 74px;
+        width: clamp(165px, 21vw, 315px);
+        font-size: 24px;
+      }
+      #go:before {
+        content: '';
+        width: 18px;
+        height: 20px;
+        background: currentColor;
+        clip-path: polygon(5% 0, 100% 50%, 5% 100%);
+      }
+      #go.playing:before {
+        height: 17px;
+        clip-path: none;
+      }
+      #go:after {
+        content: attr(aria-label);
+      }
+      footer {
+        color: var(--quiet);
+        font-size: 14px;
+        margin-top: 20px;
+      }
+      dialog {
+        background: var(--paper);
+        color: var(--ink);
+        max-width: min(90vw, 440px);
+        padding: 30px;
+        line-height: 1.5;
+        border: 1px solid;
+      }
+      dialog::backdrop {
+        background: #0007;
+      }
+      dialog button {
+        background: var(--ink);
+        color: var(--paper);
+        padding: 10px 24px;
+      }
+      @media (hover: hover) {
+        .pad:enabled:hover {
+          background: #eae9e1;
+        }
+        #go:hover {
+          background: #ae2c10;
+        }
+        #help:hover,
+        select:hover,
+        .mode button:hover .state {
+          color: #ae2c10;
+        }
+      }
+      @media (max-width: 1050px) {
+        .adjust {
+          grid-template-columns: 33% auto max-content;
+          gap: 2.5vw;
+        }
+        .marks,
+        .mode {
+          gap: 2vw;
+        }
+        .settings {
+          gap: 1vw;
+        }
+        .readout {
+          gap: 8px;
+        }
+      }
+      @media (max-width: 820px) {
+        .adjust {
+          grid-template-columns: 1fr max-content;
+          gap: 15px;
+          padding: 24px 0;
+        }
+        .tempo {
+          grid-area: 2/1/3/3;
+        }
+        .settings {
+          display: grid;
+          grid-template-columns: 1fr 1fr;
+          gap: 14px;
+          padding-top: 22px;
+        }
+        .marks,
+        .mode {
+          justify-content: space-between;
+          gap: 8px;
+        }
+        #go {
+          width: 100%;
+          min-height: 58px;
+        }
+        .transport {
+          grid-column: span 2;
+        }
+        .pad svg {
+          height: clamp(110px, 22vh, 210px);
+        }
+      }
+      @media (max-width: 580px) {
+        header {
+          padding-bottom: 8px;
+        }
+        .brand span {
+          display: none;
+        }
+        h1 {
+          font-size: 30px;
+        }
+        .brand svg {
+          width: 36px;
+        }
+        #tap {
+          width: clamp(74px, 22vw, 91px);
+          font-size: clamp(12px, 3.35vw, 14px);
+        }
+        #digits {
+          font-size: 24vw;
+        }
+        .settings {
+          gap: 0;
+          display: block;
+          padding-top: 14px;
+        }
+        .marks,
+        .mode {
+          display: grid;
+          grid-template-columns: 34% 1fr;
+          gap: 3vw;
+        }
+        .marks label,
+        .mode button,
+        .legend,
+        footer,
+        .bar {
+          font-size: 13px;
+        }
+        .mode {
+          padding: 4px 0 12px;
+        }
+        select,
+        .state {
+          font-size: 19px;
+          min-height: 40px;
+        }
+        .pad b {
+          font-size: 16px;
+        }
+        .pad svg {
+          height: clamp(94px, 18svh, 200px);
+        }
+        footer {
+          margin-top: 14px;
+        }
+        .beats {
+          padding-top: 18px;
+          padding-bottom: 5px;
+        }
+        input[type='range'] {
+          height: 48px;
+        }
+        input::-webkit-slider-thumb {
+          height: 48px;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <main>
+      <header>
+        <div class="brand">
+          <svg aria-hidden="true" viewBox="0 0 42 32">
+            <path
+              d="M0 32L0 0H6L4 32ZM8 32L11 0H17L12 32ZM16 32L23 0H29L20 32ZM24 32L36 0H42L28 32Z"
+            />
+          </svg>
+          <h1>Такт</h1>
+          <span>Метроном</span>
+        </div>
+        <button id="help">Как играть</button>
+      </header>
+      <div class="adjust">
+        <div class="readout">
+          <span id="digits" aria-hidden="true"></span
+          ><span class="unit">уд/мин</span>
+        </div>
+        <label class="tempo"
+          ><input
+            type="range"
+            min="30"
+            max="240"
+            id="bpm"
+            value="108"
+            aria-label="Ударов в минуту"
+          /><span class="legend"
+            ><span>30</span><span>60</span><span>90</span><span>120</span
+            ><span>150</span><span>180</span><span>210</span
+            ><span>240</span></span
+          ></label
+        >
+        <button id="tap" aria-label="Настучать темп">
+          <svg viewBox="0 0 32 25" aria-hidden="true">
+            <path d="M0 15H6L10 3L15 22L20 7L23 15H32" /></svg
+          ><span>Настучать</span>
+        </button>
+      </div>
+      <div class="bar"><span>Акценты</span><span id="cue"></span></div>
+      <div
+        class="beats"
+        id="keys"
+        role="group"
+        aria-label="Акценты по долям"
+      ></div>
+      <div class="settings">
+        <div class="marks">
+          <label
+            >Размер
+            <select id="meter" aria-label="Размер">
+              <option>2/4</option>
+              <option>3/4</option>
+              <option>4/4</option>
+              <option>5/4</option>
+              <option>6/8</option>
+              <option>7/8</option>
+              <option selected>8/8</option>
+            </select></label
+          ><label
+            >Такт тишины
+            <select id="gap" aria-label="Такт тишины">
+              <option value="0">Нет</option>
+              <option value="1">Через 1 такт</option>
+              <option value="2">Через 2 такта</option>
+              <option value="3">Через 3 такта</option>
+            </select></label
+          >
+        </div>
+        <div class="mode">
+          <button id="accent" aria-pressed="true" aria-label="Акценты">
+            Акценты<span class="state"></span></button
+          ><button id="sound" aria-label="Звук" aria-pressed="true">
+            Звук<span class="state"></span>
+          </button>
+        </div>
+        <div class="transport">
+          <button class="slab" id="go" aria-label="Начать"></button>
+        </div>
+      </div>
+      <footer><span id="message" role="status"></span></footer>
+    </main>
+    <dialog id="guide">
+      <b>Репетиция с «Тактом»</b>
+      <p>
+        Каждый веер — одна доля. Нажмите на него, чтобы добавить акцент. Высокие
+        красные веера звучат сильнее. Чёрная полоса под номером отмечает текущую
+        долю.
+      </p>
+      <p>
+        Двигайте регулятор или нажмите «Настучать» несколько раз в темпе музыки.
+        Можно использовать T и стрелки влево и вправо.
+      </p>
+      <p>
+        В меню «Такт тишины» выберите, сколько тактов играть перед одним тихим.
+        Сохраняйте ритм и проверьте себя, когда щелчок вернётся.
+      </p>
+      <form method="dialog"><button>Закрыть</button></form>
+    </dialog>
+    <script>
+      const $ = (id) => document.getElementById(id)
+      const bpm = $('bpm'),
+        meter = $('meter'),
+        gap = $('gap'),
+        accent = $('accent'),
+        go = $('go'),
+        tap = $('tap'),
+        soundSwitch = $('sound')
+      let accents = [true, false, false, false, true, false, false, false]
+      const storageKey = 'takt-1',
+        voices = new Set()
+      let tempo = 108,
+        audio,
+        running = false,
+        interval,
+        frame,
+        next = 0,
+        index = 0,
+        queue = [],
+        current,
+        taps = [],
+        resetTap
+      const beats = () => parseInt(meter.value, 10)
+      const enabled = (el) => el.getAttribute('aria-pressed') === 'true'
+      function toggleSwitch(el, on) {
+        el.setAttribute('aria-pressed', String(on))
+        el.querySelector('span').textContent = on ? 'Вкл' : 'Выкл'
+      }
+      const pads = accents.map((_, i) => {
+        const btn = document.createElement('button')
+        btn.className = 'pad'
+        btn.innerHTML =
+          '<svg viewBox="0 0 100 200" preserveAspectRatio="none" aria-hidden="true"></svg><b>' +
+          (i + 1) +
+          '</b>'
+        btn.setAttribute('aria-label', 'Акцент на доле ' + (i + 1))
+        btn.onclick = () => {
+          accents[i] = !enabled(accent) || !accents[i]
+          toggleSwitch(accent, true)
+          update()
+        }
+        $('keys').append(btn)
+        return btn
+      })
+      function digits(n) {
+        $('digits').textContent = n
+      }
+      function score(pad) {
+        const strong = enabled(pad),
+          pitch =
+            beats() <= 4
+              ? 36
+              : matchMedia('(max-width:580px)').matches
+                ? 11
+                : 20
+        const strokes = []
+        for (let i = 0; i < pitch; i++) {
+          const t = i / (pitch - 1),
+            angle = 1.47 * t
+          const x = 2 + 96 * Math.sin(angle),
+            y = 198 - (strong ? 196 : 98) * Math.cos(angle)
+          strokes.push(
+            '<path d="M' +
+              (2 + t * 24) +
+              ' 198 L' +
+              x +
+              ' ' +
+              y +
+              '" stroke="currentColor" stroke-width="' +
+              (pitch === 11 ? 51 : 42) / pitch +
+              '"/>',
+          )
+        }
+        pad.querySelector('svg').innerHTML = strokes.join('')
+      }
+      function update(save = true) {
+        bpm.value = tempo
+        digits(tempo)
+        pads.forEach((pad, i) => {
+          pad.disabled = i >= beats()
+          pad.setAttribute(
+            'aria-pressed',
+            String(!pad.disabled && enabled(accent) && accents[i]),
+          )
+          score(pad)
+        })
+        const unit = meter.value.endsWith('/8') ? 'Восьмыми' : 'Четвертями'
+        bpm.setAttribute('aria-valuetext', tempo + ' уд/мин · ' + unit)
+        $('message').textContent =
+          unit + ' · ' + (enabled(soundSwitch) ? 'Со звуком' : 'Без звука')
+        if (save)
+          try {
+            localStorage.setItem(
+              storageKey,
+              JSON.stringify({
+                tempo,
+                meter: meter.value,
+                gap: gap.value,
+                accents,
+                accent: enabled(accent),
+                sound: enabled(soundSwitch),
+              }),
+            )
+          } catch {
+            $('message').textContent = 'Настройки не сохранены'
+          }
+      }
+      function ready() {
+        pads.forEach((pad) => {
+          pad.classList.remove('live')
+          pad.removeAttribute('aria-current')
+        })
+        $('cue').textContent = 'Нажмите на долю'
+        go.setAttribute('aria-label', 'Начать')
+      }
+      function stop() {
+        running = false
+        clearInterval(interval)
+        cancelAnimationFrame(frame)
+        for (const node of voices) node.stop()
+        voices.clear()
+        queue = []
+        current = null
+        go.classList.remove('playing')
+        ready()
+      }
+      function sound(time, high) {
+        const osc = audio.createOscillator(),
+          amp = audio.createGain()
+        osc.frequency.value = high ? 1470 : 880
+        amp.gain.setValueAtTime(0.001, time)
+        amp.gain.exponentialRampToValueAtTime(high ? 0.32 : 0.18, time + 0.002)
+        amp.gain.exponentialRampToValueAtTime(0.0001, time + 0.055)
+        osc.connect(amp)
+        amp.connect(audio.destination)
+        voices.add(osc)
+        osc.onended = () => {
+          voices.delete(osc)
+          osc.disconnect()
+          amp.disconnect()
+        }
+        osc.start(time)
+        osc.stop(time + 0.06)
+      }
+      function schedule() {
+        const now = audio.currentTime,
+          dt = 60 / tempo
+        if (next < now - 0.01) {
+          const lost = Math.ceil((now - next) / dt)
+          next += lost * dt
+          index += lost
+        }
+        while (next < now + 0.1) {
+          const n = beats(),
+            bar = Math.floor(index / n) % (+gap.value + 1),
+            beat = index % n,
+            silent = +gap.value > 0 && bar === +gap.value
+          if (!silent && enabled(soundSwitch))
+            sound(next, accents[beat] && enabled(accent))
+          queue.push({ time: next, dt, beat, bar, silent, n })
+          next += dt
+          index++
+        }
+      }
+      function draw() {
+        if (!running) return
+        while (queue.length && queue[0].time <= audio.currentTime) {
+          current = queue.shift()
+          const { beat, bar, silent, n } = current
+          $('cue').textContent =
+            (silent ? 'Тишина · ' : '') +
+            'Доля ' +
+            (beat + 1) +
+            ' из ' +
+            n +
+            (+gap.value ? ' · Такт ' + (bar + 1) : '')
+          pads.forEach((pad, i) => {
+            pad.classList.toggle('live', i === beat)
+            pad.setAttribute('aria-current', i === beat ? 'step' : 'false')
+          })
+        }
+        frame = requestAnimationFrame(draw)
+      }
+      async function toggle() {
+        if (running) {
+          stop()
+          update(false)
+          return
+        }
+        try {
+          audio ??= new AudioContext()
+          running = true
+          go.setAttribute('aria-label', 'Стоп')
+          go.classList.add('playing')
+          await audio.resume()
+          if (!running) return
+          clearInterval(interval)
+          cancelAnimationFrame(frame)
+          index = 0
+          next = audio.currentTime + 0.045
+          schedule()
+          interval = setInterval(schedule, 22)
+          draw()
+        } catch {
+          stop()
+          $('message').textContent = 'Не удалось включить звук. Повторите.'
+        }
+      }
+      function setTempo(value) {
+        tempo = Math.min(240, Math.max(30, Math.round(value)))
+        update()
+      }
+      bpm.oninput = () => setTempo(+bpm.value)
+      tap.onclick = () => {
+        const t = performance.now()
+        if (t - taps.at(-1) > 2150) taps = []
+        taps = [...taps.slice(-5), t]
+        if (taps.length > 1)
+          setTempo((60000 * (taps.length - 1)) / (t - taps[0]))
+        tap.querySelector('span').textContent =
+          taps.length === 1 ? 'Ещё' : taps.length + '×'
+        clearTimeout(resetTap)
+        resetTap = setTimeout(() => {
+          tap.querySelector('span').textContent = 'Настучать'
+          taps = []
+        }, 2200)
+      }
+      meter.onchange = gap.onchange = () => {
+        const again = running
+        stop()
+        update()
+        if (again) toggle()
+      }
+      for (const el of [accent, soundSwitch])
+        el.onclick = () => {
+          toggleSwitch(el, !enabled(el))
+          if (el === soundSwitch && !enabled(el))
+            for (const node of voices) node.stop()
+          update()
+        }
+      go.onclick = toggle
+      $('help').onclick = () => $('guide').showModal()
+      document.addEventListener('keydown', (e) => {
+        if (
+          $('guide').open ||
+          e.metaKey ||
+          e.ctrlKey ||
+          e.altKey ||
+          e.target.matches('select,input')
+        )
+          return
+        if (e.code === 'Space' && !e.target.matches('button')) {
+          e.preventDefault()
+          if (!e.repeat) toggle()
+        }
+        if (e.code === 'KeyT' && !e.repeat) tap.click()
+        if (e.key === 'ArrowRight' || e.key === 'ArrowLeft')
+          setTempo(tempo + (e.key === 'ArrowRight' ? 1 : -1))
+      })
+      document.addEventListener('visibilitychange', () => {
+        if (document.hidden && running) {
+          stop()
+          update(false)
+        }
+      })
+      try {
+        const v = JSON.parse(localStorage.getItem(storageKey))
+        if (v) {
+          if (Number.isInteger(v.tempo) && v.tempo >= 30 && v.tempo <= 240)
+            tempo = v.tempo
+          if ([...meter.options].some((o) => o.value === v.meter))
+            meter.value = v.meter
+          if ([...gap.options].some((o) => o.value === v.gap)) gap.value = v.gap
+          if (
+            Array.isArray(v.accents) &&
+            v.accents.length === 8 &&
+            v.accents.every((x) => typeof x === 'boolean')
+          )
+            accents = v.accents
+          for (const [el, k] of [
+            [accent, 'accent'],
+            [soundSwitch, 'sound'],
+          ])
+            if (typeof v[k] === 'boolean') toggleSwitch(el, v[k])
+        }
+      } catch {}
+      for (const el of [accent, soundSwitch]) toggleSwitch(el, enabled(el))
+      matchMedia('(max-width:580px)').onchange = () => pads.forEach(score)
+      ready()
+      update(false)
+    </script>
+  </body>
+</html>

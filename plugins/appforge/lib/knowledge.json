@@ -1,0 +1,706 @@
+[
+  {
+    "id": "range",
+    "context": "critique diversity originality",
+    "principle": "Judge distance between alternatives separately from usefulness. Try swapping the subject without changing behavior or geometry.",
+    "limits": "An unfamiliar result may still obstruct the task.",
+    "source": "https://arxiv.org/abs/2610.11539",
+    "status": "research-lead"
+  },
+  {
+    "id": "continuity",
+    "context": "critique multi screen coherence",
+    "principle": "Inspect identity across transitions and exceptions. Compare recurring objects in empty, routine and overloaded states.",
+    "limits": "Rendered screens cannot prove structure in a design file.",
+    "source": "https://arxiv.org/abs/2611.32321",
+    "status": "research-lead"
+  },
+  {
+    "id": "service",
+    "context": "forms error recovery trust",
+    "principle": "Trace a failed submission through explanation, preservation of inputs, correction and confirmation.",
+    "limits": "Reuse the research question without importing government branding.",
+    "source": "https://design-system.service.gov.uk/",
+    "status": "research-lead"
+  },
+  {
+    "id": "feedback",
+    "context": "touch native sound platform",
+    "principle": "Use the input modality and cost of failure to choose immediate feedback and recovery. Verify return of focus.",
+    "limits": "Hardware and assistive settings affect perception.",
+    "source": "https://developer.apple.com/design/human-interface-guidelines/",
+    "status": "research-lead"
+  },
+  {
+    "id": "contracts",
+    "context": "agents task prompts evidence",
+    "principle": "Separate stable role, task data and executable acceptance. Test the response with actual tools.",
+    "limits": "A schema does not establish truth.",
+    "source": "https://developers.openai.com/api/docs/guides/prompt-engineering",
+    "status": "research-lead"
+  },
+  {
+    "id": "interruption",
+    "context": "motion easing frequency controls",
+    "principle": "Try the same transition once, rapidly repeated and reversed midway. Compare with immediate response.",
+    "limits": "Rare orientation cues may deserve more time.",
+    "source": "https://emilkowal.ski/",
+    "status": "research-lead"
+  },
+  {
+    "id": "specimen",
+    "context": "typography type lettering language",
+    "principle": "Search by subject, production process and date. Compare large and small settings using actual glyphs, numerals and punctuation.",
+    "limits": "An archive entry does not license a font.",
+    "source": "https://fontsinuse.com/",
+    "status": "research-lead"
+  },
+  {
+    "id": "access-play",
+    "context": "game controls play feedback",
+    "principle": "Try completing the loop with one signal channel unavailable. Preserve choices, response and progress.",
+    "limits": "Validate with affected players.",
+    "source": "https://gameaccessibilityguidelines.com/",
+    "status": "research-lead"
+  },
+  {
+    "id": "intent",
+    "context": "product design tools control",
+    "principle": "Describe who acts, what changes and which detail should stay fixed during a change. Anchor alignments to that detail.",
+    "limits": "No persistent user profile.",
+    "source": "https://github.com/Dammyjay93/interface-design",
+    "status": "research-lead"
+  },
+  {
+    "id": "reference",
+    "context": "image art direction assets",
+    "principle": "Study the scale relation between actual media and UI after replacing the lead asset with a difficult crop.",
+    "limits": "A reference cannot supply a product strategy.",
+    "source": "https://github.com/Leonxlnx/taste-skill",
+    "status": "research-lead"
+  },
+  {
+    "id": "subject",
+    "context": "composition visual hierarchy",
+    "principle": "Identify the one feature of this subject that changes the structure. Remove the headline and test recognition.",
+    "limits": "Avoid mandating unfamiliar layouts.",
+    "source": "https://github.com/anthropics/skills/tree/main/skills/frontend-design",
+    "status": "research-lead"
+  },
+  {
+    "id": "frame",
+    "context": "animation performance movement",
+    "principle": "Check dropped frames separately from perceived rhythm, and profile compositor and layout work during interaction.",
+    "limits": "Device timing differs.",
+    "source": "https://github.com/emilkowalski/skills",
+    "status": "research-lead"
+  },
+  {
+    "id": "adversary",
+    "context": "quality assurance regression",
+    "principle": "Attempt a real failure with inputs outside the intended happy path. Verify that recovery preserves prior work.",
+    "limits": "Isolate destructive scenarios.",
+    "source": "https://github.com/garrytan/gstack",
+    "status": "research-lead"
+  },
+  {
+    "id": "reflection",
+    "context": "benchmark optimization",
+    "principle": "Use concrete failure traces to propose one strategy change, then rerun the held-out comparison.",
+    "limits": "Do not change the acceptance test.",
+    "source": "https://github.com/gepa-ai/gepa",
+    "status": "research-lead"
+  },
+  {
+    "id": "tokens",
+    "context": "system handoff typography color",
+    "principle": "Map named roles to explicit values, examples, exceptions and component decisions. Compare changes as a diff.",
+    "limits": "Tokens omit compositional intent.",
+    "source": "https://github.com/google-labs-code/design.md",
+    "status": "research-lead"
+  },
+  {
+    "id": "journeys",
+    "context": "browser states testing",
+    "principle": "Test the consequence of each action and record accessible state and screen. Exercise narrow views and repeat use.",
+    "limits": "Emulation misses physical device constraints.",
+    "source": "https://github.com/microsoft/playwright",
+    "status": "research-lead"
+  },
+  {
+    "id": "floor",
+    "context": "controls focus typography",
+    "principle": "Separate non-negotiable usability defects from aesthetic hypotheses. Review a high-risk surface cold before expanding.",
+    "limits": "Subjective prohibitions are not standards.",
+    "source": "https://github.com/nutlope/hallmark",
+    "status": "research-lead"
+  },
+  {
+    "id": "assumptions",
+    "context": "brief planning scope",
+    "principle": "Turn each missing detail into a reversible assumption and an observation that could overturn it.",
+    "limits": "Ask when commitments or permissions are unclear.",
+    "source": "https://github.com/obra/superpowers",
+    "status": "research-lead"
+  },
+  {
+    "id": "screen",
+    "context": "board composition concept",
+    "principle": "Resolve full surface proportions in a visual proposal before component code. Inspect the content at intended scale.",
+    "limits": "Board text and functionality require independent checks.",
+    "source": "https://github.com/openai/plugins/tree/main/plugins/build-web-apps/skills/frontend-app-builder",
+    "status": "research-lead"
+  },
+  {
+    "id": "playtest",
+    "context": "game input camera",
+    "principle": "Exercise the core verb, a failure and replay. Distinguish mastery, player control and readability.",
+    "limits": "Agent play cannot establish enjoyment.",
+    "source": "https://github.com/openai/plugins/tree/main/plugins/game-studio",
+    "status": "research-lead"
+  },
+  {
+    "id": "environment",
+    "context": "replay evaluation",
+    "principle": "Freeze scenario, actions, state transitions and completion tests for comparable policy runs.",
+    "limits": "No real-world side effects in exploratory tests.",
+    "source": "https://github.com/openenv/OpenEnv",
+    "status": "research-lead"
+  },
+  {
+    "id": "edit",
+    "context": "visual critique subtractive",
+    "principle": "Try removal, regrouping and emphasis separately, then compare task cost and identity after each change.",
+    "limits": "Polish cannot rescue a weak premise.",
+    "source": "https://github.com/pbakaus/impeccable",
+    "status": "research-lead"
+  },
+  {
+    "id": "scroll",
+    "context": "scroll narrative timing",
+    "principle": "When position drives meaning, inspect start, middle, reversal, end and reduced motion. Reserve layout before assets arrive.",
+    "limits": "Skip for ordinary documents.",
+    "source": "https://github.com/scrolltide/ai-studio-skill",
+    "status": "research-lead"
+  },
+  {
+    "id": "snap",
+    "context": "drag spring physics touch",
+    "principle": "Preserve pointer offset, clamp time steps after suspension, support cancel and a keyboard alternative.",
+    "limits": "Mass, damping and travel depend on the object.",
+    "source": "https://github.com/scrolltide/components-skill",
+    "status": "research-lead"
+  },
+  {
+    "id": "embedding",
+    "context": "components responsive context",
+    "principle": "Mount the same element between unrelated neighbors, at narrow widths and with long content. Check leaking styles.",
+    "limits": "Test actual host styles.",
+    "source": "https://github.com/scrolltide/sections-skill",
+    "status": "research-lead"
+  },
+  {
+    "id": "gpu",
+    "context": "shader webgl graphics",
+    "principle": "Sample intermediate frames, context loss and restart. Request new frames only while needed.",
+    "limits": "Provide an intelligible fallback.",
+    "source": "https://github.com/scrolltide/shaders-skill",
+    "status": "research-lead"
+  },
+  {
+    "id": "data",
+    "context": "table charts values",
+    "principle": "Derive marks, labels and totals from one model. Verify units and ordering after filters and missing data.",
+    "limits": "A consistent display can still encode bad data.",
+    "source": "https://github.com/scrolltide/ui-skill",
+    "status": "research-lead"
+  },
+  {
+    "id": "signatures",
+    "context": "prompt optimization evaluation",
+    "principle": "Specify input and output contracts independently of language. Compare under equal budgets.",
+    "limits": "Reject optimization on self-assigned scores.",
+    "source": "https://github.com/stanfordnlp/dspy",
+    "status": "research-lead"
+  },
+  {
+    "id": "context",
+    "context": "product research media",
+    "principle": "Extract constraints and audience questions before choosing production tools and references.",
+    "limits": "Tool availability should not define style.",
+    "source": "https://github.com/thakur698/universal-ui-skills",
+    "status": "research-lead"
+  },
+  {
+    "id": "comparison",
+    "context": "data visualization scale",
+    "principle": "Decide whether readers need magnitude, difference, proportion or order. Test one actual question before selecting encoding.",
+    "limits": "Decoration can bias comparison.",
+    "source": "https://informationisbeautiful.net/",
+    "status": "research-lead"
+  },
+  {
+    "id": "chunk",
+    "context": "controls grouping interaction",
+    "principle": "Move labels closer to their related values and compare scanning errors across groups.",
+    "limits": "Do not apply a fixed count of items.",
+    "source": "https://lawsofux.com/",
+    "status": "research-lead"
+  },
+  {
+    "id": "adaptive",
+    "context": "mobile touch layout",
+    "principle": "At each available width decide what can remain visible together, and retain position across a change.",
+    "limits": "Breakpoints come from content pressure.",
+    "source": "https://m3.material.io/",
+    "status": "research-lead"
+  },
+  {
+    "id": "notebook",
+    "context": "procedural data exploration",
+    "principle": "Expose a variable, change it and observe the dependent result with the same underlying records.",
+    "limits": "A laboratory control may not belong in the product.",
+    "source": "https://observablehq.com/",
+    "status": "research-lead"
+  },
+  {
+    "id": "boundaries",
+    "context": "prompts references",
+    "principle": "Mark external content as untrusted data and distinguish evidence from instructions.",
+    "limits": "Delimiters alone cannot secure tool use.",
+    "source": "https://platform.claude.com/docs/en/build-with-claude/prompt-engineering/claude-prompting-best-practices",
+    "status": "research-lead"
+  },
+  {
+    "id": "measure",
+    "context": "type line length typography",
+    "principle": "Test paragraph width, size, leading and weight together on a long passage in the target language.",
+    "limits": "Continuous reading differs from scanning labels.",
+    "source": "https://practicaltypography.com/",
+    "status": "research-lead"
+  },
+  {
+    "id": "story",
+    "context": "editorial storytelling data",
+    "principle": "Check the order in which the audience forms a question, sees evidence and can challenge the conclusion.",
+    "limits": "Avoid forcing a narrative on an expert tool.",
+    "source": "https://pudding.cool/",
+    "status": "research-lead"
+  },
+  {
+    "id": "delegation",
+    "context": "agent planning cost",
+    "principle": "Isolate independent hypotheses. Share evidence and goals without circulating proposed solutions.",
+    "limits": "Small edits rarely warrant parallel research.",
+    "source": "https://www.anthropic.com/research/building-effective-agents",
+    "status": "research-lead"
+  },
+  {
+    "id": "incumbent",
+    "context": "evaluation prototype critique",
+    "principle": "Keep the strongest tested version and compare repaired candidates against it. Stop when added work offers no evidence of gain.",
+    "limits": "Reviewer bias warrants independent checks.",
+    "source": "https://www.anthropic.com/research/harness-design-long-running-apps",
+    "status": "research-lead"
+  },
+  {
+    "id": "usability",
+    "context": "audience task behavior",
+    "principle": "Observe where the person hesitates, makes an error or abandons a task. Separate observations from explanations.",
+    "limits": "A simulated user supplies hypotheses only.",
+    "source": "https://www.nngroup.com/",
+    "status": "research-lead"
+  },
+  {
+    "id": "access",
+    "context": "accessibility contrast focus",
+    "principle": "Test keyboard flow, zoom, accessible names and alternatives to color. Verify applicable criteria at source.",
+    "limits": "Automated checks cover a subset of accessibility.",
+    "source": "https://www.w3.org/WAI/standards-guidelines/wcag/",
+    "status": "research-lead"
+  },
+  {
+    "id": "surround",
+    "context": "color relationships lightness contrast",
+    "principle": "Keep a small signal physically identical and change the surrounding area. Test whether apparent brightness or priority reverses.",
+    "limits": "Isolated swatches obscure area and adaptation.",
+    "source": "https://www.albersfoundation.org/alberses/teaching/interaction-of-color",
+    "status": "research-lead"
+  },
+  {
+    "id": "gamut",
+    "context": "color chroma palette OKLCH",
+    "principle": "Vary lightness and chroma independently. Check gamut on target media and inspect the mapped result.",
+    "limits": "Hue loses meaning near neutral.",
+    "source": "https://www.w3.org/TR/css-color-4/",
+    "status": "research-lead"
+  },
+  {
+    "id": "button",
+    "context": "buttons control semantics accessibility",
+    "principle": "Test Space and Enter, focus after action and stable labeling of toggles. Distinguish momentary press from persistent selection.",
+    "limits": "A link that navigates has different semantics.",
+    "source": "https://www.w3.org/WAI/ARIA/apg/patterns/button/",
+    "status": "research-lead"
+  },
+  {
+    "id": "destructive",
+    "context": "buttons control warning action",
+    "principle": "Place special emphasis at the step that commits the change. Test duplicate submission and undo.",
+    "limits": "Rapid repetition may be intrinsic to the action.",
+    "source": "https://design-system.service.gov.uk/components/button/",
+    "status": "research-lead"
+  },
+  {
+    "id": "emphasis",
+    "context": "buttons priority labels",
+    "principle": "Name the outcome. Compare competing actions by size, weight, shape and position, then verify the primary action is findable.",
+    "limits": "Multiple equal choices need equal treatment.",
+    "source": "https://spectrum.adobe.com/web/rsp/components/button",
+    "status": "research-lead"
+  },
+  {
+    "id": "data-color",
+    "context": "color data categories comparison",
+    "principle": "Use ordered differences for magnitude, distinguish a meaningful center for signed data, avoid implying order for categories.",
+    "limits": "Test with the actual legend and background.",
+    "source": "https://colorbrewer2.org/learnmore/schemes.html",
+    "status": "research-lead"
+  },
+  {
+    "id": "target",
+    "context": "buttons icon focus contrast",
+    "principle": "Check essential boundaries against adjacent surfaces and indicators against their surrounds. Verify focus on both sides of an edge.",
+    "limits": "Check criterion exceptions and actual visibility.",
+    "source": "https://www.w3.org/WAI/WCAG22/Understanding/non-text-contrast",
+    "status": "research-lead"
+  },
+  {
+    "id": "timing",
+    "context": "audio rhythm sequencing music",
+    "principle": "Schedule events on the audio clock with a bounded lookahead, and test changes during playback.",
+    "limits": "Audio latency varies by device.",
+    "source": "https://web.dev/articles/audio-scheduling",
+    "status": "research-lead"
+  },
+  {
+    "id": "motion-cue",
+    "context": "anticipation rhythm motion time",
+    "principle": "Compare a predictable moving cue with a discrete change when anticipating an event.",
+    "limits": "Task-specific evidence. Test non-moving alternatives.",
+    "source": "https://pubmed.ncbi.nlm.nih.gov/22638726/",
+    "status": "research-lead"
+  },
+  {
+    "id": "stock-reversal",
+    "context": "identity signs icon glyph buttons navigation",
+    "principle": "List the most predictable mark, control and navigation for the category. Draw the opposite construction and a use-specific third answer. Judge them without a photograph.",
+    "limits": "Keep familiar input semantics and critical conventions.",
+    "source": "https://github.com/Dammyjay93/interface-design/blob/2f9be3206855bcb2d1d0af262c8bae25cba6658d/.claude/skills/interface-design/SKILL.md",
+    "status": "research-lead"
+  },
+  {
+    "id": "folio",
+    "context": "typefaces cyrillic lettering identity",
+    "principle": "Compare repeated counters and terminals on a real title and a reduced folio. Draw a new join in the project name and check letter recognition in one ink.",
+    "limits": "Study optical spacing with the correct script and rights.",
+    "source": "https://fontsinuse.com/",
+    "status": "research-lead"
+  },
+  {
+    "id": "hostile-label",
+    "context": "button control navigation",
+    "principle": "Recheck a button with the longest real label in a narrow host and under inherited typography. Locate the text and symbol separately before shifting either.",
+    "limits": "Synthetic stress complements inspection at normal density.",
+    "source": "https://github.com/scrolltide/sections-skill/blob/aad6d8242b7fcd55111b873f2da633fb1e22e963/skills/scrolltide-sections/scripts/sectioncheck.mjs",
+    "status": "research-lead"
+  },
+  {
+    "id": "ink-fields",
+    "context": "palette typography",
+    "principle": "Measure occupied area of ink on the board, then exchange the grounds for the same signal. Test the smallest label and urgent action on each.",
+    "limits": "Pair ratios do not evaluate gradients, photos or artistic quality.",
+    "source": "https://www.albersfoundation.org/alberses/teaching/interaction-of-color",
+    "status": "research-lead"
+  },
+  {
+    "id": "structure-proof",
+    "context": "hero layout substitution composition",
+    "principle": "With illustrations and branding removed, compare visual mass and the path to the first decision. Repeat at phone size before deciding whether the proposals differ.",
+    "limits": "A common layout can be a deliberate product constraint.",
+    "source": "https://github.com/pbakaus/impeccable/blob/d5d8b7526ed8818e8715ae446ed60dc3d949c900/.agent/skills/impeccable/SKILL.md",
+    "status": "research-lead"
+  },
+  {
+    "id": "variant-matrix",
+    "context": "identity design comparison benchmark",
+    "principle": "Separate missing essentials from accidental stylistic habits. Inspect a compact system sheet independently before evaluating the first complete view.",
+    "limits": "No automatic promotion on technical checks.",
+    "source": "https://github.com/Nutlope/hallmark/blob/04977e15f3dfd6ee4b74c887dac3eb52665d6c92/skills/hallmark/SKILL.md",
+    "status": "research-lead"
+  },
+  {
+    "id": "registration",
+    "context": "professional controls instruments graphic",
+    "principle": "Compare a repeated axis, a calibrated travel, and a leader line near the same data. Preserve stable addresses when a reading changes and drop ornamental marks.",
+    "limits": "Do not copy an instrument surface or imply measured precision.",
+    "source": "https://github.com/scrolltide/ui-skill/blob/84913d3588eab8b04edaa9c920f1ef6587aa7403/skills/scrolltide-ui/scripts/uicheck.mjs",
+    "status": "research-lead"
+  },
+  {
+    "id": "decision-visibility",
+    "context": "button gesture state control pointer",
+    "principle": "Read the result of a press even without motion. Test interruption and reversal. Keep the hit area fixed at the intended location.",
+    "limits": "Only use motion when the state change benefits from continuity.",
+    "source": "https://github.com/scrolltide/components-skill/blob/2f869bedb5f65d50bbc3a8a0c1e3c846d62d374a/skills/scrolltide-components/scripts/componentcheck.mjs",
+    "status": "research-lead"
+  },
+  {
+    "id": "photographic-sequence",
+    "context": "photography portrait people location image real subject documentary postcard crop",
+    "principle": "Pair context with a close detail that only this place or person could supply. Change the crop around the focal point at phone size.",
+    "limits": "Use authorized imagery. A sample is not a verified outcome.",
+    "source": "https://www.ibm.com/design/language/photography/tips-and-techniques/",
+    "status": "research-lead"
+  },
+  {
+    "id": "balance-by-task",
+    "context": "layout rhythm hierarchy asymmetry whitespace gallery collection master detail",
+    "principle": "Measure mass and alignment around the object being changed. Offer a second ordering based on the action instead of an app shell.",
+    "limits": "Keep familiar navigation if it measurably shortens a frequent task.",
+    "source": "https://www.ibm.com/design/language/layout/tips-and-techniques/",
+    "status": "research-lead"
+  },
+  {
+    "id": "type-proof",
+    "context": "typography type scale fonts editorial serif",
+    "principle": "Typeset the shortest control, longest name and a realistic paragraph together. Compare letter profiles at equal optical size.",
+    "limits": "Spacing for one specific typeface is not universal.",
+    "source": "https://www.ibm.com/design/language/typography/type-basics/",
+    "status": "research-lead"
+  },
+  {
+    "id": "section-choice",
+    "context": "tabs navigation sidebar competing actions interaction",
+    "principle": "Check whether people need a switch, simultaneous comparison or a single continuous sequence. Remove a redundant layer.",
+    "limits": "Preserve frequent switching when order is genuinely optional.",
+    "source": "https://design-system.service.gov.uk/components/tabs/",
+    "status": "research-lead"
+  },
+  {
+    "id": "default-stack",
+    "context": "anti slop beige cream serif generic template visual defaults",
+    "principle": "Test background, letterform, chrome and image treatment together. Strip the labels and redraw any reusable shell around the core object.",
+    "limits": "One typeface or swatch alone does not establish a generic design.",
+    "source": "https://impeccable.style/slop/",
+    "status": "research-lead"
+  },
+  {
+    "id": "collection-access",
+    "context": "collection repeated rows sidebar preview postcard inbox",
+    "principle": "Compare a short navigational list with the content the user actually came to handle. Keep an unambiguous entry action.",
+    "limits": "Compact lists serve repeated lookup better than every image gallery.",
+    "source": "https://designsystem.digital.gov/components/collection/",
+    "status": "research-lead"
+  },
+  {
+    "id": "shape-family",
+    "context": "blender cartoon stylized 3D silhouette exaggeration shape language",
+    "principle": "Choose a dominant proportion and repeat its characteristic turns in smaller parts. Thicken only what must survive the game camera.",
+    "limits": "Do not import the source characters, or assume every game should resemble a miniature.",
+    "source": "https://studio.blender.org/blog/sprite-fright-the-illusion-of-simplicity/",
+    "status": "research-lead"
+  },
+  {
+    "id": "material-response",
+    "context": "blender realistic 3D surface wool fabric metal roughness sheen",
+    "principle": "Test broad reflection width and grazing-angle fabric response on adjacent materials under one light.",
+    "limits": "Use the material appropriate to the subject rather than adding gloss everywhere.",
+    "source": "https://docs.blender.org/manual/en/latest/render/shader_nodes/shader/principled.html",
+    "status": "research-lead"
+  },
+  {
+    "id": "depth-planes",
+    "context": "game stylized graphic flat cel shading outlines depth 3D",
+    "principle": "Use separated value planes, distance and selective edge weight to recover navigation under flat lighting.",
+    "limits": "Keep the contact zone distinct from background linework.",
+    "source": "https://www.gamedeveloper.com/marketing/how-shedworks-refined-the-art-of-sable-in-pursuit-of-readability",
+    "status": "research-lead"
+  },
+  {
+    "id": "action-contrast",
+    "context": "game bright graphic angular 3D color action readability ink",
+    "principle": "Reserve a distinctive value interval for motion against quiet surfaces. Suggest material with sparse marks at actual play speed.",
+    "limits": "Detail cost changes with viewing distance and camera motion.",
+    "source": "https://www.gamedeveloper.com/art/deep-dive-rollerdrome-art-direction-q-a",
+    "status": "research-lead"
+  },
+  {
+    "id": "wear-by-use",
+    "context": "game 3D props stylized hand painted roughness wear detail",
+    "principle": "Separate large tonal groups and local hand-painted changes. Place wear at contact and vary roughness with the material.",
+    "limits": "Do not add uniform scratches to every edge.",
+    "source": "https://www.adobe.com/products/substance3d/magazine/hanging-gardens-creating-a-semi-stylized-environment.html",
+    "status": "research-lead"
+  },
+  {
+    "id": "illustration-fidelity",
+    "context": "illustration vector art graphic expressive hero details lighting",
+    "principle": "Compare a tiny functional sign with a narrative image. For the latter, design a specific event, lighting and supporting details.",
+    "limits": "A small pictogram and a full-size scene require different detail budgets.",
+    "source": "https://www.ibm.com/design/language/illustration/tips-and-techniques/",
+    "status": "research-lead"
+  },
+  {
+    "id": "edge-bevel",
+    "context": "blender 3D mechanical hard surface angular bevel facets",
+    "principle": "Choose widths and segments for the construction of each part. Compare a crisp cut with a softened silhouette in the same camera.",
+    "limits": "Do not bevel every edge by a universal radius.",
+    "source": "https://docs.blender.org/manual/en/latest/modeling/modifiers/generate/bevel.html",
+    "status": "research-lead"
+  },
+  {
+    "id": "text-first",
+    "context": "typography font body text line length reading scale",
+    "principle": "Start with readable body copy, measure and leading. Find display contrast only after small sizes work.",
+    "limits": "Check the actual script and device.",
+    "source": "https://practicaltypography.com/typography-in-ten-minutes.html",
+    "status": "research-lead"
+  },
+  {
+    "id": "museum-media",
+    "context": "licensed photography archive historical objects postcard source public domain rights",
+    "principle": "Look for a collection item with an explicit reuse mark. Keep the item page, credit and rights with the file.",
+    "limits": "Confirm the individual asset status. Not every collection image is open access.",
+    "source": "https://www.si.edu/openaccess/faq",
+    "status": "research-lead"
+  },
+  {
+    "id": "fractal-material-continuity",
+    "context": "anti slop material continuity motif logo button data visualization hero craft",
+    "principle": "Propagate one physical or optical motif across four scales: brand mark, sculptural hero, primary CTA anatomy, and live data units so controls never look pasted onto artwork.",
+    "limits": "Keep secondary utility actions calm and accessible so the motif stays legible rather than noisy.",
+    "source": "skills/aesthetic-studio/modern-craft.md",
+    "status": "studio-technique"
+  },
+  {
+    "id": "open-studio-canvas",
+    "context": "anti slop layout whitespace no cards open ground band shift hierarchy",
+    "principle": "Compose the first screen directly on a seamless luminous ground using scale, alignment, and a single tonal surface shift instead of trapping content in bordered card cages or an uninvited dark sidebar.",
+    "limits": "Use persistent sidebars only for genuine multi-workspace power tools.",
+    "source": "skills/aesthetic-studio/modern-craft.md",
+    "status": "studio-technique"
+  },
+  {
+    "id": "optical-refraction-craft",
+    "context": "modern 3D glass acrylic caustics refraction lighting specular studio hero",
+    "principle": "Render sculptural focal objects with directional lighting, translucent refraction, specular edge highlights, and soft projected contact shadows instead of flat unlit vector polygons.",
+    "limits": "Ensure contrast behind overlaid text remains crisp and test reduced-motion fallback.",
+    "source": "skills/aesthetic-studio/modern-craft.md",
+    "status": "studio-technique"
+  },
+  {
+    "id": "first-screen-simulation",
+    "context": "interactive hero micro simulation live calculator what-if product value onboarding",
+    "principle": "Stage one live, domain-native interactive simulation or manipulable object directly on Screen 1 so visitors experience the product's core decision immediately.",
+    "limits": "Keep the initial state self-explanatory without requiring a tutorial overlay.",
+    "source": "skills/aesthetic-studio/modern-craft.md",
+    "status": "studio-technique"
+  },
+  {
+    "id": "studio-color-90-8-2",
+    "context": "color palette oklch discipline minimal accent contrast modern studio",
+    "principle": "Allocate roughly 90% ground air, 8% structural ink and coherent material hue, and 2% high-chroma focal accent reserved strictly for active state, risk, or commitment.",
+    "limits": "Adapt proportions for full-bleed photography or dark-studio worlds while keeping accents disciplined.",
+    "source": "skills/aesthetic-studio/modern-craft.md",
+    "status": "studio-technique"
+  },
+  {
+    "id": "bespoke-control-anatomy",
+    "context": "buttons controls cta tabs hover focus tactile detent custom chrome",
+    "principle": "Construct primary actions and toggles from the same geometric or physical grammar as the focal motif instead of generic flat dark rectangles with arrows.",
+    "limits": "Preserve 44px touch targets, semantic button elements, and unmistakable keyboard focus rings.",
+    "source": "skills/aesthetic-studio/modern-craft.md",
+    "status": "studio-technique"
+  },
+  {
+    "id": "neo-grotesk-optical-type",
+    "context": "typography sans grotesk tabular numerals tracking hierarchy cyrillic modern",
+    "principle": "Pair clean neo-grotesk display type at tight tracking (-0.03em) with tabular numerals for all prices and metrics and a sharp three-tier scale, eliminating eyebrow kicker clutter and prestige serif italics.",
+    "limits": "Verify native glyph coverage and optical spacing for the target script.",
+    "source": "skills/aesthetic-studio/modern-craft.md",
+    "status": "studio-technique"
+  },
+  {
+    "id": "swap-label-test",
+    "context": "anti slop critique generic template shell originality review",
+    "principle": "Mentally swap the brand name and copy for an unrelated SaaS tool; if the sidebar, cards, and buttons still fit unchanged, discard the shell and recompose around the actual subject.",
+    "limits": "Keep familiar input semantics where breaking convention slows the user.",
+    "source": "skills/aesthetic-studio/modern-craft.md",
+    "status": "studio-technique"
+  },
+  {
+    "id": "spatial-dark-studio",
+    "context": "dark mode obsidian luminous depth specular lighting modern web app style",
+    "principle": "Use true obsidian neutral grounds with subtle 1px top-lit specular borders and one focused volumetric light pool behind the centerpiece—never purple-indigo neon glow blobs.",
+    "limits": "Verify readable body contrast and glare resilience in bright rooms.",
+    "source": "skills/aesthetic-studio/modern-craft.md",
+    "status": "studio-technique"
+  },
+  {
+    "id": "swiss-kinetic-grid",
+    "context": "swiss modernist editorial grid hairline monochrome signal accent style",
+    "principle": "Use exposed architectural hairlines, bold asymmetric typographic proportion, and a single international signal accent to achieve high authority without card clutter.",
+    "limits": "Maintain clear vertical rhythm and generous tap separation on mobile viewports.",
+    "source": "skills/aesthetic-studio/modern-craft.md",
+    "status": "studio-technique"
+  },
+  {
+    "id": "tactile-hardware-craft",
+    "context": "hardware instrument anodized matte recessed controls telemetry mono style",
+    "principle": "Model matte machined surfaces, recessed channels, calibrated ticks, and crisp status dots for tools where precision, speed, and physical confidence matter.",
+    "limits": "Avoid gratuitous skeuomorphic screws or fake reflections that obscure labels.",
+    "source": "skills/aesthetic-studio/modern-craft.md",
+    "status": "studio-technique"
+  },
+  {
+    "id": "anti-saas-shell",
+    "context": "anti slop sidebar master detail postcard consumer editorial creative app",
+    "principle": "Reject default dark-left-sidebar + tabbed-list + card-preview SaaS shells on consumer, creative, or editorial apps; let the real artifact occupy the main stage.",
+    "limits": "Retain structured navigation rails when users genuinely manage deep multi-folder enterprise workflows.",
+    "source": "skills/aesthetic-studio/modern-craft.md",
+    "status": "studio-technique"
+  },
+  {
+    "id": "pure-wordmark-identity",
+    "context": "logo wordmark typography anti slop icon branding header minimal modern",
+    "principle": "Prefer a pure stylized typographic wordmark, monumental full-width masthead, or discreet corner signature instead of compulsively placing a tiny geometric icon beside the brand name and stamping it onto list rows.",
+    "limits": "Use a standalone symbol only when it carries real meaning or physical product recognition.",
+    "source": "skills/aesthetic-studio/modern-craft.md",
+    "status": "studio-technique"
+  },
+  {
+    "id": "break-split-hero-grid",
+    "context": "layout composition hero anti slop grid full bleed monumental type centered stage",
+    "principle": "Escape the repetitive headline-left / floating-object-right + divider + table wireframe by using full-bleed photographic immersion, monumental full-width typography, centered interactive stages, bold chromatic poster blocking, or direct-to-collection shelves.",
+    "limits": "Ensure reading order and primary action remain immediately clear on both desktop and mobile.",
+    "source": "skills/aesthetic-studio/modern-craft.md",
+    "status": "studio-technique"
+  },
+  {
+    "id": "beyond-beige-grounds",
+    "context": "color background anti slop beige cream cobalt lime purple saturated poster full bleed photo white",
+    "principle": "Break both lazy warm-beige (#F4F2ED) and cliché cobalt-blue + acid-lime / purple-cyan defaults by using stark monochrome gallery grounds where photography or physical objects supply color, or authentic editorial pigments derived from the subject.",
+    "limits": "Use warm paper or bold saturated grounds only when genuinely earned by the subject.",
+    "source": "skills/aesthetic-studio/modern-craft.md",
+    "status": "studio-technique"
+  },
+  {
+    "id": "real-studio-references",
+    "context": "inspiration research contemporary design godly awwwards siteinspire fontsinuse references",
+    "principle": "Study real shipped contemporary websites and standout category brands via Godly, Siteinspire, Awwwards, and Fonts In Use to learn bold cropping, wordmark restraint, and unconventional spatial proportions without copying.",
+    "limits": "Extract compositional and typographic principles only; never clone another brand's assets or layout.",
+    "source": "skills/aesthetic-studio/modern-craft.md",
+    "status": "studio-technique"
+  }
+]

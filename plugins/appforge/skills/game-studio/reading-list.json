@@ -1,0 +1,162 @@
+[
+  {
+    "id": "loops",
+    "topic": "systems",
+    "title": "Advanced Game Design: A Systems Approach",
+    "author": "Michael Sellers",
+    "access": "Publisher outline, chapter 7",
+    "url": "https://www.informit.com/store/advanced-game-design-a-systems-approach-9780134667607",
+    "exercise": "Draw one loop from input to feedback to the next decision. Remove one connection and predict the change in play.",
+    "kind": "book"
+  },
+  {
+    "id": "models",
+    "topic": "systems",
+    "title": "Game Mechanics: Advanced Game Design",
+    "author": "Ernest Adams and Joris Dormans",
+    "access": "Publisher outline, chapters 2, 4 and 5",
+    "url": "https://www.informit.com/store/game-mechanics-advanced-game-design-9780132946704",
+    "exercise": "Track what enters, accumulates, converts and leaves. Trace one loss and one success. Look for an unlimited gain or a state with no way back.",
+    "kind": "book"
+  },
+  {
+    "id": "balance",
+    "topic": "systems",
+    "title": "Game Balance",
+    "author": "Ian Schreiber and Brenda Romero",
+    "access": "Book preview, progression curves",
+    "url": "https://books.google.com/books?id=2Fs1EAAAQBAJ",
+    "exercise": "Compare two upgrades at equal cost early and late. Test whether one dominates across situations. Check recovery after consecutive losses.",
+    "kind": "book"
+  },
+  {
+    "id": "rules",
+    "topic": "systems",
+    "title": "Rules of Play",
+    "author": "Katie Salen and Eric Zimmerman",
+    "access": "Publisher overview of rules, play and culture",
+    "url": "https://mitpress.mit.edu/9780262240451/rules-of-play/",
+    "exercise": "Give two legal actions the same start. Predict the different incentives and what a player would notice now and next turn.",
+    "kind": "book"
+  },
+  {
+    "id": "economy",
+    "topic": "systems",
+    "title": "Framework basics",
+    "author": "Machinations",
+    "access": "Open documentation on resource flows",
+    "url": "https://machinations.io/docs/framework-basics",
+    "exercise": "Draw a source, a pool and a sink. Calculate the balance after retry and reward redemption. Test the same reward twice.",
+    "kind": "documentation"
+  },
+  {
+    "id": "space",
+    "topic": "levels",
+    "title": "Architectural Approach to Level Design, second edition",
+    "author": "Christopher W. Totten",
+    "access": "Book preview, space and tutorials",
+    "url": "https://books.google.com/books/about/Architectural_Approach_to_Level_Design.html?id=PQqWDwAAQBAJ",
+    "exercise": "Use a threshold to change what the player can see. Draw the approach and reveal through the play camera. Test whether the next decision is visible in time.",
+    "kind": "book"
+  },
+  {
+    "id": "teach",
+    "topic": "levels",
+    "title": "Fundamentals of Game Design, third edition",
+    "author": "Ernest Adams",
+    "access": "Publisher outline, chapter 16",
+    "url": "https://www.informit.com/store/fundamentals-of-game-design-9780321929679",
+    "exercise": "Separate the first lesson from the test. Remove the prompt when the learned rule returns in a changed setting and predict the likely mistake.",
+    "kind": "book"
+  },
+  {
+    "id": "blockout",
+    "topic": "levels",
+    "title": "The Level Design Book",
+    "author": "The Level Design Book contributors",
+    "access": "Open online book in progress",
+    "url": "https://book.leveldesignbook.com/",
+    "exercise": "Start with a layout hypothesis. After selection, verify dimensions at play speed in a simple blockout before committing to surface detail.",
+    "kind": "book"
+  },
+  {
+    "id": "scale",
+    "topic": "levels",
+    "title": "Metrics",
+    "author": "The Level Design Book",
+    "access": "Open chapter",
+    "url": "https://book.leveldesignbook.com/process/blockout/metrics",
+    "exercise": "Relate a gap or turn to movement reach, collision bounds and camera. State a unit. Test a boundary case on each side of the threshold.",
+    "kind": "chapter"
+  },
+  {
+    "id": "flow",
+    "topic": "levels",
+    "title": "Flow",
+    "author": "The Level Design Book",
+    "access": "Open chapter",
+    "url": "https://book.leveldesignbook.com/process/layout/flow",
+    "exercise": "Sketch two routes. Compare time, commitment and the cost of turning back. Change one connection and retry from the same start.",
+    "kind": "chapter"
+  },
+  {
+    "id": "navigation",
+    "topic": "levels",
+    "title": "Wayfinding",
+    "author": "The Level Design Book",
+    "access": "Open chapter",
+    "url": "https://book.leveldesignbook.com/process/blockout/wayfinding",
+    "exercise": "Identify a landmark visible at a genuine fork. Check the return trip after a camera reversal without relying on a waypoint.",
+    "kind": "chapter"
+  },
+  {
+    "id": "sites",
+    "topic": "levels",
+    "title": "Map balance",
+    "author": "The Level Design Book",
+    "access": "Open chapter",
+    "url": "https://book.leveldesignbook.com/process/combat/balance",
+    "exercise": "Swap starting positions and compare time to the same objective and access to recovery. Explain any intentional asymmetry.",
+    "kind": "chapter"
+  },
+  {
+    "id": "pacing",
+    "topic": "levels",
+    "title": "Pacing",
+    "author": "The Level Design Book",
+    "access": "Open chapter",
+    "url": "https://book.leveldesignbook.com/process/preproduction/pacing",
+    "exercise": "Mark anticipation, decision, relief and retry on the route. Shorten or move one interval and check whether it helps the next decision.",
+    "kind": "chapter"
+  },
+  {
+    "id": "test",
+    "topic": "levels",
+    "title": "Playtesting",
+    "author": "The Level Design Book",
+    "access": "Open chapter",
+    "url": "https://book.leveldesignbook.com/process/blockout/playtesting",
+    "exercise": "Separate the intended route from observed behavior. Log the first hesitation, restart point and help given. Label scripted runs separately.",
+    "kind": "chapter"
+  },
+  {
+    "id": "ui",
+    "topic": "interface",
+    "title": "Atomic Design",
+    "author": "Brad Frost",
+    "access": "Open book, chapter 2",
+    "url": "https://atomicdesign.bradfrost.com/chapter-2/",
+    "exercise": "Rebuild a representative screen from the smallest useful parts. Stress the same component in context with long labels and missing content.",
+    "kind": "book"
+  },
+  {
+    "id": "patterns",
+    "topic": "interface",
+    "title": "Design Systems",
+    "author": "Alla Kholmatova",
+    "access": "Publisher outline, chapters 3 through 5",
+    "url": "https://www.smashingmagazine.com/design-systems-book/",
+    "exercise": "Separate behavior from visual character. Name one invariant interaction, one perceptual cue and a deliberate exception. Check them across two screens.",
+    "kind": "book"
+  }
+]

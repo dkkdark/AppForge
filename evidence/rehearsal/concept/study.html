@@ -1,0 +1,80 @@
+<!doctype html><html lang="ru"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Затакт · метроном</title>
+<style>
+:root{--ground:#251715;--plate:#4c302b;--light:#ffe9bb;--mark:#ff9674;--key:#ffce57;--label:#20130f;--curve:5px;--edge:4px;--body:"Helvetica Neue",Arial,sans-serif}
+*{box-sizing:border-box}
+body{margin:0;background:var(--ground);color:var(--light);font:500 17px var(--body);font-variant-numeric:tabular-nums}
+main{width:min(94%,1100px);margin:auto;padding:4vh 0 30px}
+header,.pair,.row,.foot,.status{display:flex;align-items:center;justify-content:space-between;gap:12px}
+header{border-bottom:1px solid;padding:0 0 16px}
+h1{font:bold italic 35px Georgia;margin:0;letter-spacing:-.04em}
+header span,.foot{font:13px monospace;letter-spacing:.08em;text-transform:uppercase}
+.panel{display:grid;grid-template-columns:1.26fr 1fr;gap:6%;align-items:center;min-height:min(76svh,720px);padding:24px 0}
+figure{margin:0;position:relative;text-align:center}
+svg{display:block;width:100%;height:auto;overflow:visible}
+#orbit{margin:auto;max-height:62svh}
+svg text{font:600 19px var(--body);fill:var(--light)}
+.reading{position:absolute;inset:30% 26%;display:grid;align-content:center;justify-items:center;gap:6px;pointer-events:none}
+#count{font:italic 600 clamp(56px,8vw,116px)/1 Georgia;letter-spacing:-.04em}
+#cue{font-weight:bold;font-size:15px;color:var(--mark)}
+button,input,select{font:inherit;color:inherit;touch-action:manipulation;cursor:pointer}
+button,select{border:1px solid color-mix(in srgb,var(--light) 44%,transparent);background:var(--plate);border-radius:var(--curve);padding:0 15px;min-height:50px;box-shadow:0 var(--edge) 0 #0006,inset 0 1px 0 #fff2;font-weight:600}
+button:focus-visible,select:focus-visible,input:focus-visible{outline:3px solid var(--mark);outline-offset:4px}
+button:active{box-shadow:inset 0 3px 4px #0005;border-color:var(--mark)}
+@media(hover:hover){button:hover:not(:focus-visible),select:hover:not(:focus-visible){border-color:var(--light);outline:1px solid var(--light);outline-offset:1px}}
+.row{border-top:1px solid color-mix(in srgb,var(--light) 34%,transparent);padding:19px 0;gap:10px}
+.row:first-child{border:0;padding:0 0 24px}
+.tempo{display:flex;align-items:center;gap:6px}
+#bpm{font:600 clamp(40px,4.4vw,62px)/1 var(--body);font-variant-numeric:tabular-nums;letter-spacing:-.055em;min-width:0;width:1.94em;background:none;padding:0;border:0;text-align:center;appearance:textfield;cursor:text}
+#bpm::-webkit-inner-spin-button,#bpm::-webkit-outer-spin-button{appearance:none}
+#tap{flex:1;max-width:45%;color:var(--light)}
+.tempo button{font-size:26px;width:46px;padding:0}
+select{max-width:66%;font-size:16px}
+input[type=checkbox]{width:28px;height:28px;accent-color:var(--key)}
+#go{background:var(--key);color:var(--label);min-height:72px;width:100%;font-size:23px;border:0;margin:8px 0 4px}
+#go:hover:not(:focus-visible){outline:2px solid var(--key);outline-offset:2px}#go:before{content:'▶';font:17px sans-serif;display:inline-block;margin-right:14px}
+#go.playing:before{content:'■';font-size:23px}
+#message{font-size:14px;margin:12px 0 0;height:18px;text-align:center}
+.foot{border-top:1px solid;padding:18px 0;flex-wrap:wrap}
+@media(max-width:850px){
+ main{width:min(90%,490px);padding-top:16px}.panel{display:block;padding:4px 0 8px}header{padding-bottom:10px}h1{font-size:28px}
+ #orbit{max-height:clamp(222px,39svh,360px)}.row,.row:first-child{padding:9px 0}.row:first-child{padding-top:6px}.foot{font-size:11px;padding:12px 0}
+ button,select{min-height:44px;padding:0 10px}#tap{font-size:15px}.tempo button{width:42px}
+ #go{min-height:56px;font-size:20px}#message{margin:10px 0}#cue{font-size:13px}
+}
+</style>
+<main>
+<header><h1>Затакт</h1><span>Метроном</span></header>
+<div class="panel">
+<figure><svg id="orbit" viewBox="0 0 520 520" aria-hidden="true"></svg>
+<div class="reading"><strong id="count">1</strong><span id="cue">До вступления</span></div></figure>
+<section aria-label="Настройки и запуск">
+<div class="row"><div class="tempo"><button id="minus" aria-label="Уменьшить темп">−</button><input id="bpm" type="number" aria-label="Ударов в минуту" min="30" max="240" value="108"><button id="plus" aria-label="Увеличить темп">+</button></div><button id="tap">Настучать</button></div>
+<label class="row">Размер<select id="meter"><option>2/4</option><option>3/4</option><option selected>4/4</option><option>5/4</option><option>6/8</option><option>7/8</option></select></label>
+<label class="row">Акцент на первой доле<input id="accent" type="checkbox" checked></label>
+<label class="row">Тренировка<select id="gap"><option value="0">Без пауз</option><option value="1">Такт через такт</option><option value="2">2 такта · 1 пауза</option><option value="3" selected>3 такта · 1 пауза</option></select></label>
+<button id="go">Начать</button><div id="message" role="status">108 уд/мин · Четвертями</div>
+</section>
+</div>
+<footer class="foot"><span id="legend">3 со звуком / 1 без звука</span><span id="storage">Пробел — старт / стоп</span></footer>
+</main>
+<script>
+const $=id=>document.getElementById(id)
+function dial(beats,gap,accent){
+ const pos=(n,d,r)=>[260+Math.sin(n*2*Math.PI/d)*r,260-Math.cos(n*2*Math.PI/d)*r]
+ const line=(a,b,stroke,width)=>'<path d="M'+a+'L'+b+'" fill="none" stroke="'+stroke+'" stroke-width="'+width+'"/>'
+ let parts=''
+ for(let i=0;i<beats*24;i++)parts+=line(pos(i,beats*24,i%24===0?191:i%6?211:204),pos(i,beats*24,223),i%24?'var(--light)':'var(--mark)',i%24===0?5:1.2)
+ for(let i=0;i<beats;i++){
+  const [x,y]=pos(i,beats,246)
+  parts+='<text x="'+x+'" y="'+(y+6)+'" text-anchor="middle">'+(i+1)+'</text>'
+  if(accent&&!i)parts+=line([249,76],[271,76],'var(--key)',5)
+ }
+ for(let i=0;i<=gap;i++){
+  const r=159-i*12,d=2*Math.PI*r
+  parts+='<circle id="lane'+i+'" cx="260" cy="260" r="'+r+'" fill="none" stroke="var(--mark)" stroke-width="2" stroke-dasharray="'+(gap&&i===gap?'3 7':(d/beats-5)+' 5')+'"/>'
+ }
+ $('orbit').innerHTML=parts+'<g id="arm">'+line([260,149],[260,34],'var(--key)',3)+'<circle cx="260" cy="77" r="13" fill="var(--key)" stroke="var(--ground)" stroke-width="3"/></g>'
+}
+dial(4,3,true);$('arm').setAttribute('transform','rotate(302 260 260)')
+</script></html>

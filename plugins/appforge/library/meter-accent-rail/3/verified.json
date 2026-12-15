@@ -1,0 +1,10 @@
+{
+  "review": {
+    "receipt": "fe44989bd135507af1c319eda3c221b9b64539c062e4fbbb0437963ecca7887c",
+    "reviewer": "/root/rail_english",
+    "accepted": true,
+    "findings": "Reviewed the saved images and accessibility snapshots for all 12 states in Chrome. At 1280 px with keyboard and 390 px with touch, beat 2 changed height, symbol and pressed state and reverted while beat 4 stayed current. Beat 4 was accented in 6/8 and plain in 7/8. English button names remained stable and keyboard focus stayed visible. No clipping, overflow or idle animations were reported. Recorded action outcomes took 10–61 ms on this host. In an independent 320 px test starting from 0000000 grouped 3+2+2, a tap on beat 7, Shift+Tab, Enter, Space and a tap on beat 1 produced 1000001. All four event payloads matched the expected pattern, targets stayed at least 44.56 px wide and invalid cursor positions preserved beat 7. Zero cleared the cursor. Limits include six or seven eighth notes in one row and visual-only grouping brackets. The host should expose grouping as text when required. No screen reader, physical device, audio timing or persistence was tested."
+  },
+  "status": "verified",
+  "receipt": "be73e31bdce5e82a842eb1f7e8cf16adc3134683bcae58e4155c2847132db682"
+}

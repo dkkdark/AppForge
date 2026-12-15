@@ -1,0 +1,56 @@
+{
+  "id": "column-proof",
+  "purpose": "Keep quantities aligned while text reflows",
+  "principle": "Let text wrap independently of the numeric measure",
+  "context": "typography color contrast layout composition density type table scale data",
+  "mechanism": "Fluid grid with tabular figures and independently sized rows",
+  "alternative": "Definition list",
+  "accessibility": "Names precede values in reading order",
+  "performance": "No measurement loop",
+  "limits": "Verify language and number formatting separately",
+  "variants": [
+    {
+      "ink": "#261f25",
+      "face": "Georgia",
+      "size": 24,
+      "gap": 12
+    },
+    {
+      "ink": "#183f46",
+      "face": "Arial",
+      "size": 29,
+      "gap": 30
+    }
+  ],
+  "author": "AppForge Studio",
+  "version": 1,
+  "runtime": "html@1",
+  "dependencies": [],
+  "source": "Original study for AppForge",
+  "license": "MIT",
+  "plan": {
+    "steps": [
+      {
+        "id": "before",
+        "checks": [
+          {
+            "selector": "output",
+            "equals": "Before"
+          }
+        ]
+      },
+      {
+        "id": "change",
+        "action": "activate",
+        "selector": "button",
+        "checks": [
+          {
+            "selector": "output",
+            "equals": "After"
+          }
+        ]
+      }
+    ],
+    "motion": false
+  }
+}

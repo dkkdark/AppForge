@@ -1,0 +1,30 @@
+{
+  "status": "experimental",
+  "id": "phase-lens",
+  "version": 1,
+  "files": {
+    "build-0/index.html": "cbfd2d8c1374afad09997823c441ab8c17ddee7d22d8e8c825f0be982edc97ec",
+    "build-1/index.html": "d5fe9c7550c108839ecf63529c33d31a1eee01697b068a0ec95e757fd05c7231",
+    "experiment/index.html": "909bea2746c34190db082b7d42c72413fb919d2cea19e0f30a7d16c7707032be",
+    "experiment/technique.json": "152a0eb04d17b527f9005b78a82481fd3efdc132904e1ceaca08fac992eb59b7",
+    "test-0/quiet-1.png": "b64801d8267c704e3de30cd42a334b918e80710aa05152b9ddeb03a53a483a25",
+    "test-0/quiet-3.png": "4c1b4ec7cf2e223b05512603f62b44996fe068d53d02484bc5314d9c2fab05e0",
+    "test-0/report.json": "6fd175686eae1078180d44bb658b800485a03033306c5fa2703d32ef1704a2b9",
+    "test-0/structure-1.png": "adaff1a1ec6402fda32df40a91c03f2fbbd047aac1599b92fc6eab4f693fa937",
+    "test-0/structure-3.png": "ae5e3f0038eb51401ed5aebe09a8dc3581403805d477a81e57d4ba1b87c45763",
+    "test-0/view-1.png": "88bd3d10e334f97d4ef9d77b5c60d32c7d8a05f4a08987894f9b6dfc9f78ec7c",
+    "test-0/view-2.png": "8478d2dc6c63090bec46e99e4d4c2fb1c6f2f41d3b370840942e53e2744a3723",
+    "test-0/view-3.png": "5a2d54253260ece9b391944287172f85e1a59a33232f5d08a7415c785cf049df",
+    "test-0/view-4.png": "fb0bf09b3352f9ebe190a27c86c3e9fa12a3a1951325e9a3da0998e5cc13d127",
+    "test-1/quiet-1.png": "9dd8177428374405904edccfb71f13d3495f8d2810023bc787f2d563e0670a67",
+    "test-1/quiet-3.png": "79aa1888bfbed4ddbf676278c278a57272e26b213c36b4b238a685d9f6319c1a",
+    "test-1/report.json": "8643e9b47303c089210fd083fdaad815429366d21f3df0f4b2e3ba998d527f77",
+    "test-1/structure-1.png": "adaff1a1ec6402fda32df40a91c03f2fbbd047aac1599b92fc6eab4f693fa937",
+    "test-1/structure-3.png": "ae5e3f0038eb51401ed5aebe09a8dc3581403805d477a81e57d4ba1b87c45763",
+    "test-1/view-1.png": "da78400225d64809f4d6b843ddba27502760f39e23a84c67a93eb936c9892d40",
+    "test-1/view-2.png": "0cad0792fc34d3b3720ad7c6b08c74c409b016c09959eab500530aa1b8a1986f",
+    "test-1/view-3.png": "2cb0ea740a13d3dc99f4a8a61fbeb4904dcdc8b0532289ca16c6494fe18965d8",
+    "test-1/view-4.png": "1692c3f744be9bd7300f1bcb29b5884b38ebc71b2973a778fba8bc29f649bd8d"
+  },
+  "probe": "db54b5bcc942657130345aa59fafbda0fcb7a2094b0186316fcfa72348875970"
+}

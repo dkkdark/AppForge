@@ -1,0 +1,220 @@
+[
+  {
+    "repo": "scrolltide/ai-studio-skill",
+    "revision": "c8f31ea93ee21ffc1531f7acdcc9a76d9775f062",
+    "inspected": [
+      "LICENSE",
+      "skills/scrolltide-ai-studio/patterns/INDEX.md",
+      "skills/scrolltide-ai-studio/patterns/drawn.md",
+      "skills/scrolltide-ai-studio/library/INDEX.md",
+      "skills/scrolltide-ai-studio/scripts/scrollshot.mjs"
+    ]
+  },
+  {
+    "repo": "scrolltide/components-skill",
+    "revision": "2f869bedb5f65d50bbc3a8a0c1e3c846d62d374a",
+    "inspected": [
+      "LICENSE",
+      "skills/scrolltide-components/patterns/INDEX.md",
+      "skills/scrolltide-components/patterns/access.md",
+      "skills/scrolltide-components/scripts/componentcheck.mjs",
+      "tools/test-patterns.mjs",
+      "demo/index.html",
+      "demo/src/App.tsx"
+    ]
+  },
+  {
+    "repo": "scrolltide/ui-skill",
+    "revision": "84913d3588eab8b04edaa9c920f1ef6587aa7403",
+    "inspected": [
+      "LICENSE",
+      "skills/scrolltide-ui/patterns/INDEX.md",
+      "skills/scrolltide-ui/patterns/charts.md",
+      "skills/scrolltide-ui/scripts/uicheck.mjs",
+      "tools/test-patterns.mjs",
+      "demo/index.html",
+      "demo/src/App.tsx"
+    ]
+  },
+  {
+    "repo": "scrolltide/shaders-skill",
+    "revision": "280da4d1104a91252ff415392dee71a803902a9b",
+    "inspected": [
+      "LICENSE",
+      "skills/scrolltide-shaders/patterns/INDEX.md",
+      "skills/scrolltide-shaders/patterns/capture.md",
+      "skills/scrolltide-shaders/scripts/shadercheck.mjs",
+      "tools/test-patterns.mjs",
+      "demo/index.html",
+      "demo/src/App.tsx"
+    ]
+  },
+  {
+    "repo": "scrolltide/sections-skill",
+    "revision": "aad6d8242b7fcd55111b873f2da633fb1e22e963",
+    "inspected": [
+      "LICENSE",
+      "skills/scrolltide-sections/patterns/INDEX.md",
+      "skills/scrolltide-sections/patterns/anatomy.md",
+      "skills/scrolltide-sections/library/INDEX.md",
+      "skills/scrolltide-sections/scripts/sectioncheck.mjs",
+      "tools/test-patterns.mjs",
+      "demo/src/App.tsx"
+    ]
+  },
+  {
+    "repo": "pbakaus/impeccable",
+    "revision": "d5d8b7526ed8818e8715ae446ed60dc3d949c900",
+    "license": "Apache-2.0",
+    "description": "The design vocabulary for your coding agent. Steer with polish and bolder, review with critique and audit, catch AI slop before it ships.",
+    "inspected": [
+      "README.md",
+      ".agent/skills/impeccable/SKILL.md"
+    ]
+  },
+  {
+    "repo": "Nutlope/hallmark",
+    "revision": "04977e15f3dfd6ee4b74c887dac3eb52665d6c92",
+    "license": "MIT",
+    "description": "Anti-AI-slop design skill for Claude Code, Cursor, and Codex.",
+    "inspected": [
+      "README.md",
+      "skills/hallmark/SKILL.md"
+    ]
+  },
+  {
+    "repo": "Leonxlnx/taste-skill",
+    "revision": "952435f63acece7d2fcb4b4d3c1786c1c43603e0",
+    "license": "MIT",
+    "description": "Agent skills that give coding agents taste: art direction, reference images and a browser check instead of generic AI pages",
+    "inspected": [
+      "README.md",
+      "skills/taste-skill/SKILL.md"
+    ]
+  },
+  {
+    "repo": "thakur698/universal-ui-skills",
+    "revision": "36a7cbeb14c6bbbc66add06aa9fb546c7df55423",
+    "license": "MIT",
+    "description": "Anti-slop AI UI skills for web & mobile — design direction, design systems, motion, responsive UI, accessibility, assets, and visual QA.",
+    "inspected": [
+      "README.md",
+      ".agents/plugins/universal-ui/skills/design-taste-frontend/SKILL.md"
+    ]
+  },
+  {
+    "repo": "Dammyjay93/interface-design",
+    "revision": "2f9be3206855bcb2d1d0af262c8bae25cba6658d",
+    "license": "MIT",
+    "description": "Design engineering for Claude Code. Craft, memory, and enforcement for consistent UI.",
+    "inspected": [
+      "README.md",
+      ".claude/skills/interface-design/SKILL.md"
+    ]
+  },
+  {
+    "repo": "emilkowalski/skills",
+    "revision": "8191efe18fc813cc77854c0b7dc10960d18130fa",
+    "license": "MIT",
+    "description": "Skills for Designers and Engineers.",
+    "inspected": [
+      "README.md",
+      "skills/animation-performance/SKILL.md",
+      "skills/animate-expo/SKILL.md"
+    ]
+  },
+  {
+    "repo": "anthropics/skills",
+    "revision": "c82f95bc9d46711013adb11f692bcd915f559ce0",
+    "license": null,
+    "description": "Public repository for Agent Skills",
+    "inspected": [
+      "README.md",
+      "skills/frontend-design/SKILL.md",
+      "skills/canvas-design/SKILL.md",
+      "skills/academy-guide/SKILL.md"
+    ]
+  },
+  {
+    "repo": "openai/plugins",
+    "revision": "31d70cc1dabdeb08f4e12e9b2209de4d262e7f96",
+    "license": null,
+    "description": "OpenAI Plugins",
+    "inspected": [
+      "README.md",
+      "plugins/build-web-apps/skills/frontend-app-builder/SKILL.md",
+      "plugins/game-studio/skills/game-playtest/SKILL.md"
+    ]
+  },
+  {
+    "repo": "obra/superpowers",
+    "revision": "522986dabe61efd8bee711a6ffe30df679cf6195",
+    "license": "MIT",
+    "description": "An agentic skills framework & software development methodology that works.",
+    "inspected": [
+      "README.md",
+      "skills/brainstorming/SKILL.md"
+    ]
+  },
+  {
+    "repo": "garrytan/gstack",
+    "revision": "151bdac2f13520e14cfba15f6d3e56b6116b9863",
+    "license": "MIT",
+    "description": "Ship agent-written code you can trust: review, QA, a destructive-command guard and PRs that carry their own evidence, for Claude Code and other coding agents.",
+    "inspected": [
+      "README.md",
+      "design-consultation/SKILL.md",
+      "autoplan/SKILL.md"
+    ]
+  },
+  {
+    "repo": "google-labs-code/design.md",
+    "revision": "326ec860e51fce0241ce4d750df0fe880a374759",
+    "license": "Apache-2.0",
+    "description": "A format specification for describing a visual identity to coding agents. DESIGN.md gives agents a persistent, structured understanding of a design system.",
+    "inspected": [
+      "README.md",
+      ".agents/skills/agent-dx-cli-scale/SKILL.md"
+    ]
+  },
+  {
+    "repo": "stanfordnlp/dspy",
+    "revision": "3e030d7e2f8d385a94226b0b34db4ffbf2e1cef6",
+    "license": "MIT",
+    "description": "DSPy: The framework for programming—not prompting—language models",
+    "inspected": [
+      "README.md",
+      ".agents/skills/writing-release-notes/SKILL.md"
+    ]
+  },
+  {
+    "repo": "gepa-ai/gepa",
+    "revision": "a1c0d0339aaac1b547448c3b7f0aa7eab63ecc47",
+    "license": "MIT",
+    "description": "Optimize prompts, code, and more with AI-powered Reflective Optimization",
+    "inspected": [
+      "README.md",
+      ".claude/skills/gepa-optimize-anything/SKILL.md"
+    ]
+  },
+  {
+    "repo": "openenv/OpenEnv",
+    "revision": "be4c71432b20570e2748c1c940ab942850a5ee60",
+    "license": "BSD-3-Clause",
+    "description": "An interface library for RL post training with environments. ",
+    "inspected": [
+      "README.md",
+      ".agents/skills/hf-cli/SKILL.md"
+    ]
+  },
+  {
+    "repo": "microsoft/playwright",
+    "revision": "dcbcc870499b8c4f05da35d9a52cc9c930cc5b7a",
+    "license": "Apache-2.0",
+    "description": "Playwright is a framework for Web Testing and Automation. It allows testing Chromium, Firefox and WebKit with a single API. ",
+    "inspected": [
+      "README.md",
+      ".claude/skills/api-review/SKILL.md"
+    ]
+  }
+]

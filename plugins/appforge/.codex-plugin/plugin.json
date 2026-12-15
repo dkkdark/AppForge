@@ -1,0 +1,10 @@
+{
+ "name":"appforge","version":"1.14.1",
+ "description":"Research, design, implement and independently test complete products using the current session and its authorized tools.",
+ "skills":"./skills/",
+ "interface":{
+   "displayName":"AppForge","shortDescription":"From a brief to a tested product",
+   "category":"Productivity","capabilities":["Read","Write","Interactive"],
+   "defaultPrompt":["Use $appforge to show reviewed design boards first. Do not implement yet.","Use $appforge to show me design options, wait for my choice, then build the complete product.","Use $appforge to redesign and test my existing app."]
+ }
+}

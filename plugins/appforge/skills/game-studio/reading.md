@@ -1,0 +1,12 @@
+# A first reading without the author's answer
+Open only firstReadFrames at intended device scale first. Do not start with the illustration or toolkit. Use the supplied player goal for each of setup and outcome. If absent, infer one and name the assumption. Record what looks actionable and the expected consequence. For touch, predict a single point [x,y] in fractions of the original image, from top left. Use null and actionable false if unclear. For non-touch use null and describe the intended input. For a resource purchase in outcome record exchange.balance before payment, exchange.price and exchange.remaining after payment as numbers. Use null for no purchase or an unreadable offer. Describe uncertainty. Record the first guess before viewing any other material. Never repair guesses by inspecting author metadata. Then open the other assigned frames.
+
+Independently judge every test. Give a visible region, evidence and its consequence. A beautiful gameplay frame cannot offset a generic shop, equipment picker or reward page.
+
+- action. Distinguish active, equipped, merely shown and unavailable. Can you tell what an action does before touching? Separate an action, a name and a description. Check cost, stock and effect if relevant.
+- world. Include scoreboard, lettering painted in the world, floating signals, directional trails and hints even if the overlay-free image is identical. Decide which cue could disappear and what would be lost. Prefer a clear conventional control when it prevents a material error.
+- lettering. Read one actual word and a number at final size. Examine spacing, digit rhythm, script, contrast, clipping and weight. A genre font label or a statement that everything is readable is insufficient.
+- authorship. Mentally hide logo and illustration. Which specific construction, spacing, projection, contour or behavior still belongs to this game? Test if a simple reskin could transplant the remaining interface elsewhere. Do not demand extra ornament.
+- feedback. Compare the paired changes, including in grayscale. Identify the changed object and the persistent result. Separate focus, press and completed change. A staged concept does not prove a working action. For retrospective packets, name any missing evidence.
+
+Report failure for concrete problems or a necessary check that cannot be made. Do not infer the origin of an image from stylistic complaints. Give one specific remedy for each failed test in evidence. Keep observations compact.
