@@ -1,10 +1,12 @@
 # AppForge 1.14.1
 
-![wissmy Water storefront](docs/images/wissmy-water.jpg)
-
-![Anna Vetrova coaching website](docs/images/anna-vetrova-coaching.jpg "Portrait by Vitaly Gariev on Unsplash")
-
-![STOLNO ceramic plate catalogue](docs/images/stolno-plate-sets.jpg)
+<table>
+  <tr>
+    <td width="33%"><img src="docs/images/wissmy-water.jpg" alt="wissmy Water storefront"></td>
+    <td width="33%"><img src="docs/images/anna-vetrova-coaching.jpg" alt="Anna Vetrova coaching website" title="Portrait by Vitaly Gariev on Unsplash"></td>
+    <td width="33%"><img src="docs/images/stolno-plate-sets.jpg" alt="STOLNO ceramic plate catalogue"></td>
+  </tr>
+</table>
 
 AppForge is a Codex plugin for designing, building and reviewing products from a brief. The model in the current conversation coordinates independent agents and uses the host's authorized tools. The plugin needs no separate language model, API key or personal preference profile. Node.js manages the journal, evidence, tests and exports.
 
