@@ -8,7 +8,7 @@
   </tr>
 </table>
 
-**Design and build websites, apps, and games in Codex.** AppForge gives you reviewed design options and waits for your choice before implementing a new project.
+AppForge is a Codex plugin that turns a short prompt into a working website, app, or game. It helps you build a complete product people can use, with specialist agents for research, design, implementation, and review.
 
 ## Quick start
 
@@ -29,9 +29,10 @@ Keep the cloned folder in place so Codex can find the registered marketplace. Op
 
 ## How it works
 
-1. **Start with a brief.** Tell AppForge who the product is for and what people need to do. For a new website or app, it reviews comparable products and gives separate design agents the same brief.
-2. **Choose a direction.** AppForge compares the resulting designs on desktop and mobile, including a key interaction such as adding an item to a cart. Review the options in a preview gallery, then choose one or ask for a revision.
-3. **Build and verify.** AppForge implements the approved design from its editable source. Separate reviewers check the visual result against the approved design and test the main interactions in the browser.
+1. **Understand the product.** AppForge works out who the product is for, what people need to do, and what the interface needs to show to help them.
+2. **Research the design.** It studies comparable products and draws on relevant principles from art and design to guide the visual direction.
+3. **Explore distinct concepts.** Independent design agents develop their own visual styles, layouts, typography, and interface elements. For a website or app, the gallery shows desktop and mobile previews and a key interaction, such as adding an item to a cart.
+4. **Build after you choose.** AppForge implements the approved design from its editable source. Separate reviewers check the visual result against that design and test the main interactions.
 
 ## Use it on your project
 
