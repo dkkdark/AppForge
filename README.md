@@ -2,9 +2,10 @@
 
 <table>
   <tr>
-    <td width="33%"><img src="docs/images/wissmy-water.jpg" alt="wissmy Water storefront"></td>
-    <td width="33%"><img src="docs/images/anna-vetrova-coaching.jpg" alt="Anna Vetrova coaching website" title="Portrait by Vitaly Gariev on Unsplash"></td>
-    <td width="33%"><img src="docs/images/stolno-plate-sets.jpg" alt="STOLNO ceramic plate catalogue"></td>
+    <td width="25%" valign="top"><img src="docs/images/wissmy-water.jpg" alt="wissmy Water storefront"></td>
+    <td width="25%" valign="top"><img src="docs/images/anna-vetrova-coaching.jpg" alt="Anna Vetrova coaching website" title="Portrait by Vitaly Gariev on Unsplash"></td>
+    <td width="25%" valign="top"><img src="docs/images/list-investment-portfolio.jpg" alt="List investment portfolio website"></td>
+    <td width="25%" valign="top"><img src="docs/images/stolno-plate-sets.jpg" alt="STOLNO ceramic plate catalogue"></td>
   </tr>
 </table>
 
