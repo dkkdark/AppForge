@@ -1289,7 +1289,7 @@ function fastProposalDigest(d) {
 function normalizedFontFamily(face) {
   return String(face || '')
     .trim()
-    .split(/\s+(?:\d|semi|bold|regular|medium|light|extra|black|italic|-)/i)[0]
+    .split(/\s*(?:\(|—|–|,|\/|:)|\s+(?:\d|semi|bold|regular|medium|light|extra|black|italic|-)/i)[0]
     .replace(/['"]/g, '')
     .trim()
     .toLowerCase()
