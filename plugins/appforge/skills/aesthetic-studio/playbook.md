@@ -56,13 +56,21 @@ Never output a bare unstyled text table. Structure `portfolio/index.html` with r
 
 ---
 
-## Step 5: Build FULL Interactive HTML Prototypes & Follow Harvested Prototypes Strictly (Zero Base-Model Shortcuts)
+## Step 5: Build a COMPLETE, FULL-PRODUCT Interactive HTML Website (Never a 2-Section Demo Shell)
 
-This step is designed so **any model** produces studio-director work instead of coasting on base LLM style habits:
-1. **Always deliver a FULL, live, clickable HTML design prototype in `editable/index.html`** (never a 40-line 2-section postcard stub and never PNG-only previews!):
-   - Must include `>= 4` real sections/landmarks (`header`, hero/opener, primary interactive workspace/catalog, secondary process/info band, structured `footer`), `>= 3500` bytes of real HTML+CSS+JS, and `>= 5` real working interactive controls (zero dead nav buttons!).
-   - Always present BOTH the live clickable `editable/index.html` links (and `portfolio/index.html`) AND rendered PNGs in the choice handoff.
-2. **Enforce strict prototype following — suppress base-model style defaults:**
+Every design option in `editable/index.html` must feel like a **finished, real, shipped product website** — NEVER a 35-line mockup shell that ends right after one grid of cards!
+1. **Mandatory Full-Product Architecture (`>= 9000` bytes real HTML+CSS+JS excluding base64 images, `>= 5` landmarks, `>= 3` distinct `<h2>` content chapters, `>= 6` working interactive controls, substantive multi-column `<footer>`):**
+   - **Header & Navigation:** calm, single-row top bar with real working jump links + primary action/drawer trigger (zero dead buttons!).
+   - **Screen 1 / Opening Hero:** composition derived directly from `portfolio/` (never default 50/50 split hero, never `<i>` or colored `<span>` tail inside `<h1>`).
+   - **Featured / Highlight Strip or Direct Workspace:** daily specials, featured plans, or live quick-start controls anchored in the brand's visual language.
+   - **Primary Interactive Catalog / Menu / Directory (`<h2>` #1):** rich multi-attribute items (`>= 12` realistic items/rows with full descriptions, weights/durations/experience, prices in `tabular-nums`, category tabs, live search, and bespoke `appearance: none` filters/steppers).
+   - **Secondary Editorial / Process / Origin / Packages Band (`<h2>` #2):** explains how the service actually works, material/ingredient provenance, or transparent package comparison paired with verified real photography.
+   - **Trust / FAQ / Policies / Locations Band (`<h2>` #3):** answers real customer anxieties (cancellation/refunds, guarantees, schedules, addresses, opening hours).
+   - **Rich Interactive Drawer / Calculator / Booking Flow:** live running totals, guest/package calculations, booking/order form with inline confirmation, and real `localStorage` persistence across reloads (never a 3-line bare `<dialog>` stub!).
+   - **Substantive Multi-Column Footer:** real address, schedule, phone/email, policies, and anchor navigation (never a 2-link stub!).
+2. **ZERO Demo / Sample Disclaimers:**
+   - NEVER write *"Sample tutor"*, *"Sample lesson"*, *"Sample profile"*, *"Saved only on this device"*, *"No reservation is made"*, or *"Demo only"* anywhere in the UI (programmatically rejected by `forge`!). Design it as a real shipped business.
+3. **Enforce strict prototype following — suppress base-model style defaults:**
    - **Colors (`>= 85%` in `d.colors` AND `>= 80%` of actual CSS `#hex` values):** every real palette color in your CSS must come verbatim from `portfolio.sampledColors` (no sneaking invented pastel rainbows, dark-gold defaults, or unverified hues into CSS!).
    - **Detailed 5-Field Derivation Tables (no post-hoc fake `#id` citations!):**
      - For `>= 4` screens in `compositionProvenance`, write: `screen`, `sourceId`, `observedInSource` (`>= 30` chars describing what is literally visible in THAT screenshot), `appliedHere` (`>= 30` chars describing the exact layout built in our HTML/CSS), and `baseModelReflexRejected` (`>= 20` chars naming the default LLM layout reflex you deliberately suppressed).

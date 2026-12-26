@@ -112,11 +112,16 @@ function drawPng(dir, name, { width = 480, height = 300, kind = 'studio', seed =
 
 function realisticAuthorHtml(tag, extra = '') {
   const pad = Array.from(
-    { length: 14 },
+    { length: 24 },
     (_, i) =>
-      `<article class="row"><h3>Scenario item ${i + 1}</h3><p>Concrete service item with verifiable breakdown, transparent pricing, and interactive controls for ${tag}.</p><button type="button" data-item="${i + 1}">Select</button></article>`,
+      `<article class="row"><div><h3>Service item ${i + 1} for ${tag}</h3><p>Complete factual specification, transparent turnaround, material details, and verifiable pricing row number ${i + 1} in the main catalog.</p></div><div class="meta"><span>48 h</span><strong>$${20 + i * 5}</strong><button type="button" data-item="${i + 1}">Add</button></div></article>`,
   ).join('\n')
-  return `<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>${tag}</title><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Onest:wght@400;600;700&display=swap"><style>:root{--ground:#ffffff;--surface:#f3f5fc;--ink:#0f172a;--primary:#1d4ed8;--accent:#ff7a00}body{margin:0;font-family:Onest,sans-serif;background:var(--ground);color:var(--ink)}header,section,footer{max-width:1200px;margin:0 auto;padding:24px}main{background:var(--surface)}button{background:var(--primary);color:var(--ground);border:0;border-radius:10px;padding:10px 16px}.row{display:flex;justify-content:space-between;align-items:center;border-bottom:1px solid var(--surface);padding:12px 0}</style></head><body><header><nav><a href="#hero">Overview</a><a href="#catalog">Catalog</a><a href="#process">Process</a><a href="#contacts">Contacts</a></nav></header><main><section id="hero"><h1>${tag}</h1><p>Direct interactive workspace built strictly from sampled palette and harvested layout geometry.</p><button type="button" id="cta1">Start scenario</button></section><section id="catalog"><h2>Interactive catalog</h2><input type="search" aria-label="Search" placeholder="Search items" /><div class="list">${pad}</div></section><section id="process"><h2>Method and verification</h2><p>Every rule, step, and cost stays synchronized with the live calculator state.</p></section></main><footer id="contacts"><p>Address, hours, and direct support contacts for ${tag}.</p></footer>${extra}</body></html>`
+  const faqs = Array.from(
+    { length: 5 },
+    (_, i) =>
+      `<article class="faq"><h3>Common question ${i + 1}</h3><p>Direct factual operational answer explaining timelines, quality inspection, cancellation policy, and accountability without filler.</p></article>`,
+  ).join('\n')
+  return `<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>${tag}</title><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Onest:wght@400;600;700&display=swap"><style>:root{--ground:#ffffff;--surface:#f3f5fc;--ink:#0f172a;--primary:#1d4ed8;--accent:#ff7a00}body{margin:0;font-family:Onest,sans-serif;background:var(--ground);color:var(--ink);line-height:1.5}header,section,footer{max-width:1240px;margin:0 auto;padding:28px 32px}main{background:var(--surface)}nav{display:flex;gap:24px;align-items:center}button{background:var(--primary);color:var(--ground);border:0;border-radius:10px;padding:10px 18px;font-weight:600;cursor:pointer}.row{display:flex;justify-content:space-between;align-items:center;gap:20px;border-bottom:1px solid var(--surface);padding:14px 0;background:var(--ground)}.meta{display:flex;align-items:center;gap:14px;font-variant-numeric:tabular-nums}.faq{border-bottom:1px solid var(--surface);padding:14px 0}footer{display:grid;grid-template-columns:repeat(3,1fr);gap:24px;background:var(--ink);color:var(--ground)}</style></head><body><header><nav><a href="#hero">${tag}</a><a href="#catalog">Catalog</a><a href="#process">Method</a><a href="#faq">FAQ</a><a href="#contacts">Contacts</a><button type="button" id="openPlan">Your plan</button></nav></header><main><section id="hero"><h1>${tag}</h1><p>Complete interactive product built strictly from pixel-sampled colors and harvested layout geometry.</p><button type="button" id="cta1">Start scenario</button></section><section id="catalog"><h2>Interactive catalog and pricing</h2><input type="search" aria-label="Search" placeholder="Search items" /><div class="list">${pad}</div></section><section id="process"><h2>How the workflow and inspection operate</h2><p>Step-by-step operational explanation paired with transparent material notes and live schedule recalculation.</p></section><section id="faq"><h2>Policies, guarantees, and common questions</h2>${faqs}</section></main><footer id="contacts"><div><h3>${tag} Studio</h3><p>Main street 24, daily 09:00 to 21:00, direct support line +1 555 014 2890.</p></div><div><h3>Services</h3><p>Primary catalog, scheduled pickup, specialist inspection, and flexible rescheduling.</p></div><div><h3>Accountability</h3><p>Written inspection receipt before work begins, transparent pricing, and verified local persistence.</p></div></footer>${extra}</body></html>`
 }
 
 function makeAuthorFiles(dir, tag, kind) {
@@ -753,7 +758,37 @@ test('fast mode end-to-end: 1-pass authors, jury refinements forwarded without r
         writeJson(a1Dir, 'stub-author.json', authorPayload('Glass Studio', 'Optical Studio / Physical Refraction', 'full-bleed-immersion', 'crisp-white', 'pure-wordmark')),
         'artist-1',
       ),
-    /too shallow/,
+    /COMPLETE full-product website/,
+  )
+  // Sample/demo disclaimers ("Sample tutor", "Saved only on this device") rejected on author
+  fs.writeFileSync(
+    path.join(a1Dir, 'editable', 'index.html'),
+    realisticAuthorHtml('Glass Studio', '<p>Sample tutor · Saved only on this device. No reservation is made.</p>'),
+  )
+  assert.throws(
+    () =>
+      submit(
+        root,
+        'author-1',
+        writeJson(a1Dir, 'demo-copy-author.json', authorPayload('Glass Studio', 'Optical Studio / Physical Refraction', 'full-bleed-immersion', 'crisp-white', 'pure-wordmark')),
+        'artist-1',
+      ),
+    /demo\/sample disclaimers/,
+  )
+  // Italic <i> tail highlight inside H1 rejected
+  fs.writeFileSync(
+    path.join(a1Dir, 'editable', 'index.html'),
+    realisticAuthorHtml('Glass Studio').replace('<h1>Glass Studio</h1>', '<h1>Speak a new language <i>with confidence</i></h1>'),
+  )
+  assert.throws(
+    () =>
+      submit(
+        root,
+        'author-1',
+        writeJson(a1Dir, 'italic-h1-author.json', authorPayload('Glass Studio', 'Optical Studio / Physical Refraction', 'full-bleed-immersion', 'crisp-white', 'pure-wordmark')),
+        'artist-1',
+      ),
+    /single cohesive color/,
   )
   // Invented pastel rainbow hexes snuck into CSS rejected
   fs.writeFileSync(

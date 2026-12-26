@@ -2,8 +2,9 @@
 
 Nothing exposes an AI-generated product faster than **domain-ignorant terminology, defensive self-justifying copy, invented micro-trivia, robotic tags, or internal contradictions**. Run this verification before finalizing any design or build.
 
-## 1. Zero Preemptive Defensive / Apologetic Copy
+## 1. Zero Preemptive Defensive Copy & Zero Demo Disclaimers
 - Delete every phrase that defends or justifies the business in advance: *"without pretension"*, *"honest serving"*, *"we never substitute base ingredients"*, *"zero fiber risk"*, *"real craft"*, *"factory care standard"*.
+- **NEVER write sample/demo disclaimers in a product design:** ban *"Sample tutor"*, *"Sample lesson"*, *"Sample profile"*, *"Saved only on this device"*, *"No reservation is made"*, *"On this browser only"*. Unless the user explicitly asked for a wireframe/demo, write complete, realistic, production-ready product copy.
 - State **plain, verifiable facts** directly (what you do, what materials/methods you handle, exact price, exact turnaround, what happens if an issue occurs).
 
 ## 2. Zero Invented Hyper-Specific Operational Trivia

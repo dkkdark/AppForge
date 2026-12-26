@@ -303,13 +303,15 @@ function fastPacket(root, id, s) {
       '3. Detailed Derivation Blueprints (enforced programmatically): for >= 4 screens (compositionProvenance) write observedInSource (>= 30 chars describing what is literally in that screenshot), appliedHere (>= 30 chars describing the exact layout we will build), and baseModelReflexRejected (>= 20 chars). For >= 8 components (elementProvenance: colors, typography, header/nav, buttons, inputs/filters, list/rows, media, footer) write observedInSource (>= 30 chars), appliedInCode (>= 30 chars), and rationale (>= 25 chars).\n' +
       '4. Rich Visual Portfolio Board (portfolio/index.html >= 2500 bytes + portfolio/portfolio.png): load real web fonts, render >= 10 visual <img> cards, render colored hex swatch chips, show live webfont specimens, include verified business photography (portfolio/media/), AND render both detailed derivation tables. Return schema-valid JSON only.',
     author:
-      '# Independent Studio Designer (Full Live HTML Prototype, Strict Prototype Following, Zero Base-Model Slop)\nFIRST read skills/aesthetic-studio/playbook.md, skills/aesthetic-studio/SKILL.md, and skills/aesthetic-studio/foundations/ (anti-slop.md, composition-and-grids.md, domain-truth-and-copy.md, interaction-and-components.md).\n' +
-      '- Build a FULL, LIVE, INTERACTIVE HTML DESIGN PROTOTYPE in editable/index.html (NOT a 40-line 2-section postcard stub!): must contain >= 4 real sections (header, hero, main workspace/catalog, secondary process/info, structured footer), >= 3500 bytes of real HTML+CSS+JS, >= 5 real interactive controls with working handlers (zero dead buttons), and link cleanly for live browser review.\n' +
+      '# Independent Studio Designer (Full-Product Live HTML Website, Strict Prototype Following, Zero Neuroslop)\nFIRST read skills/aesthetic-studio/playbook.md, skills/aesthetic-studio/SKILL.md, and skills/aesthetic-studio/foundations/ (anti-slop.md, composition-and-grids.md, domain-truth-and-copy.md, interaction-and-components.md).\n' +
+      '- Build a COMPLETE, FULL-PRODUCT INTERACTIVE HTML WEBSITE in editable/index.html (like a real shipped studio product — NEVER a 35-line 2-section demo shell!):\n' +
+      '  * Must include >= 5 real sections/landmarks, >= 3 distinct <h2> content chapters (e.g., primary filterable catalog/directory/menu with rich items & search, secondary process/packages/pricing/origin band with real photography, FAQ/guarantees/policies/locations band, interactive planner/drawer/booking flow with localStorage persistence), a substantive multi-column <footer> (>= 70 chars of real info/contacts/hours), >= 9000 bytes of real HTML+CSS+JS (excluding data URIs), and >= 6 working interactive controls.\n' +
+      '  * ZERO demo/concept disclaimers ("Sample tutor", "Sample lesson", "Saved only on this device", "No reservation is made") — design it as a real shipped business!\n' +
       '- Follow the Harvested Prototypes Strictly — Suppress Base-Model Style Priors (programmatically enforced by forge!):\n' +
-      '  * >= 85% of BOTH d.colors AND actual #hex colors in your CSS MUST come verbatim from data.portfolio.sampledColors (no sneaking invented pastel rainbows or default palettes into CSS!).\n' +
+      '  * >= 85% of BOTH d.colors AND >= 80% of actual #hex colors in your CSS MUST come verbatim from data.portfolio.sampledColors.\n' +
       '  * Load real web fonts in editable/ (NEVER raw Arial/Georgia/Helvetica/Times!).\n' +
       '  * Document >= 4 screens in compositionProvenance (observedInSource >= 30 chars -> appliedHere >= 30 chars -> baseModelReflexRejected >= 20 chars) and >= 8 components in elementProvenance (observedInSource >= 30 chars -> appliedInCode >= 30 chars -> rationale >= 25 chars). Never cite unrelated screenshots post-hoc!\n' +
-      '- Hard-Blocked Neuroslop Tells: ZERO flat code-drawn cartoon SVG mascots/clipart, ZERO decorative arrows (→/↗) in buttons, ZERO circular <textPath> stamps, ZERO multi-color inner spans in H1, ZERO raw OS checkboxes/number spinners, ZERO reflexive 50/50 split hero, ZERO fake live status dots/clocks, ZERO bordered icon-on-top card grids, ZERO defensive copy or invented micro-schedules.\n' +
+      '- Hard-Blocked Neuroslop Tells: ZERO flat code-drawn cartoon SVG mascots/clipart, ZERO decorative arrows (→/↗) in buttons, ZERO circular <textPath> stamps, ZERO inner styled/italic spans (<span>/<i>) inside H1, ZERO raw OS checkboxes/number spinners, ZERO reflexive 50/50 split hero, ZERO fake live status dots/clocks, ZERO bordered icon-on-top card grids, ZERO defensive copy or invented micro-schedules.\n' +
       '- Render editable/ into toolkit, screen (1440×900), mobile (390×844 in a FRESH Playwright page!), and secondary after document.fonts.ready; visually inspect every PNG and verify zero overflow. Return schema-valid JSON only.',
     jury:
       '# Independent Design Reviewer (Prototype Fidelity, Live HTML Depth & Zero Base-Model Slop)\nFIRST read skills/aesthetic-studio/playbook.md and skills/aesthetic-studio/foundations/ (anti-slop.md, composition-and-grids.md, domain-truth-and-copy.md). Inspect all 4 anonymous views per option, data.portfolio (>= 10 inspirations + social post images), and objective diagnostics.\n' +
@@ -1155,23 +1157,33 @@ function acceptFast(s, role, id, d, source, dest, actor, root, archive) {
       findings: mobile.findings,
     }
     delete d.screenSvg
-    const sourceScan = scanSource(d.editable, s.brief)
+    const sourceScan = scanSource(d.editable, s.brief, { production: true })
     d.inspection.sourceScan = sourceScan
     assert(
       sourceScan.hasLoadedFont && sourceScan.unloadedSystemFonts.length === 0,
       'Editable design must load real web fonts (Google Fonts / Fontshare / @font-face) and avoid raw Arial/Georgia fallbacks',
     )
     assert(
-      sourceScan.totalSourceBytes >= 3500 &&
-        sourceScan.sectionCount >= 4 &&
-        sourceScan.productDepth.interactiveControls >= 5,
-      'Editable HTML design is too shallow (' +
-        sourceScan.totalSourceBytes +
-        ' bytes, ' +
+      sourceScan.demoCopy.length === 0,
+      'Remove demo/sample disclaimers from editable design ("Sample tutor", "Saved only on this device", etc.): ' + sourceScan.demoCopy.join('; '),
+    )
+    assert(
+      sourceScan.codeBytesWithoutDataUris >= 9000 &&
+        sourceScan.sectionCount >= 5 &&
+        sourceScan.h2Count >= 3 &&
+        sourceScan.footerSubstantive &&
+        sourceScan.productDepth.interactiveControls >= 6,
+      'Editable HTML design must be a COMPLETE full-product website (got ' +
+        sourceScan.codeBytesWithoutDataUris +
+        ' code bytes, ' +
         sourceScan.sectionCount +
         ' landmarks, ' +
+        sourceScan.h2Count +
+        ' <h2> sections, footerSubstantive=' +
+        sourceScan.footerSubstantive +
+        ', ' +
         sourceScan.productDepth.interactiveControls +
-        ' controls): build a complete live interactive HTML prototype (>= 3500 bytes, >= 4 sections/landmarks, >= 5 interactive controls)',
+        ' controls; required >= 9000 code bytes, >= 5 landmarks, >= 3 <h2> content chapters, substantive multi-detail footer, >= 6 interactive controls — never a thin 2-section demo shell)',
     )
     if (s.field?.portfolio && sourceScan.cssHexColors.length >= 3) {
       const sampledHexes = new Set(

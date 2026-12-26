@@ -551,7 +551,10 @@ function scanSource(dir, brief = '', { production = false } = {}) {
   const cartoonSvgClipart = []
   const cssHexColors = new Set()
   let totalSourceBytes = 0
+  let codeBytesWithoutDataUris = 0
   let sectionCount = 0
+  let h2Count = 0
+  let footerSubstantive = false
   let interactiveControls = 0
   let viewsOrPanels = 0
   let hasSearchOrFilter = false
@@ -566,7 +569,7 @@ function scanSource(dir, brief = '', { production = false } = {}) {
       brief || '',
     )
   const demoPattern =
-    /\b(concept\s+(?:shop|store|site|app|only)|illustrative\s+(?:assortment|prices|example|catalog|only)|(?:assortments?\s+and\s+)?prices\s+are\s+illustrative|for\s+demonstration|demo\s+only|prototype\s+only|lorem\s+ipsum|coming\s+soon|placeholder\s+(?:text|data|content)|mock\s+data|sample\s+only|not\s+a\s+real\s+(?:shop|store|product))\b/gi
+    /\b(concept\s+(?:shop|store|site|app|only)|illustrative\s+(?:assortment|prices|example|catalog|only)|(?:assortments?\s+and\s+)?prices\s+are\s+illustrative|for\s+demonstration|demo\s+only|prototype\s+only|lorem\s+ipsum|coming\s+soon|placeholder\s+(?:text|data|content)|mock\s+data|sample\s+(?:only|tutor|lesson|profile|plan|times?|booking|order|menu|data|items?|catalog)|saved\s+(?:only\s+)?on\s+this\s+(?:device|browser)|on\s+this\s+browser\s+only|no\s+reservation\s+is\s+made|does\s+not\s+reserve|don['’]t\s+reserve|not\s+a\s+real\s+(?:shop|store|product))\b/gi
   for (const file of files) {
     const raw = fs.readFileSync(file, 'utf8')
     if (
@@ -584,7 +587,11 @@ function scanSource(dir, brief = '', { production = false } = {}) {
     const raw = fs.readFileSync(file, 'utf8')
     sources.push(raw)
     const ext = path.extname(file).toLowerCase()
-    if (/\.(?:html?|css|js|jsx|tsx)$/i.test(ext)) totalSourceBytes += Buffer.byteLength(raw, 'utf8')
+    if (/\.(?:html?|css|js|jsx|tsx)$/i.test(ext)) {
+      totalSourceBytes += Buffer.byteLength(raw, 'utf8')
+      const stripped = raw.replace(/data:[a-z0-9.+-]+\/[a-z0-9.+-]+;base64,[A-Za-z0-9+/=\s]+/gi, '')
+      codeBytesWithoutDataUris += Buffer.byteLength(stripped, 'utf8')
+    }
     if (/\.(?:css|html?)$/i.test(ext)) {
       const styleChunks = ext === '.css'
         ? [raw]
@@ -625,6 +632,11 @@ function scanSource(dir, brief = '', { production = false } = {}) {
         .replace(/<!--[\s\S]*?-->/g, '')
         .replace(/<(script|style)\b[^>]*>[\s\S]*?<\/\1>/gi, '')
       sectionCount += [...visible.matchAll(/<(?:section|header|footer|aside|article|nav|main)\b/gi)].length
+      h2Count += [...raw.matchAll(/<h2\b/gi)].length
+      for (const fm of visible.matchAll(/<footer\b[^>]*>([\s\S]*?)<\/footer>/gi)) {
+        const fText = fm[1].replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ').trim()
+        if (fText.length >= 70) footerSubstantive = true
+      }
       interactiveControls += [
         ...visible.matchAll(/<(?:button|input|select|textarea)\b|role=["'](?:tab|switch|slider|menuitem)["']/gi),
       ].length
@@ -651,8 +663,8 @@ function scanSource(dir, brief = '', { production = false } = {}) {
       if (/<textPath\b/i.test(visible))
         circularTextStamps.push(rel + ': circular curved-text SVG <textPath> stamp')
       for (const m of visible.matchAll(/<h1\b[^>]*>([\s\S]*?)<\/h1>/gi)) {
-        if (/<(?:span|em|strong)\b[^>]*(?:class|style)=/i.test(m[1]))
-          multiColorHeadings.push(rel + ': styled inner highlight span inside H1 (keep headline single-color)')
+        if (/<(?:span|em|strong)\b[^>]*(?:class|style)=/i.test(m[1]) || /<i\b[^>]*>[\s\S]+?<\/i>/i.test(m[1]))
+          multiColorHeadings.push(rel + ': styled/italicized inner highlight inside H1 (keep headline single cohesive style)')
       }
     }
     if (production && /\.(html?|m?js|jsx|tsx?)$/i.test(file)) {
@@ -668,7 +680,10 @@ function scanSource(dir, brief = '', { production = false } = {}) {
     ...analyzeSourceRichness(sources, files.map((file) => path.extname(file).toLowerCase())),
     hasLoadedFont,
     totalSourceBytes,
+    codeBytesWithoutDataUris,
     sectionCount,
+    h2Count,
+    footerSubstantive,
     cssHexColors: [...cssHexColors],
     displayItalics: [],
     demoCopy: [...new Set(demoCopy)].slice(0, 8),

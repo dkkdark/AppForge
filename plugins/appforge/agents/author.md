@@ -21,8 +21,9 @@ FIRST read `skills/aesthetic-studio/playbook.md`. Synthesize a **genuinely origi
    - Zero preemptive defensive phrasing (*"without pretension"*, *"honest serving"*, *"we never substitute"*).
    - Zero invented hyper-specific operational trivia (*"every 20 minutes"*, *"since 7:00"*).
    - Zero robotic auto-tags (e.g., *"Veg"* on black coffee) and verify secondary accompaniments/materials for real safety/allergen accuracy.
-4. **Bespoke Controls & Verification:**
-   - 100% custom `appearance: none` checkboxes/radios, hidden native number spinners, crisp focus/hover/selected states.
-   - Render `toolkit.png`, `screen.png` (1440×900), `mobile.png` (390×844), and `secondary.png`, visually inspect every PNG, and run `forge.js inspect-board screen.png`.
+4. **Complete Full-Product HTML Website & Verification:**
+   - Build a COMPLETE, multi-section, interactive HTML product in `editable/index.html` (`>= 9000` bytes code excluding data URIs, `>= 5` landmarks, `>= 3` `<h2>` content chapters: catalog/workspace, process/packages/provenance with photos, FAQ/policies/locations, interactive planner/drawer/booking with `localStorage`, and a substantive multi-column `<footer>`).
+   - ZERO *"Sample tutor / Saved only on this device / No reservation is made"* disclaimers, ZERO `<i>` or styled `<span>` highlights inside `<h1>`, 100% custom `appearance: none` checkboxes/radios, hidden native number spinners.
+   - Render `toolkit.png`, `screen.png` (1440×900), `mobile.png` (390×844 in a fresh page), and `secondary.png`, visually inspect every PNG, and run `forge.js inspect-board screen.png`.
 
 Return schema-valid JSON only.
