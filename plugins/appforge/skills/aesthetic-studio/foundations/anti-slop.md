@@ -8,14 +8,18 @@ Embedded anti-AI design discipline grounded in **Impeccable** (`https://impeccab
 
 ## 2. Subtle Modern AI-Slop Visual Tells to Reject Immediately
 Even when an interface avoids neon gradients, models repeatedly lean on recognizable "designed-by-AI" ornaments. Reject EVERY ONE of these:
-- **Fake live-status pill with a colored dot** above headlines simulating real-time telemetry where none exists (e.g., `● Oven hot · fresh batch every 20 min`, `● Available for orders now`).
+- **Fake live-status pill with a colored dot or fake live telemetry** above headlines simulating real-time state where none exists (e.g., `● Oven hot · fresh batch every 20 min`, `● Accepting orders now`, or a decorative ticking `Local time 12:19:07` clock).
 - **Circular stamp badge with curved or spinning SVG text** (`<textPath>`) pasted onto the corner of a photograph or hero block.
+- **Decorative arrows inside CTA buttons or card corners** (`Book now →`, `Schedule repair ↗`, `All services →`).
 - **Color-highlighted last words inside a headline** (`<h1>Main headline — <span class="accent">last words</span></h1>`) or multi-color split display headings. Keep display headlines in a single cohesive ink color.
-- **Three-column "advantages / values" strip tucked directly under hero buttons** (e.g., 3 identical mini-blurbs like *"Quality oil | Honest serving | For groups"* used as hero filler).
+- **Three-column "advantages / values" strip tucked directly under hero buttons** (e.g., 3 identical mini-blurbs used as hero filler).
+- **Rows of 3–4 identical bordered cards each topped with a thin line-art circle SVG icon** (use hairline tables, real photography, or asymmetric grids instead).
+- **Tiny generic geometric logo icon stamped left of the brand wordmark** when a crisp typographic wordmark is stronger and more authentic.
 - **Decorative colored dots next to categories, filters, or labels** that encode no genuine semantic state (random colored dots before filter tab names).
 - **Section headings wrapped in thin 1px rectangular boxes** (`border: 1px solid ink`) that look like an accidentally left-on wireframe border.
-- **The Cream + Near-Black + Bronze + Thin High-Contrast Serif Formula** (or dark-green sidebar + cream) used as a reflexive shortcut for "premium".
-- **Tracked Monospace ALL-CAPS Eyebrows with a Middle Dot** (e.g., `FACTORY PROTOCOL · LONDON`), **mechanical `01–04` numbered hairline rows**, and **decorative monospace in ordinary prices & captions** (use proportional `tabular-nums` in the primary typeface instead).
+- **The Dark-Charcoal + Warm Brass + Serif** (`#141414` + `#e8b882` + `Georgia`), **Cream + Near-Black + Bronze + Thin Serif**, or **Dark-Green Sidebar + Cream** formulas used as reflexive shortcuts for "premium".
+- **Raw system fallback fonts** (`Arial`, `Georgia`, `Helvetica`, `Times New Roman`) with no loaded webfont stylesheet.
+- **Tracked ALL-CAPS Eyebrows with a Leading Dash or Middle Dot** (e.g., `——— WATCH WORKSHOP`, `FACTORY PROTOCOL · LONDON`), **mechanical `01–04` numbered hairline rows**, and **decorative monospace in ordinary prices & captions** (use proportional `tabular-nums` in the primary typeface instead).
 
 ## 3. Core `impeccable.style/slop/` Tells to Reject
 - Reflexive default LLM split heroes (`left H1 + lead + 2 buttons | right photo/card`) chosen by model habit instead of deriving Screen 1's spatial composition from harvested examples and `foundations/composition-and-grids.md` — as well as centered hero + glowing stat + floating pill badge + faux macOS window.

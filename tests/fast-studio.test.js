@@ -115,7 +115,7 @@ function makeAuthorFiles(dir, tag, kind) {
   fs.mkdirSync(path.join(sub, 'editable'), { recursive: true })
   fs.writeFileSync(
     path.join(sub, 'editable', 'index.html'),
-    `<!doctype html><html><body><h1>${tag}</h1></body></html>`,
+    `<!doctype html><html><head><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Onest:wght@400;600&display=swap"><style>body{font-family:Onest,sans-serif}</style></head><body><h1>${tag}</h1><button>Explore plan</button></body></html>`,
   )
   drawPng(sub, 'screen.png', { width: 480, height: 300, kind, seed: tag.length })
   drawPng(sub, 'mobile.png', { width: 220, height: 420, kind, seed: tag.length + 2 })
@@ -206,11 +206,19 @@ function makePortfolio(dir) {
   const pfDir = path.join(dir, 'portfolio')
   const fragDir = path.join(pfDir, 'fragments')
   fs.mkdirSync(fragDir, { recursive: true })
-  fs.writeFileSync(
-    path.join(pfDir, 'index.html'),
-    '<!doctype html><html><head><title>Visual Portfolio</title></head><body><h1>10 Real Inspirations</h1><p>Sampled colors, matched fonts, screen composition provenance, and element-by-element justification table.</p></body></html>',
-  )
   drawPng(pfDir, 'portfolio.png', { width: 420, height: 260, kind: 'studio', seed: 31 })
+  const banNotes = [
+    'Never clone the vertical ladder specimen grid or top index badge',
+    'Avoid copying the solid full-bleed blue poster backdrop',
+    'Skip the all-black dark theme wrapper and vertical scale strip',
+    'Reject the 5-column dark strip and floating QR modal overlay',
+    'Omit the masonry screenshot grid and pro tier filter badges',
+    'Drop the currency flag selector and right-to-left form stack',
+    'Leave out the fake green live-counter pill and phone frame',
+    'Do not borrow the 3-strip horizontal carousel card framing',
+    'Avoid the beige-gold palette and intrusive 20% discount popup',
+    'Never copy the dark party imagery or italic serif headline',
+  ]
   const inspirations = Array.from({ length: 10 }, (_, i) => {
     const num = String(i + 1).padStart(2, '0')
     const fname = `insp-${num}.png`
@@ -219,10 +227,29 @@ function makePortfolio(dir) {
       id: `insp-${num}`,
       source: `https://example.design/post-${num}`,
       image: `portfolio/fragments/${fname}`,
-      take: `Concrete ingredient #${num}`,
-      doNotCopy: `Do not clone layout #${num}`,
+      take: `Concrete visual and structural ingredient extracted from reference #${num}`,
+      doNotCopy: banNotes[i],
     }
   })
+  const cardsHtml = inspirations
+    .map(
+      (item) =>
+        `<article><h3>${item.id}</h3><img src="fragments/${path.basename(item.image)}" alt="${item.id}" /><p>${item.take}</p><p>${item.doNotCopy}</p></article>`,
+    )
+    .join('\n')
+  const swatchesHtml = [
+    ['#ffffff', 'ground'],
+    ['#f3f5fc', 'surface'],
+    ['#0f172a', 'ink'],
+    ['#1d4ed8', 'primary'],
+    ['#ff7a00', 'accent'],
+  ]
+    .map(([hex, role]) => `<div style="background:${hex};height:72px">${hex} ${role}</div>`)
+    .join('\n')
+  fs.writeFileSync(
+    path.join(pfDir, 'index.html'),
+    `<!doctype html><html><head><meta charset="utf-8"><title>Visual Portfolio</title><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Onest:wght@400;600;700&display=swap"><style>body{font-family:Onest,sans-serif;background:#f3f5fc;color:#0f172a}</style></head><body><h1>Visual Portfolio (10 Real Inspirations)</h1><section>${cardsHtml}</section><section>${swatchesHtml}</section><table><tr><th>Screen</th><th>Source</th><th>Rationale</th></tr><tr><td>Hero</td><td>insp-06</td><td>Centered masthead with asymmetric strip below avoids default left-text/right-photo split</td></tr></table></body></html>`,
+  )
   return {
     index: 'portfolio/index.html',
     screenshot: 'portfolio/portfolio.png',
@@ -236,16 +263,16 @@ function makePortfolio(dir) {
     ],
     typography: { display: 'Onest SemiBold', body: 'Onest Regular', sourceIds: ['insp-03', 'insp-04'] },
     compositionProvenance: [
-      { screen: 'Hero', composition: 'Centered masthead + strip below', sourceId: 'insp-06', rationale: 'Avoids default text-left/photo-right split' },
-      { screen: 'Workspace', composition: 'Asymmetric 62/38 table + sticky calculator', sourceId: 'insp-08', rationale: 'Live recalculation beside rows' },
-      { screen: 'Footer', composition: '3-column utility anchor', sourceId: 'insp-10', rationale: 'Clear practical info' },
+      { screen: 'Hero', composition: 'Centered masthead + strip below', sourceId: 'insp-06', rationale: 'Avoids default text-left/photo-right split and frames real craft first' },
+      { screen: 'Workspace', composition: 'Asymmetric 62/38 table + sticky calculator', sourceId: 'insp-08', rationale: 'Live recalculation stays visible beside tabular rows' },
+      { screen: 'Footer', composition: '3-column utility anchor', sourceId: 'insp-10', rationale: 'Clear practical info without decorative chrome' },
     ],
     elementProvenance: [
-      { element: 'Colors', sourceId: 'insp-01', rationale: 'Pixel-sampled from harvested posts' },
-      { element: 'Fonts', sourceId: 'insp-03', rationale: 'Matched to harvested grotesk specimens' },
-      { element: 'Header', sourceId: 'insp-05', rationale: 'Calm 3-zone top bar' },
-      { element: 'Buttons', sourceId: 'insp-07', rationale: 'High-contrast solid + neutral pair' },
-      { element: 'Rows', sourceId: 'insp-09', rationale: 'Clean 1px hairline list' },
+      { element: 'Colors', sourceId: 'insp-01', rationale: 'Pixel-sampled directly from harvested social posts' },
+      { element: 'Fonts', sourceId: 'insp-03', rationale: 'Matched to harvested grotesk specimens with Cyrillic' },
+      { element: 'Header', sourceId: 'insp-05', rationale: 'Calm 3-zone top bar without cluttered utility chrome' },
+      { element: 'Buttons', sourceId: 'insp-07', rationale: 'High-contrast solid cobalt and neutral secondary pair' },
+      { element: 'Rows', sourceId: 'insp-09', rationale: 'Clean 1px hairline list rows without heavy cards' },
     ],
   }
 }
@@ -329,16 +356,16 @@ function authorPayload(
       scaleRule: 'Display 52px / Structural 20px / Meta 13px with tabular-nums',
     },
     compositionProvenance: [
-      { screen: 'Hero', composition: 'Centered masthead + strip below', sourceId: 'insp-06', rationale: 'Avoids default text-left/photo-right split' },
-      { screen: 'Workspace', composition: 'Asymmetric 62/38 table + sticky calculator', sourceId: 'insp-08', rationale: 'Live recalculation beside rows' },
-      { screen: 'Footer', composition: '3-column utility anchor', sourceId: 'insp-10', rationale: 'Clear practical info' },
+      { screen: 'Hero', composition: 'Centered masthead + strip below', sourceId: 'insp-06', rationale: 'Avoids default text-left/photo-right split and frames real craft first' },
+      { screen: 'Workspace', composition: 'Asymmetric 62/38 table + sticky calculator', sourceId: 'insp-08', rationale: 'Live recalculation stays visible beside tabular rows' },
+      { screen: 'Footer', composition: '3-column utility anchor', sourceId: 'insp-10', rationale: 'Clear practical info without decorative chrome' },
     ],
     elementProvenance: [
-      { element: 'Colors', sourceId: 'insp-01', rationale: 'Pixel-sampled from harvested posts' },
-      { element: 'Fonts', sourceId: 'insp-03', rationale: 'Matched to harvested grotesk specimens' },
-      { element: 'Header', sourceId: 'insp-05', rationale: 'Calm 3-zone top bar' },
-      { element: 'Buttons', sourceId: 'insp-07', rationale: 'High-contrast solid + neutral pair' },
-      { element: 'Rows', sourceId: 'insp-09', rationale: 'Clean 1px hairline list' },
+      { element: 'Colors', sourceId: 'insp-01', rationale: 'Pixel-sampled directly from harvested social posts' },
+      { element: 'Fonts', sourceId: 'insp-03', rationale: 'Matched to harvested grotesk specimens with Cyrillic' },
+      { element: 'Header', sourceId: 'insp-05', rationale: 'Calm 3-zone top bar without cluttered utility chrome' },
+      { element: 'Buttons', sourceId: 'insp-07', rationale: 'High-contrast solid cobalt and neutral secondary pair' },
+      { element: 'Rows', sourceId: 'insp-09', rationale: 'Clean 1px hairline list rows without heavy cards' },
     ],
     antiSlopCheck: {
       avoidedCliche: 'Zero dark sidebar, zero cream-serif stack, zero flat clipart cards',
@@ -513,7 +540,7 @@ test('fast mode end-to-end: 1-pass authors, jury refinements forwarded without r
   let st = submit(root, 'discover', writeJson(dir, 'discover.json', discoverPayload()), 'coord')
   assert.equal(st.stage, 'research')
 
-  // 2. research rejects missing portfolio or <10 inspirations, then accepts valid 10+ portfolio
+  // 2. research rejects missing portfolio, <10 inspirations, boilerplate doNotCopy, or raw Arial/Georgia
   const noPortfolio = researchPayload(dir)
   delete noPortfolio.portfolio
   assert.throws(
@@ -526,24 +553,52 @@ test('fast mode end-to-end: 1-pass authors, jury refinements forwarded without r
     () => submit(root, 'research', writeJson(dir, 'short-research.json', shortPortfolio), 'researcher'),
     /fewer than 10|at least 10/,
   )
+  const boilerPortfolio = researchPayload(dir)
+  boilerPortfolio.portfolio.inspirations.forEach((it, idx) => {
+    it.doNotCopy = `Exclude original marks, assets and wording of site-${idx}.com`
+  })
+  assert.throws(
+    () => submit(root, 'research', writeJson(dir, 'boiler-research.json', boilerPortfolio), 'researcher'),
+    /boilerplate/,
+  )
+  const sysFontPortfolio = researchPayload(dir)
+  sysFontPortfolio.portfolio.typography.display = 'Georgia'
+  assert.throws(
+    () => submit(root, 'research', writeJson(dir, 'sysfont-research.json', sysFontPortfolio), 'researcher'),
+    /real loaded web fonts/,
+  )
   st = submit(root, 'research', writeJson(dir, 'research.json', researchPayload(dir)), 'researcher')
   assert.equal(st.stage, 'author')
   assert.deepEqual(st.pending, ['author-1', 'author-2'])
 
   // Pack verifies compact task.json works cleanly and forwards portfolio to authors
   const packed = pack(root, path.join(dir, 'packed-authors'))
-  assert(packed['author-1'].task < 16000)
+  assert(packed['author-1'].task < 18000)
   const task = JSON.parse(fs.readFileSync(path.join(dir, 'packed-authors/author-1/task.json')))
   assert.deepEqual(task.data.product.content, discoverPayload().content)
   assert.equal(packet(root, 'author-1').data.product.worldSeeds, undefined)
   assert.equal(packet(root, 'author-1').data.portfolio.inspirations.length, 10)
 
-  // 3. parallel 1-pass authors: rejects invented colors not sampled from portfolio
+  // 3. parallel 1-pass authors: rejects invented colors, decorative button arrows, and unloaded system fonts
   const a1Dir = makeAuthorFiles(dir, 'a1', 'studio')
   const a2Dir = makeAuthorFiles(dir, 'a2', 'dark-studio')
   fs.writeFileSync(
     path.join(a1Dir, 'editable', 'index.html'),
-    '<!doctype html><html><body><h1>Glass Studio</h1></body></html>',
+    '<!doctype html><html><head><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Onest:wght@400;600&display=swap"></head><body><h1>Glass Studio</h1><button>Book now →</button></body></html>',
+  )
+  assert.throws(
+    () =>
+      submit(
+        root,
+        'author-1',
+        writeJson(a1Dir, 'arrow-author.json', authorPayload('Glass Studio', 'Optical Studio / Physical Refraction', 'full-bleed-immersion', 'crisp-white', 'pure-wordmark')),
+        'artist-1',
+      ),
+    /decorative arrows/,
+  )
+  fs.writeFileSync(
+    path.join(a1Dir, 'editable', 'index.html'),
+    '<!doctype html><html><head><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Onest:wght@400;600&display=swap"><style>body{font-family:Onest,sans-serif}</style></head><body><h1>Glass Studio</h1><button>Explore plan</button></body></html>',
   )
   const badColorAuthor = authorPayload('Glass Studio', 'Optical Studio / Physical Refraction', 'full-bleed-immersion', 'crisp-white', 'pure-wordmark')
   badColorAuthor.colors = { ground: '#112233', surface: '#223344', ink: '#334455', primary: '#445566', accent: '#556677' }

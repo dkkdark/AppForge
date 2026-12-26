@@ -545,6 +545,9 @@ function scanSource(dir, brief = '', { production = false } = {}) {
   const stubs = []
   const unloadedSystemFonts = []
   const unstyledFormControls = []
+  const decorativeArrows = []
+  const circularTextStamps = []
+  const multiColorHeadings = []
   let interactiveControls = 0
   let viewsOrPanels = 0
   let hasSearchOrFilter = false
@@ -579,12 +582,12 @@ function scanSource(dir, brief = '', { production = false } = {}) {
     const ext = path.extname(file).toLowerCase()
     if (!hasLoadedFont && /\.(?:css|html?|jsx|tsx)$/i.test(ext)) {
       if (
-        /font(?:-family)?\s*:[^;{}]*\b(?:Arial|Helvetica|Times New Roman|Courier New)\b/i.test(
+        /font(?:-family)?\s*:[^;{}]*\b(?:Arial|Georgia|Helvetica|Times New Roman|Courier New)\b/i.test(
           raw,
         )
       ) {
         unloadedSystemFonts.push(
-          rel + ': uses raw system fallback font (Arial/Helvetica/Times/Courier) with no loaded web font',
+          rel + ': uses raw system fallback font (Arial/Georgia/Helvetica/Times/Courier) with no loaded web font',
         )
       }
     }
@@ -614,6 +617,17 @@ function scanSource(dir, brief = '', { production = false } = {}) {
         unstyledFormControls.push(rel + ': uses raw browser-default checkbox/radio without custom appearance: none styling')
       if (!hasCustomNumberCss && /<input\b[^>]*type=["']?number["']?/i.test(visible))
         unstyledFormControls.push(rel + ': uses raw input[type=number] without hiding native spinner arrows')
+      for (const m of visible.matchAll(/<(?:button|a)\b[^>]*>([\s\S]*?)<\/(?:button|a)>/gi)) {
+        const label = m[1].replace(/<[^>]+>/g, '').trim()
+        if (/[→↗↘⟶]|&rarr;/i.test(label) && label.length >= 4 && label.length <= 60)
+          decorativeArrows.push(rel + ': decorative arrow in CTA "' + label.slice(0, 40) + '"')
+      }
+      if (/<textPath\b/i.test(visible))
+        circularTextStamps.push(rel + ': circular curved-text SVG <textPath> stamp')
+      for (const m of visible.matchAll(/<h1\b[^>]*>([\s\S]*?)<\/h1>/gi)) {
+        if (/<(?:span|em|strong)\b[^>]*(?:class|style)=/i.test(m[1]))
+          multiColorHeadings.push(rel + ': styled inner highlight span inside H1 (keep headline single-color)')
+      }
     }
     if (production && /\.(html?|m?js|jsx|tsx?)$/i.test(file)) {
       if (/\b(?:window\.)?alert\s*\(/i.test(raw))
@@ -626,13 +640,16 @@ function scanSource(dir, brief = '', { production = false } = {}) {
   }
   return {
     ...analyzeSourceRichness(sources, files.map((file) => path.extname(file).toLowerCase())),
+    hasLoadedFont,
     displayItalics: [],
     demoCopy: [...new Set(demoCopy)].slice(0, 8),
     stubs: [...new Set(stubs)].slice(0, 8),
     unloadedSystemFonts: [...new Set(unloadedSystemFonts)].slice(0, 8),
     unstyledFormControls: [...new Set(unstyledFormControls)].slice(0, 8),
     headingDots: [],
-    decorativeArrows: [],
+    decorativeArrows: [...new Set(decorativeArrows)].slice(0, 8),
+    circularTextStamps: [...new Set(circularTextStamps)].slice(0, 8),
+    multiColorHeadings: [...new Set(multiColorHeadings)].slice(0, 8),
     brandIconStamps: [],
     splitHeroViolations: [],
     aiBuzzwords: [],

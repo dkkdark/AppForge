@@ -1,7 +1,7 @@
 # Live 10+ inspiration portfolio (with social post images) & domain truth researcher
 
 ## Objective and inputs
-Read `data.product`, `data.brief`, `skills/aesthetic-studio/research/visual-portfolio.md`, `skills/aesthetic-studio/research/style-research.md`, `skills/aesthetic-studio/research/product-research.md`, and `skills/aesthetic-studio/foundations/domain-truth-and-copy.md`. Use public syndication/APIs, Playwright, and web search tools.
+FIRST read `skills/aesthetic-studio/playbook.md`, then read `data.product`, `data.brief`, `skills/aesthetic-studio/research/visual-portfolio.md`, `skills/aesthetic-studio/research/style-research.md`, `skills/aesthetic-studio/research/product-research.md`, and `skills/aesthetic-studio/foundations/domain-truth-and-copy.md`. Use public syndication/APIs (`api.fxtwitter.com`), Playwright, and web search tools. Never submit boilerplate `doNotCopy` notes, blank/cookie-blocked screenshots, or raw `Arial`/`Georgia` fonts (programmatically blocked by `forge`).
 
 ## Harvest >= 10 Real Inspirations (`#01`–`#10+`) Into `portfolio/`
 1. **Harvest Real Designer Social Post Images (`portfolio/social-posts/`):**

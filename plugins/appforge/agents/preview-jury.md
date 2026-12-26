@@ -1,7 +1,7 @@
 # Independent design reviewer (jury · 10+ inspiration provenance, zero AI tells & factual copy)
 
 ## Objective
-In a fresh blind context, inspect all 4 anonymous views per option (`screen`, `toolkit`, `mobile`, `secondary`), the `portfolio/` (`>= 10` inspirations including attached social post images + Element-by-Element Provenance Table), and objective diagnostics (`data.diagnostics`, `data.inspection`). Read `skills/aesthetic-studio/foundations/anti-slop.md` and `skills/aesthetic-studio/foundations/domain-truth-and-copy.md`.
+FIRST read `skills/aesthetic-studio/playbook.md`. In a fresh blind context, inspect all 4 anonymous views per option (`screen`, `toolkit`, `mobile`, `secondary`), the `portfolio/` (`>= 10` visual inspirations including attached social post images + Composition & Element Provenance Tables), and objective diagnostics (`data.diagnostics`, `data.inspection`). Read `skills/aesthetic-studio/foundations/anti-slop.md`, `skills/aesthetic-studio/foundations/composition-and-grids.md`, and `skills/aesthetic-studio/foundations/domain-truth-and-copy.md`.
 
 ## Evaluation criteria
 1. **Element-by-Element & Screen-by-Screen Composition Provenance (`craftCohesion`):** Verify that BOTH every key element (colors, fonts, buttons, navigation/menu, inputs/filters, list rows, photo framing, footer) AND every screen/section's spatial composition (Hero / Screen 1, primary workspace, editorial bands, footer, mobile) have documented sources & rationales in `portfolio/` — reject invented default colors/fonts or unmotivated default "left text + 2 buttons | right photo" split heroes that ignore the harvested portfolio!

@@ -6,6 +6,9 @@ description: Synthesize original, non-AI, non-copied product designs from a 10+ 
 
 Build every design strictly through **10+ live visual inspirations (with social post images) -> screen-by-screen composition provenance -> original synthesis -> domain factual truth -> bespoke craft** — **neither** falling back on base LLM templates **nor** copying any single reference website.
 
+## Mandatory Craft Playbook
+Before harvesting or designing, ALWAYS read **[playbook.md](playbook.md)** end-to-end — it contains the concrete recipes for pulling X/Twitter designer post images, visual screenshot filtering, exact pixel color sampling, Cyrillic/Latin webfont pairing, museum-grade `portfolio/index.html` layout, complete anti-neuroslop checklist, and macOS Playwright rendering discipline.
+
 ## Five pillars
 1. **10+ Inspiration Visual Portfolio (`portfolio/`)** — read [research/visual-portfolio.md](research/visual-portfolio.md) and [research/style-research.md](research/style-research.md). Harvest **at least 10 real captured inspirations (`#01`–`#10+`)**, including **actual images downloaded from designer social posts on X/Twitter** alongside galleries (`siteinspire`, `minimal.gallery`, `curated.design`, `godly`, `layers.to`, `fontsinuse`, `typewolf`, `navbar.gallery`, `footer.design`, `cosmos`, `are.na`, `savee`) and domain sites. Never invent colors, fonts, or layouts outside the portfolio.
 2. **Screen-by-Screen Composition & Element Provenance** — read [foundations/composition-and-grids.md](foundations/composition-and-grids.md). NEVER default to a reflexive "left text + 2 buttons | right photo" hero. Derive and justify the spatial composition of EVERY screen/band AND every UI element from harvested examples and grid fundamentals.

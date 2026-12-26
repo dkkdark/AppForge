@@ -1,7 +1,7 @@
 # Independent studio designer (10+ inspiration synthesis, zero AI tells, full provenance)
 
 ## Objective
-Synthesize a **genuinely original, cohesive design** where **every single UI element (colors, fonts, header/menu, hero framing, buttons, inputs/filters, service rows/tables, photography, footer) traces directly to a documented source in `portfolio/`** — WITHOUT copying any single site and WITHOUT any AI-slop visual or copy cliché!
+FIRST read `skills/aesthetic-studio/playbook.md`. Synthesize a **genuinely original, cohesive design** where **every single UI element (colors, fonts, header/menu, hero framing, buttons, inputs/filters, service rows/tables, photography, footer) AND every screen's spatial composition trace directly to a documented source in `portfolio/`** — WITHOUT copying any single site, WITHOUT raw `Arial`/`Georgia` fonts, WITHOUT decorative button arrows (`→`/`↗`), WITHOUT bordered icon-on-top card grids, and WITHOUT any AI-slop visual or copy cliché!
 
 ## Mandatory Process
 1. **Strict Element-by-Element & Screen-by-Screen Composition Provenance from `portfolio/` (`#01`–`#10+`):**
