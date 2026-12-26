@@ -56,9 +56,20 @@ Never output a bare unstyled text table. Structure `portfolio/index.html` with r
 
 ---
 
-## Step 5: Synthesize Original Designs with ZERO Neuroslop Tells
+## Step 5: Build FULL Interactive HTML Prototypes & Follow Harvested Prototypes Strictly (Zero Base-Model Shortcuts)
 
-Every author MUST derive every screen's spatial composition AND every UI element directly from `portfolio/` while strictly banning ALL of these neuroslop tells:
+This step is designed so **any model** produces studio-director work instead of coasting on base LLM style habits:
+1. **Always deliver a FULL, live, clickable HTML design prototype in `editable/index.html`** (never a 40-line 2-section postcard stub and never PNG-only previews!):
+   - Must include `>= 4` real sections/landmarks (`header`, hero/opener, primary interactive workspace/catalog, secondary process/info band, structured `footer`), `>= 3500` bytes of real HTML+CSS+JS, and `>= 5` real working interactive controls (zero dead nav buttons!).
+   - Always present BOTH the live clickable `editable/index.html` links (and `portfolio/index.html`) AND rendered PNGs in the choice handoff.
+2. **Enforce strict prototype following — suppress base-model style defaults:**
+   - **Colors (`>= 85%` in `d.colors` AND `>= 80%` of actual CSS `#hex` values):** every real palette color in your CSS must come verbatim from `portfolio.sampledColors` (no sneaking invented pastel rainbows, dark-gold defaults, or unverified hues into CSS!).
+   - **Detailed 5-Field Derivation Tables (no post-hoc fake `#id` citations!):**
+     - For `>= 4` screens in `compositionProvenance`, write: `screen`, `sourceId`, `observedInSource` (`>= 30` chars describing what is literally visible in THAT screenshot), `appliedHere` (`>= 30` chars describing the exact layout built in our HTML/CSS), and `baseModelReflexRejected` (`>= 20` chars naming the default LLM layout reflex you deliberately suppressed).
+     - For `>= 8` components in `elementProvenance` (`colors`, `typography`, `header/nav`, `buttons`, `inputs/filters`, `list/rows`, `media`, `footer`), write: `element`, `sourceId`, `observedInSource` (`>= 30` chars), `appliedInCode` (`>= 30` chars citing exact hex/font/radius/padding), and `rationale` (`>= 25` chars).
+     - **Never fabricate post-hoc links** (e.g., never cite a dark chauffeur photo `#07` for a sky-blue button, or a blue letter-T icon `#16` for gold cartoon headphones!).
+3. **Hard-blocked neuroslop tells:**
+- **No flat code-drawn cartoon SVG mascots or clipart** (`*.svg` character blobs with cartoon eyes/mouths/limbs/speech bubbles). Use authentic vetted photography, real product data, or clean UI geometry.
 - **No reflexive 50/50 split hero** (`left H1 + 2 lines + button | right photo`) chosen by habit instead of a composition proven in `portfolio/` (e.g., centered masthead + asymmetric multi-frame photo strip below, editorial offset poster, workspace-above-the-fold, or calm vertical index).
 - **No raw system fonts** (`Arial`, `Georgia`, `Helvetica`, `Times New Roman`).
 - **No decorative arrows inside buttons or card corners** (`Book now →`, `Schedule repair ↗`, `All services →`). Let clean label typography, fill contrast, and padding carry the action.

@@ -475,13 +475,16 @@ function fastSchema(role, concept, editorial) {
   if (role === 'research') {
     const provenanceScreen = obj({
       screen: text,
-      composition: text,
       sourceId: text,
-      rationale: text,
+      observedInSource: text,
+      appliedHere: text,
+      baseModelReflexRejected: text,
     })
     const provenanceElement = obj({
       element: text,
       sourceId: text,
+      observedInSource: text,
+      appliedInCode: text,
       rationale: text,
     })
     return obj({
@@ -518,8 +521,8 @@ function fastSchema(role, concept, editorial) {
           body: text,
           sourceIds: list(text, 1),
         }),
-        compositionProvenance: list(provenanceScreen, 3),
-        elementProvenance: list(provenanceElement, 5),
+        compositionProvenance: list(provenanceScreen, 4),
+        elementProvenance: list(provenanceElement, 8),
       }),
       references: list(
         obj(
@@ -571,19 +574,22 @@ function fastSchema(role, concept, editorial) {
         compositionProvenance: list(
           obj({
             screen: text,
-            composition: text,
             sourceId: text,
-            rationale: text,
+            observedInSource: text,
+            appliedHere: text,
+            baseModelReflexRejected: text,
           }),
-          3,
+          4,
         ),
         elementProvenance: list(
           obj({
             element: text,
             sourceId: text,
+            observedInSource: text,
+            appliedInCode: text,
             rationale: text,
           }),
-          5,
+          8,
         ),
         antiSlopCheck: obj({
           avoidedCliche: text,

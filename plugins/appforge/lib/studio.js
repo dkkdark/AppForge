@@ -400,6 +400,8 @@ function exportBoards(s, dest) {
       signatureInteraction: selected.signatureInteraction,
       roles: selected.colors,
       type: selected.typography,
+      compositionProvenance: selected.compositionProvenance,
+      elementProvenance: selected.elementProvenance,
       antiSlopCheck: selected.antiSlopCheck,
       refinements: s.refinements?.[s.selectedId] || [],
       inferredImprovement: s.field?.inferredImprovement,

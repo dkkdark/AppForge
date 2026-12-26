@@ -548,6 +548,10 @@ function scanSource(dir, brief = '', { production = false } = {}) {
   const decorativeArrows = []
   const circularTextStamps = []
   const multiColorHeadings = []
+  const cartoonSvgClipart = []
+  const cssHexColors = new Set()
+  let totalSourceBytes = 0
+  let sectionCount = 0
   let interactiveControls = 0
   let viewsOrPanels = 0
   let hasSearchOrFilter = false
@@ -580,6 +584,27 @@ function scanSource(dir, brief = '', { production = false } = {}) {
     const raw = fs.readFileSync(file, 'utf8')
     sources.push(raw)
     const ext = path.extname(file).toLowerCase()
+    if (/\.(?:html?|css|js|jsx|tsx)$/i.test(ext)) totalSourceBytes += Buffer.byteLength(raw, 'utf8')
+    if (/\.(?:css|html?)$/i.test(ext)) {
+      const styleChunks = ext === '.css'
+        ? [raw]
+        : [...raw.matchAll(/<style\b[^>]*>([\s\S]*?)<\/style>/gi)].map((m) => m[1])
+      for (const css of styleChunks) {
+        for (const m of css.matchAll(/#([0-9a-f]{6})\b/gi)) {
+          cssHexColors.add('#' + m[1].toLowerCase())
+        }
+      }
+    }
+    if (ext === '.svg') {
+      const shapes = (raw.match(/<(?:path|circle|ellipse|polygon|rect)\b/gi) || []).length
+      const vb = /viewBox\s*=\s*["']([^"']+)["']/i.exec(raw)
+      const dims = vb ? vb[1].trim().split(/[\s,]+/).map(Number) : []
+      const large = dims.length === 4 && Math.max(dims[2], dims[3]) >= 120
+      const hasCartoonCue = /speech|bubble|smile|mouth|cheek|pupil|mascot|character|hand|foot|shoe|headphone|flower/i.test(rel + ' ' + raw)
+      if ((large && shapes >= 10 && !/<(?:linearGradient|radialGradient|filter)\b/i.test(raw)) || (large && hasCartoonCue && shapes >= 6)) {
+        cartoonSvgClipart.push(rel + ': flat unlit code-drawn SVG cartoon/clipart (' + shapes + ' shapes)')
+      }
+    }
     if (!hasLoadedFont && /\.(?:css|html?|jsx|tsx)$/i.test(ext)) {
       if (
         /font(?:-family)?\s*:[^;{}]*\b(?:Arial|Georgia|Helvetica|Times New Roman|Courier New)\b/i.test(
@@ -599,6 +624,7 @@ function scanSource(dir, brief = '', { production = false } = {}) {
       const visible = raw
         .replace(/<!--[\s\S]*?-->/g, '')
         .replace(/<(script|style)\b[^>]*>[\s\S]*?<\/\1>/gi, '')
+      sectionCount += [...visible.matchAll(/<(?:section|header|footer|aside|article|nav|main)\b/gi)].length
       interactiveControls += [
         ...visible.matchAll(/<(?:button|input|select|textarea)\b|role=["'](?:tab|switch|slider|menuitem)["']/gi),
       ].length
@@ -641,6 +667,9 @@ function scanSource(dir, brief = '', { production = false } = {}) {
   return {
     ...analyzeSourceRichness(sources, files.map((file) => path.extname(file).toLowerCase())),
     hasLoadedFont,
+    totalSourceBytes,
+    sectionCount,
+    cssHexColors: [...cssHexColors],
     displayItalics: [],
     demoCopy: [...new Set(demoCopy)].slice(0, 8),
     stubs: [...new Set(stubs)].slice(0, 8),
@@ -650,6 +679,7 @@ function scanSource(dir, brief = '', { production = false } = {}) {
     decorativeArrows: [...new Set(decorativeArrows)].slice(0, 8),
     circularTextStamps: [...new Set(circularTextStamps)].slice(0, 8),
     multiColorHeadings: [...new Set(multiColorHeadings)].slice(0, 8),
+    cartoonSvgClipart: [...new Set(cartoonSvgClipart)].slice(0, 8),
     brandIconStamps: [],
     splitHeroViolations: [],
     aiBuzzwords: [],

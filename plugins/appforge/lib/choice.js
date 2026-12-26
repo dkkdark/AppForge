@@ -35,6 +35,8 @@ function present(s, dest, recommendation) {
       const c = s.concepts[id]
       if (c?.movement) option.movement = c.movement
       if (c?.thesis) option.thesis = c.thesis
+      if (c?.compositionProvenance) option.compositionProvenance = c.compositionProvenance
+      if (c?.elementProvenance) option.elementProvenance = c.elementProvenance
       if (s.refinements?.[id]?.length) option.refinements = s.refinements[id]
       if (s.choiceWarnings?.[id]) option.warning = s.choiceWarnings[id]
     }
@@ -95,10 +97,14 @@ function present(s, dest, recommendation) {
         require('./blender').deliver(s.concepts[id], folder, label),
       )
     Object.assign(option, require('./sources').deliver(s, id, folder, label))
+    if (s.preview === 'fast' && option.sources?.layouts) {
+      const htmlEntry = path.join(option.sources.layouts, 'index.html')
+      if (fs.existsSync(htmlEntry)) option.liveHtml = htmlEntry
+    }
     return option
   })
   const gallery = path.join(folder, 'index.html')
-  fs.writeFileSync(gallery, page(options, s.game?.mobile))
+  fs.writeFileSync(gallery, page(options, s.game?.mobile, folder))
   s.presentation = { slots, options, gallery, recommendation }
   delete s.selected
   delete s.selectedId
@@ -134,7 +140,7 @@ function display(s) {
 
 // Static, relocatable comparison. No generated text, raw references, remote
 // resources or author metadata. The host chat owns the final decision.
-function page(options, mobile) {
+function page(options, mobile, folder) {
   const titles = ['Desktop', 'Mobile', 'Another screen', 'Controls']
   const views = ['desktop', 'mobile', 'detail', 'controls']
     .map((key, i) => ({ key, title: titles[i] }))
@@ -196,6 +202,13 @@ figure{margin:0}figcaption{font-size:22px;font-weight:650;margin-bottom:8px}img{
 ${views.map(({ key }) => '#' + key + ':checked~section.' + key + '{display:grid}').join('\n')}
 </style>
 <h1>${title}</h1><p>${note}</p>
+${options
+  .filter((o) => o.liveHtml && folder)
+  .map((o) => {
+    const rel = path.relative(folder, o.liveHtml).split(path.sep).join('/')
+    return `<p style="margin:.3em 0">${o.label} &nbsp; <a style="display:inline;cursor:pointer;color:#1d4ed8;text-decoration:underline" href="${rel}" target="_blank" rel="noopener">Open live interactive HTML prototype</a></p>`
+  })
+  .join('')}
 ${options
   .filter((o) => o.scene)
   .map(

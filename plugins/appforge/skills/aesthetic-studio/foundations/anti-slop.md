@@ -8,6 +8,8 @@ Embedded anti-AI design discipline grounded in **Impeccable** (`https://impeccab
 
 ## 2. Subtle Modern AI-Slop Visual Tells to Reject Immediately
 Even when an interface avoids neon gradients, models repeatedly lean on recognizable "designed-by-AI" ornaments. Reject EVERY ONE of these:
+- **Flat unlit code-drawn SVG cartoon mascots / clipart** (e.g., blob characters with cartoon eyes, mouths, limbs, headphones, or speech bubbles drawn in inline/external `.svg` files) — use verified authentic photography or crisp functional UI instead.
+- **Post-hoc fake provenance citations** (designing from base LLM habits — like pastel Duolingo rainbows or rounded travel-postcard stubs — and then randomly attaching `#01`–`#12` IDs that do not actually contain those colors or components).
 - **Fake live-status pill with a colored dot or fake live telemetry** above headlines simulating real-time state where none exists (e.g., `● Oven hot · fresh batch every 20 min`, `● Accepting orders now`, or a decorative ticking `Local time 12:19:07` clock).
 - **Circular stamp badge with curved or spinning SVG text** (`<textPath>`) pasted onto the corner of a photograph or hero block.
 - **Decorative arrows inside CTA buttons or card corners** (`Book now →`, `Schedule repair ↗`, `All services →`).

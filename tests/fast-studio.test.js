@@ -110,13 +110,19 @@ function drawPng(dir, name, { width = 480, height = 300, kind = 'studio', seed =
   return file
 }
 
+function realisticAuthorHtml(tag, extra = '') {
+  const pad = Array.from(
+    { length: 14 },
+    (_, i) =>
+      `<article class="row"><h3>Scenario item ${i + 1}</h3><p>Concrete service item with verifiable breakdown, transparent pricing, and interactive controls for ${tag}.</p><button type="button" data-item="${i + 1}">Select</button></article>`,
+  ).join('\n')
+  return `<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>${tag}</title><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Onest:wght@400;600;700&display=swap"><style>:root{--ground:#ffffff;--surface:#f3f5fc;--ink:#0f172a;--primary:#1d4ed8;--accent:#ff7a00}body{margin:0;font-family:Onest,sans-serif;background:var(--ground);color:var(--ink)}header,section,footer{max-width:1200px;margin:0 auto;padding:24px}main{background:var(--surface)}button{background:var(--primary);color:var(--ground);border:0;border-radius:10px;padding:10px 16px}.row{display:flex;justify-content:space-between;align-items:center;border-bottom:1px solid var(--surface);padding:12px 0}</style></head><body><header><nav><a href="#hero">Overview</a><a href="#catalog">Catalog</a><a href="#process">Process</a><a href="#contacts">Contacts</a></nav></header><main><section id="hero"><h1>${tag}</h1><p>Direct interactive workspace built strictly from sampled palette and harvested layout geometry.</p><button type="button" id="cta1">Start scenario</button></section><section id="catalog"><h2>Interactive catalog</h2><input type="search" aria-label="Search" placeholder="Search items" /><div class="list">${pad}</div></section><section id="process"><h2>Method and verification</h2><p>Every rule, step, and cost stays synchronized with the live calculator state.</p></section></main><footer id="contacts"><p>Address, hours, and direct support contacts for ${tag}.</p></footer>${extra}</body></html>`
+}
+
 function makeAuthorFiles(dir, tag, kind) {
   const sub = path.join(dir, tag)
   fs.mkdirSync(path.join(sub, 'editable'), { recursive: true })
-  fs.writeFileSync(
-    path.join(sub, 'editable', 'index.html'),
-    `<!doctype html><html><head><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Onest:wght@400;600&display=swap"><style>body{font-family:Onest,sans-serif}</style></head><body><h1>${tag}</h1><button>Explore plan</button></body></html>`,
-  )
+  fs.writeFileSync(path.join(sub, 'editable', 'index.html'), realisticAuthorHtml(tag))
   drawPng(sub, 'screen.png', { width: 480, height: 300, kind, seed: tag.length })
   drawPng(sub, 'mobile.png', { width: 220, height: 420, kind, seed: tag.length + 2 })
   drawPng(sub, 'secondary.png', { width: 480, height: 300, kind, seed: tag.length + 4 })
@@ -263,16 +269,92 @@ function makePortfolio(dir) {
     ],
     typography: { display: 'Onest SemiBold', body: 'Onest Regular', sourceIds: ['insp-03', 'insp-04'] },
     compositionProvenance: [
-      { screen: 'Hero', composition: 'Centered masthead + strip below', sourceId: 'insp-06', rationale: 'Avoids default text-left/photo-right split and frames real craft first' },
-      { screen: 'Workspace', composition: 'Asymmetric 62/38 table + sticky calculator', sourceId: 'insp-08', rationale: 'Live recalculation stays visible beside tabular rows' },
-      { screen: 'Footer', composition: '3-column utility anchor', sourceId: 'insp-10', rationale: 'Clear practical info without decorative chrome' },
+      {
+        screen: 'Hero',
+        sourceId: 'insp-06',
+        observedInSource: 'Centered bold single-color masthead above an edge-to-edge asymmetric photo strip',
+        appliedHere: 'Centered Onest H1 with two-button action pair and 3-frame asymmetric visual strip below',
+        baseModelReflexRejected: 'Rejected default 50/50 text-left photo-right split hero',
+      },
+      {
+        screen: 'Workspace',
+        sourceId: 'insp-08',
+        observedInSource: 'Two-column asymmetric index with ruled horizontal rows beside a sticky white calculator card',
+        appliedHere: '62/38 desktop grid pairing filterable tabular rows on the left with a sticky calculator on the right',
+        baseModelReflexRejected: 'Rejected 3-column boxed SaaS feature card grids',
+      },
+      {
+        screen: 'Process',
+        sourceId: 'insp-02',
+        observedInSource: 'Soft tinted full-width band alternating calm editorial text and full-bleed photography',
+        appliedHere: 'Full-width #f3f5fc surface band separating technical method explanation from crisp photos',
+        baseModelReflexRejected: 'Rejected mechanical 01-04 identical hairline icon cards',
+      },
+      {
+        screen: 'Footer',
+        sourceId: 'insp-10',
+        observedInSource: 'Deep contrast three-column utility footer with crisp top rule and direct practical links',
+        appliedHere: 'Structured three-column footer anchoring address, hours, and navigation return',
+        baseModelReflexRejected: 'Rejected newsletter-spam mega-footer boilerplate',
+      },
     ],
     elementProvenance: [
-      { element: 'Colors', sourceId: 'insp-01', rationale: 'Pixel-sampled directly from harvested social posts' },
-      { element: 'Fonts', sourceId: 'insp-03', rationale: 'Matched to harvested grotesk specimens with Cyrillic' },
-      { element: 'Header', sourceId: 'insp-05', rationale: 'Calm 3-zone top bar without cluttered utility chrome' },
-      { element: 'Buttons', sourceId: 'insp-07', rationale: 'High-contrast solid cobalt and neutral secondary pair' },
-      { element: 'Rows', sourceId: 'insp-09', rationale: 'Clean 1px hairline list rows without heavy cards' },
+      {
+        element: 'Colors',
+        sourceId: 'insp-01',
+        observedInSource: 'High-contrast crisp white ground #ffffff with deep navy ink #0f172a and cobalt #1d4ed8',
+        appliedInCode: ':root tokens use exact pixel-sampled #ffffff, #f3f5fc, #0f172a, #1d4ed8, #ff7a00',
+        rationale: 'Preserves harvested visual cohesion instead of inventing arbitrary base-model hues',
+      },
+      {
+        element: 'Typography',
+        sourceId: 'insp-03',
+        observedInSource: 'Tight geometric neo-grotesk display headings paired with legible tabular body numerals',
+        appliedInCode: 'Loaded Onest 400/600/700 via Google Fonts with -0.03em display tracking and tabular-nums',
+        rationale: 'Matches harvested grotesk specimen proportions with full Cyrillic and Latin coverage',
+      },
+      {
+        element: 'Header',
+        sourceId: 'insp-05',
+        observedInSource: 'Single-row three-zone header placing wordmark left, links center, and one CTA right',
+        appliedInCode: '72px sticky header with pure typographic wordmark, four links, and one primary action',
+        rationale: 'Keeps top navigation calm without stamping tiny geometric icons beside the logo',
+      },
+      {
+        element: 'Buttons',
+        sourceId: 'insp-07',
+        observedInSource: 'Solid primary rectangular pill beside a quiet neutral secondary button with 10px radius',
+        appliedInCode: '10px radius #1d4ed8 primary fill and #f3f5fc secondary fill with crisp hover contrast',
+        rationale: 'Establishes unambiguous action hierarchy without decorative arrows or glow shadows',
+      },
+      {
+        element: 'Filters and inputs',
+        sourceId: 'insp-04',
+        observedInSource: 'Plain text category pills without colored dots paired with a clean bordered search input',
+        appliedInCode: 'Dot-free category tablist and 44px bordered search field with keyboard focus ring',
+        rationale: 'Eliminates decorative dot clutter while keeping catalog filtering immediate',
+      },
+      {
+        element: 'Calculator controls',
+        sourceId: 'insp-06',
+        observedInSource: 'Compact white summary card with segmented mode switch and custom rounded steppers',
+        appliedInCode: 'Custom appearance:none checkboxes, hidden number spinners, and live total readout',
+        rationale: 'Replaces jarring browser-default inputs with tactile bespoke interactive states',
+      },
+      {
+        element: 'List rows',
+        sourceId: 'insp-09',
+        observedInSource: 'Full-width ruled rows separating item title, detail, and right-aligned tabular price',
+        appliedInCode: '1px horizontal dividers between scannable catalog rows with inline add/stepper controls',
+        rationale: 'Improves rapid price comparison compared to repetitive boxed cards',
+      },
+      {
+        element: 'Footer',
+        sourceId: 'insp-10',
+        observedInSource: 'Three equal practical columns under a clean hairline with calm typographic hierarchy',
+        appliedInCode: 'Responsive 3-column footer grid collapsing cleanly to single column at 390px',
+        rationale: 'Closes the page cleanly with verifiable address, hours, and contact facts',
+      },
     ],
   }
 }
@@ -356,16 +438,92 @@ function authorPayload(
       scaleRule: 'Display 52px / Structural 20px / Meta 13px with tabular-nums',
     },
     compositionProvenance: [
-      { screen: 'Hero', composition: 'Centered masthead + strip below', sourceId: 'insp-06', rationale: 'Avoids default text-left/photo-right split and frames real craft first' },
-      { screen: 'Workspace', composition: 'Asymmetric 62/38 table + sticky calculator', sourceId: 'insp-08', rationale: 'Live recalculation stays visible beside tabular rows' },
-      { screen: 'Footer', composition: '3-column utility anchor', sourceId: 'insp-10', rationale: 'Clear practical info without decorative chrome' },
+      {
+        screen: 'Hero',
+        sourceId: 'insp-06',
+        observedInSource: 'Centered bold single-color masthead above an edge-to-edge asymmetric photo strip',
+        appliedHere: 'Centered Onest H1 with two-button action pair and 3-frame asymmetric visual strip below',
+        baseModelReflexRejected: 'Rejected default 50/50 text-left photo-right split hero',
+      },
+      {
+        screen: 'Workspace',
+        sourceId: 'insp-08',
+        observedInSource: 'Two-column asymmetric index with ruled horizontal rows beside a sticky white calculator card',
+        appliedHere: '62/38 desktop grid pairing filterable tabular rows on the left with a sticky calculator on the right',
+        baseModelReflexRejected: 'Rejected 3-column boxed SaaS feature card grids',
+      },
+      {
+        screen: 'Process',
+        sourceId: 'insp-02',
+        observedInSource: 'Soft tinted full-width band alternating calm editorial text and full-bleed photography',
+        appliedHere: 'Full-width #f3f5fc surface band separating technical method explanation from crisp photos',
+        baseModelReflexRejected: 'Rejected mechanical 01-04 identical hairline icon cards',
+      },
+      {
+        screen: 'Footer',
+        sourceId: 'insp-10',
+        observedInSource: 'Deep contrast three-column utility footer with crisp top rule and direct practical links',
+        appliedHere: 'Structured three-column footer anchoring address, hours, and navigation return',
+        baseModelReflexRejected: 'Rejected newsletter-spam mega-footer boilerplate',
+      },
     ],
     elementProvenance: [
-      { element: 'Colors', sourceId: 'insp-01', rationale: 'Pixel-sampled directly from harvested social posts' },
-      { element: 'Fonts', sourceId: 'insp-03', rationale: 'Matched to harvested grotesk specimens with Cyrillic' },
-      { element: 'Header', sourceId: 'insp-05', rationale: 'Calm 3-zone top bar without cluttered utility chrome' },
-      { element: 'Buttons', sourceId: 'insp-07', rationale: 'High-contrast solid cobalt and neutral secondary pair' },
-      { element: 'Rows', sourceId: 'insp-09', rationale: 'Clean 1px hairline list rows without heavy cards' },
+      {
+        element: 'Colors',
+        sourceId: 'insp-01',
+        observedInSource: 'High-contrast crisp white ground #ffffff with deep navy ink #0f172a and cobalt #1d4ed8',
+        appliedInCode: ':root tokens use exact pixel-sampled #ffffff, #f3f5fc, #0f172a, #1d4ed8, #ff7a00',
+        rationale: 'Preserves harvested visual cohesion instead of inventing arbitrary base-model hues',
+      },
+      {
+        element: 'Typography',
+        sourceId: 'insp-03',
+        observedInSource: 'Tight geometric neo-grotesk display headings paired with legible tabular body numerals',
+        appliedInCode: 'Loaded Onest 400/600/700 via Google Fonts with -0.03em display tracking and tabular-nums',
+        rationale: 'Matches harvested grotesk specimen proportions with full Cyrillic and Latin coverage',
+      },
+      {
+        element: 'Header',
+        sourceId: 'insp-05',
+        observedInSource: 'Single-row three-zone header placing wordmark left, links center, and one CTA right',
+        appliedInCode: '72px sticky header with pure typographic wordmark, four links, and one primary action',
+        rationale: 'Keeps top navigation calm without stamping tiny geometric icons beside the logo',
+      },
+      {
+        element: 'Buttons',
+        sourceId: 'insp-07',
+        observedInSource: 'Solid primary rectangular pill beside a quiet neutral secondary button with 10px radius',
+        appliedInCode: '10px radius #1d4ed8 primary fill and #f3f5fc secondary fill with crisp hover contrast',
+        rationale: 'Establishes unambiguous action hierarchy without decorative arrows or glow shadows',
+      },
+      {
+        element: 'Filters and inputs',
+        sourceId: 'insp-04',
+        observedInSource: 'Plain text category pills without colored dots paired with a clean bordered search input',
+        appliedInCode: 'Dot-free category tablist and 44px bordered search field with keyboard focus ring',
+        rationale: 'Eliminates decorative dot clutter while keeping catalog filtering immediate',
+      },
+      {
+        element: 'Calculator controls',
+        sourceId: 'insp-06',
+        observedInSource: 'Compact white summary card with segmented mode switch and custom rounded steppers',
+        appliedInCode: 'Custom appearance:none checkboxes, hidden number spinners, and live total readout',
+        rationale: 'Replaces jarring browser-default inputs with tactile bespoke interactive states',
+      },
+      {
+        element: 'List rows',
+        sourceId: 'insp-09',
+        observedInSource: 'Full-width ruled rows separating item title, detail, and right-aligned tabular price',
+        appliedInCode: '1px horizontal dividers between scannable catalog rows with inline add/stepper controls',
+        rationale: 'Improves rapid price comparison compared to repetitive boxed cards',
+      },
+      {
+        element: 'Footer',
+        sourceId: 'insp-10',
+        observedInSource: 'Three equal practical columns under a clean hairline with calm typographic hierarchy',
+        appliedInCode: 'Responsive 3-column footer grid collapsing cleanly to single column at 390px',
+        rationale: 'Closes the page cleanly with verifiable address, hours, and contact facts',
+      },
     ],
     antiSlopCheck: {
       avoidedCliche: 'Zero dark sidebar, zero cream-serif stack, zero flat clipart cards',
@@ -573,18 +731,66 @@ test('fast mode end-to-end: 1-pass authors, jury refinements forwarded without r
 
   // Pack verifies compact task.json works cleanly and forwards portfolio to authors
   const packed = pack(root, path.join(dir, 'packed-authors'))
-  assert(packed['author-1'].task < 18000)
+  assert(packed['author-1'].task < 24000)
   const task = JSON.parse(fs.readFileSync(path.join(dir, 'packed-authors/author-1/task.json')))
   assert.deepEqual(task.data.product.content, discoverPayload().content)
   assert.equal(packet(root, 'author-1').data.product.worldSeeds, undefined)
   assert.equal(packet(root, 'author-1').data.portfolio.inspirations.length, 10)
 
-  // 3. parallel 1-pass authors: rejects invented colors, decorative button arrows, and unloaded system fonts
+  // 3. parallel 1-pass authors: rejects shallow HTML stubs, invented CSS colors, cartoon SVG mascots, and decorative arrows
   const a1Dir = makeAuthorFiles(dir, 'a1', 'studio')
   const a2Dir = makeAuthorFiles(dir, 'a2', 'dark-studio')
+  // Shallow stub HTML rejected
   fs.writeFileSync(
     path.join(a1Dir, 'editable', 'index.html'),
-    '<!doctype html><html><head><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Onest:wght@400;600&display=swap"></head><body><h1>Glass Studio</h1><button>Book now →</button></body></html>',
+    '<!doctype html><html><head><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Onest:wght@400;600&display=swap"></head><body><h1>Stub</h1><button>Go</button></body></html>',
+  )
+  assert.throws(
+    () =>
+      submit(
+        root,
+        'author-1',
+        writeJson(a1Dir, 'stub-author.json', authorPayload('Glass Studio', 'Optical Studio / Physical Refraction', 'full-bleed-immersion', 'crisp-white', 'pure-wordmark')),
+        'artist-1',
+      ),
+    /too shallow/,
+  )
+  // Invented pastel rainbow hexes snuck into CSS rejected
+  fs.writeFileSync(
+    path.join(a1Dir, 'editable', 'index.html'),
+    realisticAuthorHtml('Glass Studio', '<style>.c1{background:#aecff3}.c2{background:#fed966}.c3{background:#f8cce1}.c4{background:#ceecc4}.c5{background:#ffd4b7}</style>'),
+  )
+  assert.throws(
+    () =>
+      submit(
+        root,
+        'author-1',
+        writeJson(a1Dir, 'pastel-css.json', authorPayload('Glass Studio', 'Optical Studio / Physical Refraction', 'full-bleed-immersion', 'crisp-white', 'pure-wordmark')),
+        'artist-1',
+      ),
+    /invented hex colors/,
+  )
+  // Flat cartoon SVG mascot clipart rejected
+  fs.writeFileSync(path.join(a1Dir, 'editable', 'index.html'), realisticAuthorHtml('Glass Studio'))
+  fs.writeFileSync(
+    path.join(a1Dir, 'editable', 'mascot.svg'),
+    '<svg viewBox="0 0 240 240"><circle cx="120" cy="120" r="80" fill="#ff7a00"/><circle cx="95" cy="100" r="8"/><circle cx="145" cy="100" r="8"/><path d="M90 140 Q120 170 150 140" class="smile"/><path d="M10 10"/><path d="M20 20"/><path d="M30 30"/></svg>',
+  )
+  assert.throws(
+    () =>
+      submit(
+        root,
+        'author-1',
+        writeJson(a1Dir, 'mascot-author.json', authorPayload('Glass Studio', 'Optical Studio / Physical Refraction', 'full-bleed-immersion', 'crisp-white', 'pure-wordmark')),
+        'artist-1',
+      ),
+    /cartoon mascots/,
+  )
+  fs.unlinkSync(path.join(a1Dir, 'editable', 'mascot.svg'))
+  // Decorative arrow inside button rejected
+  fs.writeFileSync(
+    path.join(a1Dir, 'editable', 'index.html'),
+    realisticAuthorHtml('Glass Studio', '<button>Book now →</button>'),
   )
   assert.throws(
     () =>
@@ -596,10 +802,7 @@ test('fast mode end-to-end: 1-pass authors, jury refinements forwarded without r
       ),
     /decorative arrows/,
   )
-  fs.writeFileSync(
-    path.join(a1Dir, 'editable', 'index.html'),
-    '<!doctype html><html><head><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Onest:wght@400;600&display=swap"><style>body{font-family:Onest,sans-serif}</style></head><body><h1>Glass Studio</h1><button>Explore plan</button></body></html>',
-  )
+  fs.writeFileSync(path.join(a1Dir, 'editable', 'index.html'), realisticAuthorHtml('Glass Studio'))
   const badColorAuthor = authorPayload('Glass Studio', 'Optical Studio / Physical Refraction', 'full-bleed-immersion', 'crisp-white', 'pure-wordmark')
   badColorAuthor.colors = { ground: '#112233', surface: '#223344', ink: '#334455', primary: '#445566', accent: '#556677' }
   assert.throws(
@@ -660,6 +863,8 @@ test('fast mode end-to-end: 1-pass authors, jury refinements forwarded without r
   st = submit(root, 'jury', writeJson(dir, 'jury.json', juryResponse), 'jury-1')
   assert.equal(st.stage, 'choice')
   assert.equal(st.options.length, 2)
+  assert(st.options.every((o) => o.liveHtml && fs.existsSync(o.liveHtml)))
+  assert(fs.readFileSync(st.gallery, 'utf8').includes('Open live interactive HTML prototype'))
   assert(st.inferredImprovement)
 
   // 5. User chooses A -> goes STRAIGHT to build (skips maker, craft, plan!)

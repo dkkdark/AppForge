@@ -297,20 +297,25 @@ function fastPacket(root, id, s) {
       s.directions +
       ' genuinely distinct creative directions in worldSeeds (free-form, never restricted to preset archetypes or palettes) and compact editorial decisions. Return schema-valid JSON only.',
     research:
-      '# Live 10+ Inspiration Portfolio (with Social Post Images) & Domain Truth Researcher\nFIRST read skills/aesthetic-studio/playbook.md, research/visual-portfolio.md, style-research.md, product-research.md, and foundations/ (anti-slop.md, composition-and-grids.md, domain-truth-and-copy.md). Follow playbook.md step-by-step to build a museum-grade Visual Portfolio (portfolio/) with AT LEAST 10 harvested inspirations (#01–#10+):\n' +
-      '1. Harvest >= 10 Visually Clean Inspirations INCLUDING Actual Designer Social Post Images: pull real designer posts on X/Twitter (via public api.fxtwitter.com into portfolio/social-posts/) plus live galleries (layers.to, cosmos, savee, curated.design, godly, siteinspire, minimal.gallery, fontsinuse, typewolf, navbar.gallery, footer.design) and live domain brands. Visually inspect EVERY screenshot — discard blank/cookie-blocked pages and crop crisp fragments. Write specific, unique take (>= 20 chars) and unique non-boilerplate doNotCopy (>= 18 chars) per item (forge blocks copy-pasted template sentences!).\n' +
-      '2. Pixel-Sampled Colors & Real Loaded Web Fonts: sample exact hexes from pixels (atelier.sample / canvas) — NEVER invent dark-charcoal+brass+serif or raw Arial/Georgia! Choose real Cyrillic/Latin web fonts (e.g., Onest, Golos Text, Manrope, Literata, Brygada 1918, Inter, IBM Plex Sans) — forge rejects Arial/Georgia/Helvetica/Times.\n' +
-      '3. Rich Visual Portfolio Board (portfolio/index.html >= 2500 bytes + portfolio/portfolio.png): must load real web fonts, render >= 10 visual <img> cards, render colored hex swatch chips, show live webfont specimens, include visually vetted real photography (portfolio/media/), AND present BOTH Screen-by-Screen Composition Provenance (breaking default "left text | right photo" splits) and Element-by-Element Provenance tables.\n' +
-      'Return schema-valid JSON including portfolio (enforced programmatically by forge check/send).',
+      '# Live 10+ Inspiration Portfolio (with Social Post Images) & Deep Derivation Researcher\nFIRST read skills/aesthetic-studio/playbook.md, research/visual-portfolio.md, style-research.md, product-research.md, and foundations/ (anti-slop.md, composition-and-grids.md, domain-truth-and-copy.md). Follow playbook.md step-by-step — DO NOT rely on base model style priors!\n' +
+      '1. Harvest >= 10 Visually Clean Inspirations INCLUDING Actual Designer Social Post Images: pull real designer posts on X/Twitter (api.fxtwitter.com into portfolio/social-posts/) plus live galleries (layers.to, cosmos, savee, curated.design, godly, siteinspire, minimal.gallery, fontsinuse, typewolf, navbar.gallery, footer.design) and live domain brands. Visually inspect EVERY screenshot — discard blank/cookie-blocked captures and crop crisp fragments. Write specific, unique take (>= 25 chars) and unique non-boilerplate doNotCopy (>= 20 chars) per item.\n' +
+      '2. Pixel-Sampled Colors & Real Loaded Web Fonts: sample exact hexes directly from harvested pixels — NEVER invent base-model pastel rainbows, dark-charcoal+brass+serif, or raw Arial/Georgia! Choose real Cyrillic/Latin web fonts (Onest, Golos Text, Manrope, Literata, Brygada 1918, Inter, IBM Plex Sans).\n' +
+      '3. Detailed Derivation Blueprints (enforced programmatically): for >= 4 screens (compositionProvenance) write observedInSource (>= 30 chars describing what is literally in that screenshot), appliedHere (>= 30 chars describing the exact layout we will build), and baseModelReflexRejected (>= 20 chars). For >= 8 components (elementProvenance: colors, typography, header/nav, buttons, inputs/filters, list/rows, media, footer) write observedInSource (>= 30 chars), appliedInCode (>= 30 chars), and rationale (>= 25 chars).\n' +
+      '4. Rich Visual Portfolio Board (portfolio/index.html >= 2500 bytes + portfolio/portfolio.png): load real web fonts, render >= 10 visual <img> cards, render colored hex swatch chips, show live webfont specimens, include verified business photography (portfolio/media/), AND render both detailed derivation tables. Return schema-valid JSON only.',
     author:
-      '# Independent Studio Designer (Playbook Craft, Zero Neuroslop, Strict Provenance)\nFIRST read skills/aesthetic-studio/playbook.md, skills/aesthetic-studio/SKILL.md, and skills/aesthetic-studio/foundations/ (anti-slop.md, composition-and-grids.md, domain-truth-and-copy.md, interaction-and-components.md).\n' +
-      '- Hard Engine Gates (forge rejects violations automatically): load a real webfont stylesheet/@font-face in editable/ (NEVER raw Arial/Georgia/Helvetica/Times!), match >= 50% of colors to data.portfolio.sampledColors, style EVERY checkbox/radio (appearance: none) & hide native number spinners, use ZERO decorative arrows (→/↗) inside buttons, ZERO circular <textPath> stamps, ZERO inner styled spans inside H1 (keep H1 single-color!), and provide concrete >= 18-char rationales in compositionProvenance & elementProvenance.\n' +
-      '- Zero Neuroslop Visual & Copy Tells: NO reflexive 50/50 split hero ("left H1 + button | right photo"), NO dark-charcoal+brass+serif or cream+black+bronze+thin-serif, NO "——— ALL CAPS" dash eyebrows, NO 3–4 identical bordered cards topped with thin line-art circle SVG icons, NO fake live telemetry (status dots or ticking local clocks), NO 3-col value strips under hero buttons, NO meaningless colored dots on tabs, NO thin 1px wireframe boxes around headings, NO defensive copy, NO invented micro-schedules, NO robotic auto-tags.\n' +
+      '# Independent Studio Designer (Full Live HTML Prototype, Strict Prototype Following, Zero Base-Model Slop)\nFIRST read skills/aesthetic-studio/playbook.md, skills/aesthetic-studio/SKILL.md, and skills/aesthetic-studio/foundations/ (anti-slop.md, composition-and-grids.md, domain-truth-and-copy.md, interaction-and-components.md).\n' +
+      '- Build a FULL, LIVE, INTERACTIVE HTML DESIGN PROTOTYPE in editable/index.html (NOT a 40-line 2-section postcard stub!): must contain >= 4 real sections (header, hero, main workspace/catalog, secondary process/info, structured footer), >= 3500 bytes of real HTML+CSS+JS, >= 5 real interactive controls with working handlers (zero dead buttons), and link cleanly for live browser review.\n' +
+      '- Follow the Harvested Prototypes Strictly — Suppress Base-Model Style Priors (programmatically enforced by forge!):\n' +
+      '  * >= 85% of BOTH d.colors AND actual #hex colors in your CSS MUST come verbatim from data.portfolio.sampledColors (no sneaking invented pastel rainbows or default palettes into CSS!).\n' +
+      '  * Load real web fonts in editable/ (NEVER raw Arial/Georgia/Helvetica/Times!).\n' +
+      '  * Document >= 4 screens in compositionProvenance (observedInSource >= 30 chars -> appliedHere >= 30 chars -> baseModelReflexRejected >= 20 chars) and >= 8 components in elementProvenance (observedInSource >= 30 chars -> appliedInCode >= 30 chars -> rationale >= 25 chars). Never cite unrelated screenshots post-hoc!\n' +
+      '- Hard-Blocked Neuroslop Tells: ZERO flat code-drawn cartoon SVG mascots/clipart, ZERO decorative arrows (→/↗) in buttons, ZERO circular <textPath> stamps, ZERO multi-color inner spans in H1, ZERO raw OS checkboxes/number spinners, ZERO reflexive 50/50 split hero, ZERO fake live status dots/clocks, ZERO bordered icon-on-top card grids, ZERO defensive copy or invented micro-schedules.\n' +
       '- Render editable/ into toolkit, screen (1440×900), mobile (390×844 in a FRESH Playwright page!), and secondary after document.fonts.ready; visually inspect every PNG and verify zero overflow. Return schema-valid JSON only.',
     jury:
-      '# Independent Design Reviewer (Playbook Craft, Composition Provenance & Zero Neuroslop)\nFIRST read skills/aesthetic-studio/playbook.md and skills/aesthetic-studio/foundations/ (anti-slop.md, composition-and-grids.md, domain-truth-and-copy.md). Inspect all 4 anonymous views per option, data.portfolio (>= 10 visual inspirations + social post images), and objective diagnostics.\n' +
-      '- Reject ANY neuroslop tell: default 50/50 split hero ("left H1 + button | right photo"), dark-charcoal+brass+serif, "——— ALL CAPS" eyebrows, decorative arrows (→/↗) inside buttons, rows of bordered cards with thin line-art circle SVG icons, stamped tiny geometric logo icons, fake live clocks or status-dot pills, circular SVG text stamps, last-words colored H1s, 3-col value strips under hero buttons, meaningless colored category dots, wireframe heading boxes, raw Arial/Georgia fonts, defensive copy, invented micro-trivia, or robotic auto-tags.\n' +
-      '- Verify BOTH Screen-by-Screen Composition Provenance AND Element-by-Element Provenance trace cleanly to data.portfolio without cloning any single site. Put showstoppers in blockingDefects; put minor polish in refinements. Return schema-valid JSON only.',
+      '# Independent Design Reviewer (Prototype Fidelity, Live HTML Depth & Zero Base-Model Slop)\nFIRST read skills/aesthetic-studio/playbook.md and skills/aesthetic-studio/foundations/ (anti-slop.md, composition-and-grids.md, domain-truth-and-copy.md). Inspect all 4 anonymous views per option, data.portfolio (>= 10 inspirations + social post images), and objective diagnostics.\n' +
+      '- Audit Prototype Fidelity vs Base-Model Habits: verify that each design ACTUALLY follows the harvested prototypes cited in its compositionProvenance and elementProvenance (reject fake post-hoc citations where an author cites a dark car photo for a sky-blue button, or falls back on Duolingo cartoon mascots / generic rounded travel-postcard stubs!).\n' +
+      '- Audit Live HTML Prototype Completeness: verify real multi-section depth (not a 2-section stub with dead nav buttons) and clean presentation linking to live clickable editable/index.html alongside PNGs.\n' +
+      '- Reject ALL neuroslop tells (flat SVG cartoon mascots, invented colors outside portfolio, default 50/50 split hero, dark-charcoal+brass+serif, "——— ALL CAPS" eyebrows, decorative arrows in buttons, bordered icon-on-top cards, fake live clocks/status dots, raw Arial/Georgia, defensive copy, invented trivia). Return schema-valid JSON only.',
     build:
       '# Product Engineer\nBuild a complete, working v1.0 application that faithfully carries forward data.selected (its visual style, loaded typography, color relationships, spacing, and control craft).\n' +
       '- Implement every coreFlow and realView in data.product.appCompleteness with >= minRealItems realistic items, real client-side persistence across reloads, inline validation, empty/error states, data.refinements, and data.inferredImprovement.\n' +
@@ -1051,8 +1056,10 @@ function acceptFast(s, role, id, d, source, dest, actor, root, archive) {
         'Composition provenance for ' + cp.screen + ' must cite a valid portfolio inspiration ID',
       )
       assert(
-        cp.rationale.trim().length >= 18,
-        'Composition provenance rationale for ' + cp.screen + ' must explain why it fits this product (>= 18 chars)',
+        cp.observedInSource.trim().length >= 30 &&
+          cp.appliedHere.trim().length >= 30 &&
+          cp.baseModelReflexRejected.trim().length >= 20,
+        'Composition provenance for ' + cp.screen + ' must detail observedInSource (>=30 chars), appliedHere (>=30 chars), and baseModelReflexRejected (>=20 chars)',
       )
     }
     for (const ep of pf.elementProvenance) {
@@ -1061,8 +1068,10 @@ function acceptFast(s, role, id, d, source, dest, actor, root, archive) {
         'Element provenance for ' + ep.element + ' must cite a valid portfolio inspiration ID',
       )
       assert(
-        ep.rationale.trim().length >= 18,
-        'Element provenance rationale for ' + ep.element + ' must explain the design choice (>= 18 chars)',
+        ep.observedInSource.trim().length >= 30 &&
+          ep.appliedInCode.trim().length >= 30 &&
+          ep.rationale.trim().length >= 25,
+        'Element provenance for ' + ep.element + ' must detail observedInSource (>=30 chars), appliedInCode (>=30 chars), and rationale (>=25 chars)',
       )
     }
     d.references.forEach((r, i) => {
@@ -1089,8 +1098,10 @@ function acceptFast(s, role, id, d, source, dest, actor, root, archive) {
           'Author compositionProvenance for ' + cp.screen + ' must cite a valid portfolio inspiration ID',
         )
         assert(
-          cp.rationale.trim().length >= 18,
-          'Author compositionProvenance rationale for ' + cp.screen + ' must be concrete (>= 18 chars)',
+          cp.observedInSource.trim().length >= 30 &&
+            cp.appliedHere.trim().length >= 30 &&
+            cp.baseModelReflexRejected.trim().length >= 20,
+          'Author compositionProvenance for ' + cp.screen + ' must detail observedInSource (>=30 chars), appliedHere (>=30 chars), and baseModelReflexRejected (>=20 chars)',
         )
       }
       for (const ep of d.elementProvenance || []) {
@@ -1099,18 +1110,23 @@ function acceptFast(s, role, id, d, source, dest, actor, root, archive) {
           'Author elementProvenance for ' + ep.element + ' must cite a valid portfolio inspiration ID',
         )
         assert(
-          ep.rationale.trim().length >= 18,
-          'Author elementProvenance rationale for ' + ep.element + ' must be concrete (>= 18 chars)',
+          ep.observedInSource.trim().length >= 30 &&
+            ep.appliedInCode.trim().length >= 30 &&
+            ep.rationale.trim().length >= 25,
+          'Author elementProvenance for ' + ep.element + ' must detail observedInSource (>=30 chars), appliedInCode (>=30 chars), and rationale (>=25 chars)',
         )
       }
       const sampledHexes = new Set(
         s.field.portfolio.sampledColors.map((c) => c.hex.toLowerCase()),
       )
+      const allowedExtras = new Set(['#ffffff', '#000000'])
       const usedHexes = Object.values(d.colors || {}).map((h) => h.toLowerCase())
-      const matched = usedHexes.filter((h) => sampledHexes.has(h)).length
+      const matched = usedHexes.filter(
+        (h) => sampledHexes.has(h) || allowedExtras.has(h),
+      ).length
       assert(
-        matched >= Math.ceil(usedHexes.length * 0.5),
-        'Author colors must come from portfolio.sampledColors (at least 50% exact sampled hex matches)',
+        matched >= Math.ceil(usedHexes.length * 0.85),
+        'Author d.colors must strictly come from portfolio.sampledColors (>= 85% exact sampled hex matches; do not invent extra base-model colors)',
       )
     }
     for (const name of ['screen', 'mobile', 'secondary', 'toolkit'])
@@ -1144,6 +1160,37 @@ function acceptFast(s, role, id, d, source, dest, actor, root, archive) {
     assert(
       sourceScan.hasLoadedFont && sourceScan.unloadedSystemFonts.length === 0,
       'Editable design must load real web fonts (Google Fonts / Fontshare / @font-face) and avoid raw Arial/Georgia fallbacks',
+    )
+    assert(
+      sourceScan.totalSourceBytes >= 3500 &&
+        sourceScan.sectionCount >= 4 &&
+        sourceScan.productDepth.interactiveControls >= 5,
+      'Editable HTML design is too shallow (' +
+        sourceScan.totalSourceBytes +
+        ' bytes, ' +
+        sourceScan.sectionCount +
+        ' landmarks, ' +
+        sourceScan.productDepth.interactiveControls +
+        ' controls): build a complete live interactive HTML prototype (>= 3500 bytes, >= 4 sections/landmarks, >= 5 interactive controls)',
+    )
+    if (s.field?.portfolio && sourceScan.cssHexColors.length >= 3) {
+      const sampledHexes = new Set(
+        s.field.portfolio.sampledColors.map((c) => c.hex.toLowerCase()),
+      )
+      const allowedExtras = new Set(['#ffffff', '#000000'])
+      const cssMatched = sourceScan.cssHexColors.filter(
+        (h) => sampledHexes.has(h) || allowedExtras.has(h),
+      ).length
+      assert(
+        cssMatched >= Math.ceil(sourceScan.cssHexColors.length * 0.8),
+        'Editable CSS uses invented hex colors outside portfolio.sampledColors (' +
+          sourceScan.cssHexColors.filter((h) => !sampledHexes.has(h) && !allowedExtras.has(h)).join(', ') +
+          '); use exact pixel-sampled colors from portfolio.sampledColors',
+      )
+    }
+    assert(
+      sourceScan.cartoonSvgClipart.length === 0,
+      'Remove flat unlit code-drawn SVG cartoon mascots/clipart: ' + sourceScan.cartoonSvgClipart.join('; '),
     )
     assert(
       sourceScan.unstyledFormControls.length === 0,
