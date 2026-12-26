@@ -8,7 +8,7 @@ const mod = '../plugins/appforge/lib/'
 const { start, load, packet, submit, pack } = require(mod + 'session')
 const { exportBoards, contrastFast, sameWireframe } = require(mod + 'studio')
 const { inspect, scanSource } = require(mod + 'inspect')
-const { search } = require(mod + 'lab')
+const { search, references } = require(mod + 'lab')
 const { files: manifestOf, hash } = require(mod + 'files')
 
 function sandbox(t) {
@@ -202,7 +202,55 @@ function discoverPayload() {
   }
 }
 
-function researchPayload() {
+function makePortfolio(dir) {
+  const pfDir = path.join(dir, 'portfolio')
+  const fragDir = path.join(pfDir, 'fragments')
+  fs.mkdirSync(fragDir, { recursive: true })
+  fs.writeFileSync(
+    path.join(pfDir, 'index.html'),
+    '<!doctype html><html><head><title>Visual Portfolio</title></head><body><h1>10 Real Inspirations</h1><p>Sampled colors, matched fonts, screen composition provenance, and element-by-element justification table.</p></body></html>',
+  )
+  drawPng(pfDir, 'portfolio.png', { width: 420, height: 260, kind: 'studio', seed: 31 })
+  const inspirations = Array.from({ length: 10 }, (_, i) => {
+    const num = String(i + 1).padStart(2, '0')
+    const fname = `insp-${num}.png`
+    drawPng(fragDir, fname, { width: 420, height: 280, kind: i % 2 ? 'dark-studio' : 'studio', seed: 1 + i })
+    return {
+      id: `insp-${num}`,
+      source: `https://example.design/post-${num}`,
+      image: `portfolio/fragments/${fname}`,
+      take: `Concrete ingredient #${num}`,
+      doNotCopy: `Do not clone layout #${num}`,
+    }
+  })
+  return {
+    index: 'portfolio/index.html',
+    screenshot: 'portfolio/portfolio.png',
+    inspirations,
+    sampledColors: [
+      { hex: '#ffffff', role: 'ground', sourceId: 'insp-01' },
+      { hex: '#f3f5fc', role: 'surface', sourceId: 'insp-02' },
+      { hex: '#0f172a', role: 'ink', sourceId: 'insp-03' },
+      { hex: '#1d4ed8', role: 'primary', sourceId: 'insp-04' },
+      { hex: '#ff7a00', role: 'accent', sourceId: 'insp-05' },
+    ],
+    typography: { display: 'Onest SemiBold', body: 'Onest Regular', sourceIds: ['insp-03', 'insp-04'] },
+    compositionProvenance: [
+      { screen: 'Hero', composition: 'Centered masthead + strip below', sourceId: 'insp-06', rationale: 'Avoids default text-left/photo-right split' },
+      { screen: 'Workspace', composition: 'Asymmetric 62/38 table + sticky calculator', sourceId: 'insp-08', rationale: 'Live recalculation beside rows' },
+      { screen: 'Footer', composition: '3-column utility anchor', sourceId: 'insp-10', rationale: 'Clear practical info' },
+    ],
+    elementProvenance: [
+      { element: 'Colors', sourceId: 'insp-01', rationale: 'Pixel-sampled from harvested posts' },
+      { element: 'Fonts', sourceId: 'insp-03', rationale: 'Matched to harvested grotesk specimens' },
+      { element: 'Header', sourceId: 'insp-05', rationale: 'Calm 3-zone top bar' },
+      { element: 'Buttons', sourceId: 'insp-07', rationale: 'High-contrast solid + neutral pair' },
+      { element: 'Rows', sourceId: 'insp-09', rationale: 'Clean 1px hairline list' },
+    ],
+  }
+}
+
+function researchPayload(dir) {
   return {
     categoryDefault:
       'Generic fintech hero with navy gradient, stock 3D coins, and 3 identical bordered feature cards.',
@@ -212,6 +260,7 @@ function researchPayload() {
       journey: 'stress',
       test: 'Clicking the scenario button reduces the highlighted crypto units and shows loss impact.',
     },
+    portfolio: makePortfolio(dir),
     references: [
       {
         id: 'ref-a',
@@ -279,6 +328,18 @@ function authorPayload(
       body: 'Onest Regular 16px/1.45',
       scaleRule: 'Display 52px / Structural 20px / Meta 13px with tabular-nums',
     },
+    compositionProvenance: [
+      { screen: 'Hero', composition: 'Centered masthead + strip below', sourceId: 'insp-06', rationale: 'Avoids default text-left/photo-right split' },
+      { screen: 'Workspace', composition: 'Asymmetric 62/38 table + sticky calculator', sourceId: 'insp-08', rationale: 'Live recalculation beside rows' },
+      { screen: 'Footer', composition: '3-column utility anchor', sourceId: 'insp-10', rationale: 'Clear practical info' },
+    ],
+    elementProvenance: [
+      { element: 'Colors', sourceId: 'insp-01', rationale: 'Pixel-sampled from harvested posts' },
+      { element: 'Fonts', sourceId: 'insp-03', rationale: 'Matched to harvested grotesk specimens' },
+      { element: 'Header', sourceId: 'insp-05', rationale: 'Calm 3-zone top bar' },
+      { element: 'Buttons', sourceId: 'insp-07', rationale: 'High-contrast solid + neutral pair' },
+      { element: 'Rows', sourceId: 'insp-09', rationale: 'Clean 1px hairline list' },
+    ],
     antiSlopCheck: {
       avoidedCliche: 'Zero dark sidebar, zero cream-serif stack, zero flat clipart cards',
       swapLabelTest: 'Fanned optical risk units tie directly to portfolio composition',
@@ -311,26 +372,15 @@ test('fast studio mode is default for web products, while games keep quick mode'
   )
 })
 
-test('upgraded inspect-board detects purple-glow slop, dark-sidebar shell, and modern techniques are searchable', (t) => {
+test('inspect-board stays objective without taste bans, clone detection works, and timeless foundations are searchable', (t) => {
   const dir = sandbox(t)
   const purple = drawPng(dir, 'purple.png', { kind: 'purple-slop' })
-  const pOut = inspect(purple)
-  assert(pOut.findings.some((f) => f.pattern === 'purple-glow-slop'))
-  assert.equal(pOut.slopScore.level, 'watch')
-
-  const sidebar = drawPng(dir, 'sidebar.png', { kind: 'dark-sidebar' })
-  const sOut = inspect(sidebar)
-  assert(sOut.findings.some((f) => f.pattern === 'dark-sidebar-shell'))
+  assert.equal(inspect(purple).slopScore.level, 'clean')
 
   const beige = drawPng(dir, 'beige.png', { kind: 'warm-beige' })
-  const bOut = inspect(beige)
-  assert(bOut.findings.some((f) => f.pattern === 'warm-beige-ground'))
+  assert.equal(inspect(beige).slopScore.level, 'clean')
 
-  const cobaltLime = drawPng(dir, 'cobalt-lime.png', { kind: 'cobalt-lime' })
-  const clOut = inspect(cobaltLime)
-  assert(clOut.findings.some((f) => f.pattern === 'cobalt-lime-cliche'))
-
-  // Polarity-invariant structure overlap catches dark-blue vs white clones of the same 3-band split-hero
+  // Polarity-invariant structure overlap still catches clones of the same 3-band layout
   const cloneDark = drawPng(dir, 'clone-dark.png', { kind: 'clone-dark' })
   const cloneLight = drawPng(dir, 'clone-light.png', { kind: 'clone-light' })
   const clonePair = contrastFast(
@@ -342,37 +392,47 @@ test('upgraded inspect-board detects purple-glow slop, dark-sidebar shell, and m
   assert.equal(clonePair.investigate, true)
   assert(clonePair.narrow.structureOverlap >= 0.84)
 
-  // Static scanner catches tiny <svg> icon beside wordmark & 2-col split-hero violation
+  // Objective scanner flags raw system fallback fonts when no webfont is loaded
   const badSrc = path.join(dir, 'bad-src')
   fs.mkdirSync(badSrc, { recursive: true })
   fs.writeFileSync(
     path.join(badSrc, 'index.html'),
-    `<style>.hero{display:grid;grid-template-columns:1fr 1.2fr}</style><header><a class="logo"><svg width="20" height="20"></svg><span>Brand</span></a></header>`,
+    `<style>body{font-family:Arial,Helvetica,sans-serif}</style><main><h1>Studio</h1></main>`,
   )
-  const scan = scanSource(badSrc, 'Exchange app', {
-    archetype: 'monumental-poster',
-    brandMarkStyle: 'pure-wordmark',
-  })
-  assert(scan.brandIconStamps.length >= 1)
-  assert(scan.splitHeroViolations.length >= 1)
+  const scan = scanSource(badSrc, 'Exchange app')
+  assert(scan.unloadedSystemFonts.length >= 1)
 
-  const clean = drawPng(dir, 'studio.png', { kind: 'studio' })
-  const cOut = inspect(clean)
-  assert.equal(cOut.slopScore.level, 'clean')
+  const goodSrc = path.join(dir, 'good-src')
+  fs.mkdirSync(goodSrc, { recursive: true })
+  fs.writeFileSync(
+    path.join(goodSrc, 'index.html'),
+    `<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter&display=swap"><style>body{font-family:Inter,sans-serif}input[type=checkbox]{appearance:none}input[type=number]::-webkit-inner-spin-button{-webkit-appearance:none}</style><main><h1>Studio</h1><input type="checkbox"><input type="number"></main>`,
+  )
+  const goodScan = scanSource(goodSrc, 'Exchange app')
+  assert.equal(goodScan.unloadedSystemFonts.length, 0)
+  assert.equal(goodScan.unstyledFormControls.length, 0)
+
+  const rawForm = path.join(dir, 'raw-form')
+  fs.mkdirSync(rawForm, { recursive: true })
+  fs.writeFileSync(
+    path.join(rawForm, 'index.html'),
+    `<main><input type="checkbox"><input type="number"></main>`,
+  )
+  assert.equal(scanSource(rawForm, 'Exchange app').unstyledFormControls.length, 2)
 
   assert(
-    search('pure wordmark typography anti slop icon').some(
-      (x) => x.id === 'pure-wordmark-identity',
+    search('live style research pinterest twitter cosmos').some(
+      (x) => x.id === 'live-style-research',
     ),
   )
   assert(
-    search('break split hero full bleed monumental').some(
-      (x) => x.id === 'break-split-hero-grid',
+    search('typography bringhurst butterick tabular').some(
+      (x) => x.id === 'typography-foundations',
     ),
   )
   assert(
-    search('beyond beige saturated poster ground').some(
-      (x) => x.id === 'beyond-beige-grounds',
+    search('color theory albers itten oklch').some(
+      (x) => x.id === 'color-theory-foundations',
     ),
   )
 })
@@ -415,22 +475,20 @@ test('fast studio recognizes a recolored race layout and checks the phone indepe
   assert(sameWireframe({ ...pair, edgeOverlap: 0.56, narrow: { structureOverlap: 0.9 } }))
 })
 
-test('inspect registration identity, heading punctuation and action icons without flagging navigation', (t) => {
+test('scanSource stays free of arbitrary style bans and flags only objective production stubs', (t) => {
   const dir = sandbox(t)
   fs.writeFileSync(path.join(dir, 'index.html'), [
     '<div class="brand"><img src="logo.png"><span>Волна</span></div>',
-    '<h1>Волна<span>.</span></h1><i></i><h2>Готово</h2>',
-    '<button>Подать заявку<svg><use href="#arrow"/></svg></button>',
-    '<button>Отправить <span>↗</span></button>',
-    '<button class="next">Next →</button><button>→</button>',
-    '<h2>A.B.</h2><h2>42,195 км</h2>',
+    '<h1>Волна<span>.</span></h1><h2>Готово</h2>',
+    '<button>Подать заявку</button>',
+    '<script>alert("stub"); // TODO: implement</script>',
   ].join(''))
-  const scan = scanSource(dir, '', { brandMarkStyle: 'integrated-monogram' })
-  assert.equal(scan.brandIconStamps.length, 1)
-  assert.equal(scan.decorativeArrows.length, 2)
-  assert.equal(scan.headingDots.length, 1)
+  const scan = scanSource(dir, '', { production: true })
+  assert.equal(scan.brandIconStamps.length, 0)
+  assert.equal(scan.decorativeArrows.length, 0)
+  assert.equal(scan.headingDots.length, 0)
   assert.equal(scan.displayItalics.length, 0)
-  assert.equal(scanSource(dir, '', { fixedMark: true, brandMarkStyle: 'pure-wordmark' }).brandIconStamps.length, 0)
+  assert(scan.stubs.length >= 2)
 })
 
 test('fast mode end-to-end: 1-pass authors, jury refinements forwarded without redraw, direct build and immediate completion', async (t) => {
@@ -445,62 +503,53 @@ test('fast mode end-to-end: 1-pass authors, jury refinements forwarded without r
   start(root, 'Investment portfolio stress-test landing page', { rounds: 2 })
   assert.equal(load(root).stage, 'discover')
 
-  // 1. discover rejects identical compositionArchetypes across worldSeeds
+  // 1. discover rejects identical movements across worldSeeds
   const dupLayout = discoverPayload()
-  dupLayout.worldSeeds[1].compositionArchetype = dupLayout.worldSeeds[0].compositionArchetype
+  dupLayout.worldSeeds[1].movement = dupLayout.worldSeeds[0].movement
   assert.throws(
     () => submit(root, 'discover', writeJson(dir, 'bad-discover.json', dupLayout), 'coord'),
-    /compositionArchetypes/,
+    /distinct creative direction/,
   )
   let st = submit(root, 'discover', writeJson(dir, 'discover.json', discoverPayload()), 'coord')
   assert.equal(st.stage, 'research')
 
-  // 2. research -> parallel author-1 & author-2 (skips editor, aesthetic, identity, maker!)
-  st = submit(root, 'research', writeJson(dir, 'research.json', researchPayload()), 'researcher')
+  // 2. research rejects missing portfolio or <10 inspirations, then accepts valid 10+ portfolio
+  const noPortfolio = researchPayload(dir)
+  delete noPortfolio.portfolio
+  assert.throws(
+    () => submit(root, 'research', writeJson(dir, 'bad-research.json', noPortfolio), 'researcher'),
+    /portfolio/,
+  )
+  const shortPortfolio = researchPayload(dir)
+  shortPortfolio.portfolio.inspirations = shortPortfolio.portfolio.inspirations.slice(0, 3)
+  assert.throws(
+    () => submit(root, 'research', writeJson(dir, 'short-research.json', shortPortfolio), 'researcher'),
+    /fewer than 10|at least 10/,
+  )
+  st = submit(root, 'research', writeJson(dir, 'research.json', researchPayload(dir)), 'researcher')
   assert.equal(st.stage, 'author')
   assert.deepEqual(st.pending, ['author-1', 'author-2'])
 
-  // Pack verifies compact task.json works cleanly
+  // Pack verifies compact task.json works cleanly and forwards portfolio to authors
   const packed = pack(root, path.join(dir, 'packed-authors'))
-  assert(packed['author-1'].task < 10000)
+  assert(packed['author-1'].task < 16000)
   const task = JSON.parse(fs.readFileSync(path.join(dir, 'packed-authors/author-1/task.json')))
   assert.deepEqual(task.data.product.content, discoverPayload().content)
   assert.equal(packet(root, 'author-1').data.product.worldSeeds, undefined)
+  assert.equal(packet(root, 'author-1').data.portfolio.inspirations.length, 10)
 
-  // 3. parallel 1-pass authors: hard gates reject display italics and demo disclaimers
+  // 3. parallel 1-pass authors: rejects invented colors not sampled from portfolio
   const a1Dir = makeAuthorFiles(dir, 'a1', 'studio')
   const a2Dir = makeAuthorFiles(dir, 'a2', 'dark-studio')
   fs.writeFileSync(
     path.join(a1Dir, 'editable', 'index.html'),
-    '<!doctype html><html><body><h1>Say it in <em>chocolate.</em></h1></body></html>',
-  )
-  assert.throws(
-    () =>
-      submit(
-        root,
-        'author-1',
-        writeJson(a1Dir, 'response.json', authorPayload('Glass Studio', 'Optical Studio / Physical Refraction', 'full-bleed-immersion', 'crisp-white')),
-        'artist-1',
-      ),
-    /Display italic/,
-  )
-  fs.writeFileSync(
-    path.join(a1Dir, 'editable', 'index.html'),
-    '<!doctype html><html><body><h1>Glass Studio</h1><footer>Concept shop · Assortments and prices are illustrative</footer></body></html>',
-  )
-  assert.throws(
-    () =>
-      submit(
-        root,
-        'author-1',
-        writeJson(a1Dir, 'response.json', authorPayload('Glass Studio', 'Optical Studio / Physical Refraction', 'full-bleed-immersion', 'crisp-white')),
-        'artist-1',
-      ),
-    /Demo\/prototype/,
-  )
-  fs.writeFileSync(
-    path.join(a1Dir, 'editable', 'index.html'),
     '<!doctype html><html><body><h1>Glass Studio</h1></body></html>',
+  )
+  const badColorAuthor = authorPayload('Glass Studio', 'Optical Studio / Physical Refraction', 'full-bleed-immersion', 'crisp-white', 'pure-wordmark')
+  badColorAuthor.colors = { ground: '#112233', surface: '#223344', ink: '#334455', primary: '#445566', accent: '#556677' }
+  assert.throws(
+    () => submit(root, 'author-1', writeJson(a1Dir, 'bad-colors.json', badColorAuthor), 'artist-1'),
+    /portfolio\.sampledColors/,
   )
   submit(
     root,
@@ -707,7 +756,7 @@ test('fast mode caps pre-choice automatic retries to 1 round and supports design
 
   start(root, 'Editorial design only', { scope: 'design', manual: true, rounds: 4 })
   submit(root, 'discover', writeJson(dir, 'd.json', discoverPayload()), 'coord')
-  submit(root, 'research', writeJson(dir, 'r.json', researchPayload()), 'researcher')
+  submit(root, 'research', writeJson(dir, 'r.json', researchPayload(dir)), 'researcher')
 
   const a1Dir = makeAuthorFiles(dir, 'd1', 'studio')
   const a2Dir = makeAuthorFiles(dir, 'd2', 'dark-studio')
@@ -789,4 +838,45 @@ test('fast mode caps pre-choice automatic retries to 1 round and supports design
   assert.equal(exp.stage, 'design-ready')
   assert(fs.existsSync(path.join(dir, 'exported', 'system.json')))
   assert(fs.existsSync(path.join(dir, 'exported', 'screen.png')))
+})
+
+test('scanSource checks production demo copy objectively and references returns live-research guidance', (t) => {
+  const dir = sandbox(t)
+  const bad = path.join(dir, 'bad')
+  fs.mkdirSync(bad, { recursive: true })
+  fs.writeFileSync(
+    path.join(bad, 'index.html'),
+    `<!doctype html><html><body>
+      <h1>Daily practice</h1>
+      <footer>Concept shop · Demo only</footer>
+    </body></html>`,
+  )
+  const badScan = scanSource(bad, 'Build a habit tracker', { production: true })
+  assert(badScan.demoCopy.length >= 1, 'Expected production demo disclaimer to be flagged')
+
+  const styleHits = search('live style research twitter pinterest cosmos')
+  assert(
+    styleHits.some((k) => k.id === 'live-style-research'),
+    'Expected live-style-research in knowledge search',
+  )
+  const productHits = search('live product research components workflows mobbin')
+  assert(
+    productHits.some((k) => k.id === 'live-product-research'),
+    'Expected live-product-research in knowledge search',
+  )
+  const compHits = search('composition grid gestalt tufte muller-brockmann')
+  assert(
+    compHits.some((k) => k.id === 'composition-and-grids'),
+    'Expected composition-and-grids in knowledge search',
+  )
+  const interactionHits = search('interaction buttons controls norman krug refactoring ui')
+  assert(
+    interactionHits.some((k) => k.id === 'interaction-and-components'),
+    'Expected interaction-and-components in knowledge search',
+  )
+
+  const refOut = references('editorial')
+  assert.equal(refOut.mode, 'live-research')
+  assert(refOut.guidance.includes('skills/aesthetic-studio/research/style-research.md'))
+  assert(refOut.guidance.includes('skills/aesthetic-studio/research/product-research.md'))
 })

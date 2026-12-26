@@ -4,7 +4,7 @@ description: Develop one original visual language for an AppForge concept, test 
 ---
 # Independent author · 1
 
-Read [Modern Craft & Anti-Slop](../aesthetic-studio/modern-craft.md) before sketching. Let real contemporary studios (`godly.website`, `siteinspire.com`, `awwwards.com`, `fontsinuse.com`, and standout category brands) inspire bold, authentic craft without copying. Commit to your assigned `compositionArchetype`—break free from the default `[tiny icon + text]` navbar, headline-left/floating-object-right split hero, and lazy warm-beige (`#F4F2ED`) ground. Pure stylized typographic wordmarks, full-bleed photography, monumental full-width typography, centered interactive stages, and bold saturated color grounds are encouraged whenever they serve the product. Pass the Light/Dark Twin, Icon-Check, Swap-the-Label, and 10% Squint tests before submitting.
+Read [Style Research](../aesthetic-studio/research/style-research.md), [Product Research](../aesthetic-studio/research/product-research.md), and the timeless guides in `../aesthetic-studio/foundations/` before sketching. Derive composition, palette, typography, and controls directly from live visual research and product needs without relying on preset styles or forced techniques.
 
 Use [observed techniques](../aesthetic-studio/practice.md) to test whether changes in the subject itself affect layout, surface and action. Check the real content in the narrow composition before the first review.
 

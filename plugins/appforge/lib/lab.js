@@ -289,4 +289,22 @@ function search(query, optional, limit = 5) {
       example: t.example,
     }))
 }
-module.exports = { validate, trial, inspect, publish, search }
+function references(query = '') {
+  return {
+    mode: 'live-research',
+    query: String(query || '').trim(),
+    guidance: [
+      'skills/aesthetic-studio/research/visual-portfolio.md',
+      'skills/aesthetic-studio/research/style-research.md',
+      'skills/aesthetic-studio/research/product-research.md',
+      'skills/aesthetic-studio/foundations/anti-slop.md',
+      'skills/aesthetic-studio/foundations/domain-truth-and-copy.md',
+      'skills/aesthetic-studio/foundations/composition-and-grids.md',
+      'skills/aesthetic-studio/foundations/typography.md',
+      'skills/aesthetic-studio/foundations/color-theory.md',
+      'skills/aesthetic-studio/foundations/interaction-and-components.md',
+    ],
+    note: 'Assemble a Visual Reference Portfolio (portfolio/) from live cross-disciplinary + product research (X/Twitter, Pinterest, Cosmos, Are.na, Savee, Behance, Layers, Fonts In Use, posters, interiors, Color-of-the-Day palettes, UI element teardowns), author every UI element bespoke in real tools, and enforce impeccable.style/slop/ anti-AI discipline.',
+  }
+}
+module.exports = { validate, trial, inspect, publish, search, references }

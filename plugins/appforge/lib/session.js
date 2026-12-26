@@ -11,7 +11,7 @@ const {
   hash,
   snapshot,
   withImages,
-  png,
+  evidencePng: png,
 } = require('./files')
 const { checkLive, live } = require('./contracts')
 const visual = require('./visual')
@@ -151,6 +151,7 @@ function load(root) {
     prev = hash(JSON.stringify(e))
   }
   assert((s.head || '') === prev, 'Incomplete journal')
+  if (isFast(s) && s.stage === 'jury') restoreFastBallot(s)
   return s
 }
 function status(s) {
@@ -209,6 +210,21 @@ const archetypeBlueprints = {
     'Use edge-to-edge fields whose size and meaning change with the task. Avoid the conventional copy-and-image split and spanning navbar.',
   'architectural-grid':
     'Let task priorities determine unequal spans and shared alignments. Vary density and reading order across breakpoints. Avoid a collection of identical panels.',
+  'multi-pane-workstation':
+    'Arrange interdependent work areas around the primary task. Let a change in one area visibly update the others. Choose a domain-specific graphic as the working surface and reflow controls into focused mobile views.',
+  'spatial-inspector-canvas':
+    'Make a manipulable scene the primary workspace. Anchor controls to selected objects, reveal details on demand and preserve spatial context across modes and phone layouts.',
+}
+// Ballot labels are randomized on every redraw. The slot-keyed rework
+// record retains the original correction even in older saved sessions.
+function anonymousPriorDefects(s) {
+  const defects = {}
+  for (const [label, slotId] of Object.entries(s.ballot)) {
+    const correction = s.rework?.[slotId]?.correction
+    if (typeof correction === 'string' && correction.trim())
+      defects[label] = correction
+  }
+  return defects
 }
 function fastPacket(root, id, s) {
   const role = roleOf(id)
@@ -241,6 +257,7 @@ function fastPacket(root, id, s) {
     context.inferredImprovement = s.field.inferredImprovement
     context.editorial = s.discovery.editorial
     context.references = s.field.references
+    if (s.field.portfolio) context.portfolio = s.field.portfolio
     if (s.rework?.[id]) context.revision = s.rework[id]
     context.tools = s.resources
   } else if (role === 'jury') {
@@ -250,7 +267,11 @@ function fastPacket(root, id, s) {
     context.inspection = s.inspection
     context.categoryDefault = s.field?.categoryDefault
     context.inferredImprovement = s.field?.inferredImprovement
-    if (s.priorDefects) context.priorDefects = s.priorDefects
+    if (s.field?.portfolio) context.portfolio = s.field.portfolio
+    if (s.priorDefects) {
+      const defects = anonymousPriorDefects(s)
+      if (Object.keys(defects).length) context.priorDefects = defects
+    }
   } else if (role === 'build') {
     context.selected = s.selected
     if (s.explicitChoice) context.userChoice = s.explicitChoice
@@ -272,37 +293,37 @@ function fastPacket(root, id, s) {
   }
   const fastPrompt = {
     discover:
-      '# Fast Studio Architect\nRead skills/aesthetic-studio/modern-craft.md. Define the product purpose, journeys, surfaces, targets, and appCompleteness (a FULL standalone v1.0 application with >= 3 complete coreFlows, >= 3 realViews/drawers/routes, >= 5 realistic items/records, and real persistence—NEVER a 1-page demo or concept mockup!). Generate at least ' +
+      '# Product Architect\nDefine the product purpose, users, journeys, surfaces, targets, and appCompleteness for a real, complete v1.0 product. Propose at least ' +
       s.directions +
-      ' worldSeeds. Specify different entry actions, focal subjects, reading orders and mobile arrangements in signatureObject. Keep event facts and required fields identical in content. Derive color from subject evidence, never from a preset hue list. Use distinct worldSeeds with DIFFERENT compositionArchetypes (strictly from the 6 non-split-hero enum values!) and DIFFERENT groundModes (never warm-beige!), varied brandMarkStyles (prefer pure stylized typographic wordmarks or full-width mastheads over tiny icon+text pairs), and compact editorial decisions. Return schema-valid JSON only.',
+      ' genuinely distinct creative directions in worldSeeds (free-form, never restricted to preset archetypes or palettes) and compact editorial decisions. Return schema-valid JSON only.',
     research:
-      '# Lean Domain & Contemporary Design Researcher\nWork quickly and ground ideas in real shipped examples. Inspect 2+ real contemporary websites/brands in this domain or design showcases (godly.website, siteinspire.com, awwwards.com, fontsinuse.com) to observe authentic wordmark restraint, bold photography/color grounds, and non-split-hero compositions without copying. Name the categoryDefault (generic AI-slop shell or split-hero cliché to reject), propose 1 high-impact inferredImprovement tied to a journey ID, and give each studio author a distinct creative angle. Return schema-valid JSON only.',
+      '# Live 10+ Inspiration Portfolio (with Social Post Images) & Domain Truth Researcher\nRead skills/aesthetic-studio/research/visual-portfolio.md, style-research.md, product-research.md, and foundations/ (anti-slop.md, composition-and-grids.md, domain-truth-and-copy.md). Assemble a REAL Visual Portfolio (portfolio/) with AT LEAST 10 harvested inspirations (#01–#10+):\n' +
+      '1. Harvest >= 10 Real Inspirations INCLUDING Actual Images from Designer Social Posts: fetch real designer posts on X/Twitter (attaching actual downloaded post images into portfolio/social-posts/) plus live galleries (savee, cosmos, are.na, curated.design, layers.to, siteinspire, minimal.gallery, godly, fontsinuse, typewolf, navbar.gallery, footer.design) and live domain sites. Save >= 10 distinct local image files, pixel-sample exact hex colors (sampledColors), match real fonts, and document explicit doNotCopy boundaries.\n' +
+      '2. Screen-by-Screen Composition & Element Provenance: document where every screen/section composition comes from and why it fits this product (never default to a reflexive "left text + 2 buttons | right photo" hero), plus exact source & rationale for every UI element (colors, fonts, header/menu, buttons, filters/inputs, list rows, photography, footer).\n' +
+      '3. Domain Truth & Authentic Media: fact-check terminology, pricing consistency, and secondary-item safety/allergens (zero defensive copy, zero invented micro-schedules, zero robotic auto-tags). Curate verified real photography into portfolio/media/.\n' +
+      'Assemble portfolio/index.html + portfolio/portfolio.png and return schema-valid JSON including portfolio (enforced programmatically by forge check/send).',
     author:
-      '# Independent Studio Designer (1-Pass)\nRead skills/aesthetic-studio/modern-craft.md. Treat these principles as creative springboards—and obey every hard anti-slop gate (enforced programmatically at submission!):\n' +
-      '- HARD GATE 1 (FOLLOW data.layoutBlueprint STRICTLY): Follow the spatial relationships in data.layoutBlueprint. Invent the proportions and first action for this product. Preserve product.content. NEVER produce the cliché [top navbar] + [left H1/CTA | right illustration] + [divider + 3-row table] layout—2-column split heroes contradicting your archetype are rejected automatically!\n' +
-      '- HARD GATE 2 (NO DISPLAY ITALICS): Never use italic/oblique styling on display headlines or H1/H2 (unless the user brief explicitly requested italics). Keep headings crisp and upright.\n' +
-      '- HARD GATE 3 (NO DEMO/CONCEPT COPY): Design a real, authentic shipped product—NEVER write "Concept shop", "Illustrative prices", "Demo only", "Placeholder", or "Coming soon" anywhere.\n' +
-      '- HARD GATE 4 (OBEY brandMarkStyle — NO TINY ICON + NAME STAMPING): Follow data.worldSeed.brandMarkStyle strictly. Use one identity gesture. Avoid pairing an icon and a name, repeating the title as a logo, terminal dot ornaments, arrow suffixes on action buttons, duplicated badges and generic helper slogans. Preserve supplied marks.\n' +
-      '- HARD GATE 5 (NO CLICHÉ PALETTES): Avoid lazy warm/blush beige (#F4F2ED / #F8F5F4), purple-glow dark slate, AND cobalt-blue + acid-lime green clichés. Cite the actual origin of the dominant color and accent in your thesis. Avoid default dark/lime or white/royal-blue pairs.\n' +
-      '- Real Studio Craft: Build editable HTML/CSS (loaded web fonts, real lighting/refraction, Canvas/WebGL/Three.js, Blender 3D, or bold authorized photography) inside editable/ and render 4 distinct crisp PNGs: screen (desktop), mobile (portrait reflow, width < height), secondary (real multi-step app view/flow), and toolkit (wordmark/identity + type scale + controls in rest/hover/pressed/focus states + material detail). Run forge.js inspect-board screen.png before submitting. Return schema-valid JSON only.',
+      '# Independent Studio Designer (10+ Inspiration Synthesis, Zero AI Tells, Full Provenance)\nRead skills/aesthetic-studio/SKILL.md and skills/aesthetic-studio/foundations/ (anti-slop.md, composition-and-grids.md, domain-truth-and-copy.md, interaction-and-components.md).\n' +
+      '- Strict Provenance: pixel-sampled colors MUST come from data.portfolio.sampledColors (never invented defaults!), fonts MUST match data.portfolio.typography, and BOTH compositionProvenance (every screen/section layout) and elementProvenance (buttons, menu, inputs, rows, photos, footer) MUST trace to real inspiration IDs in data.portfolio.inspirations.\n' +
+      '- Zero Subtle AI Tells: NO reflexive "left text + 2 buttons | right photo" split hero, NO fake live-status dot pills, NO circular curved-text SVG stamps, NO color-highlighted last words in H1/H2, NO 3-column value strips under hero buttons, NO meaningless colored dots on category tabs, NO thin 1px wireframe boxes around headings, NO dark-sidebar+cream or cream+black+bronze+thin-serif, NO 01–04 hairlines, NO mono ALL-CAPS · dot, NO decorative mono prices.\n' +
+      '- Factual Copy & Bespoke Controls: zero defensive phrasing, zero invented micro-schedules, zero robotic auto-tags, verified secondary-item safety/allergens, 100% custom appearance: none checkboxes & hidden number spinners.\n' +
+      '- Keep editable sources in editable/, render toolkit, screen (desktop), mobile (portrait), and secondary, inspect every PNG visually, and run forge.js inspect-board screen.png. Return schema-valid JSON only.',
     jury:
-      '# Blind Creative Director Jury\nRead skills/aesthetic-studio/modern-craft.md. Inspect the 4 anonymous views per option (screen, toolkit, mobile, secondary) plus diagnostics and inspection anti-slop signals.\n' +
-      '- Compare every pair with color mentally removed. In layoutDiversityEvidence describe relative positions of identity, title, first action, visual, repeated controls and their mobile order. Check details for reused CTA shapes, arrows, decorative periods, brand lockups, slogans, badges and palette defaults. Compare the same user task, including event facts.\n' +
-      '- Judge 5 pillars: layoutDiversityPassed (CRITICAL: fail immediately if A and B share the same split-hero/top-bar wireframe or high coarseLayout+colorOverlap!), antiSlopPassed (reject display italics, warm/blush beige defaults, purple-glow glass, cream+dark-rail+flat-clipart, demo/concept disclaimers, or tiny-icon stamping), craftCohesion (authentic, original modern studio craft), taskClarity (desktop + mobile), and distinctPremises.\n' +
-      '- ANTI-LOOP RULE: Put ONLY true showstoppers in blockingDefects. Put minor copy/spacing polish in refinements (forwarded to build, never triggering a redraw). If priorDefects is present, verify those fixes instead of inventing new nitpicks. Return schema-valid JSON only.',
+      '# Independent Design Reviewer (10+ Provenance, Composition Rationale, Zero AI Tells & Domain Truth)\nRead skills/aesthetic-studio/foundations/ (anti-slop.md, composition-and-grids.md, domain-truth-and-copy.md). Inspect all 4 anonymous views per option, data.portfolio (>= 10 inspirations + social post images), and objective diagnostics (unstyledFormControls, unloadedSystemFonts).\n' +
+      '- Verify BOTH Screen-by-Screen Composition Provenance (reject unmotivated default "left text / right photo" heroes) AND Element-by-Element Provenance (colors, fonts, header, buttons, filters, rows, photos, footer trace back to data.portfolio without cloning any single site).\n' +
+      '- Reject ALL subtle AI visual & copy tells (fake status dots, circular SVG text stamps, last-words colored H1s, 3-col value strips under hero buttons, meaningless colored category dots, thin wireframe heading boxes, defensive phrasing, invented micro-trivia, robotic auto-tags, factual errors).\n' +
+      '- Put true showstoppers in blockingDefects; put minor polish in refinements. Return schema-valid JSON only.',
     build:
-      '# Fast Studio Production Engineer\nBuild a COMPLETE, REAL, SHIPPABLE v1.0 APPLICATION—NEVER a 1-screen demo, landing-page mockup, or clickable prototype!\n' +
-      '- Keep action labels free of arrow suffixes, headings free of decorative dots, and identity free of default icon/name pairs.\n' +
-      '- Preserve data.selected craft (compositionArchetype, groundMode, brandTreatment, loaded typography with ZERO display italics, bespoke controls, and real visual polish).\n' +
-      '- Implement EVERY coreFlow and realView in data.product.appCompleteness with >= minRealItems realistic items, real client-side persistence across page reloads (e.g., localStorage + URL/view routing), real form validation, empty/error states, search/filtering/editing, data.refinements, and data.inferredImprovement.\n' +
-      '- ZERO demo/concept/illustrative disclaimers, ZERO alert() calls, ZERO dead href="#" links, ZERO TODO stubs (enforced programmatically!).\n' +
-      '- Run forge.js probe on the final build at desktop and mobile widths testing >= 3 distinct asserted interactive flows (including state persistence/reload) with zero errors, overflow, or clipping. Return schema-valid JSON only.',
+      '# Product Engineer\nBuild a complete, working v1.0 application that faithfully carries forward data.selected (its visual style, loaded typography, color relationships, spacing, and control craft).\n' +
+      '- Implement every coreFlow and realView in data.product.appCompleteness with >= minRealItems realistic items, real client-side persistence across reloads, inline validation, empty/error states, data.refinements, and data.inferredImprovement.\n' +
+      '- Keep production code clean (no demo/placeholder disclaimers unless requested, no alert(), no TODO stubs).\n' +
+      '- Run forge.js probe at desktop and mobile widths testing >= 3 distinct asserted interactive flows (including persistence across reload) with zero errors, overflow, or clipping. Return schema-valid JSON only.',
     art:
-      '# Visual Craft & Anti-Slop Reviewer\nRead skills/aesthetic-studio/modern-craft.md. Compare live desktop, mobile, structure, and quiet captures in data.visual against data.selected.\n' +
-      '- Verify fidelity (selected compositionArchetype, groundMode, brandTreatment, and upright typography survived into live code), craftCohesion (original studio craft intact, no downgrade to generic buttons/cards, no display italics, no demo disclaimers), and antiSlopPassed. Accept cleanly when faithful; revise only on real visual regressions. Return schema-valid JSON only.',
+      '# Visual Fidelity & Craft Reviewer\nRead skills/aesthetic-studio/foundations/. Compare live desktop, mobile, structure, and quiet captures in data.visual against data.selected.\n' +
+      '- Verify fidelity (selected layout, loaded typography, color relationships, and control craft survived faithfully into live code) and craft cohesion. Accept cleanly when faithful; revise only on real visual regressions. Return schema-valid JSON only.',
     technical:
-      '# Production QA & Completeness Reviewer\nVerify that the delivered product is a COMPLETE v1.0 APPLICATION (productionComplete: true)—NOT a shallow demo or static prototype:\n' +
-      '- Check probe report digest, zero runtime/overflow/clipping errors, >= 3 distinct tested interactive flows at desktop and mobile widths, real data depth (>= minRealItems), real state persistence across reload, keyboard focus & touch usability, error/empty recovery, zero dead controls or demo/concept disclaimers, and verified data.inferredImprovement. Accept cleanly when complete; revise on concrete defects. Return schema-valid JSON only.',
+      '# Production QA & Completeness Reviewer\nVerify that the delivered product is complete and working (productionComplete: true):\n' +
+      '- Check probe report digest, zero runtime/overflow/clipping errors, >= 3 distinct tested interactive flows at desktop and mobile widths, real data depth (>= minRealItems), state persistence across reload, keyboard focus & touch usability, error/empty recovery, and verified data.inferredImprovement. Return schema-valid JSON only.',
   }[role]
   return {
     version: 1,
@@ -310,6 +331,7 @@ function fastPacket(root, id, s) {
     role,
     tools: {
       search: ['node', path.join(base, 'forge.js'), 'search', 'YOUR OWN QUERY'],
+      references: ['node', path.join(base, 'forge.js'), 'references', 'YOUR OWN QUERY'],
       directory: base,
     },
     instructions:
@@ -660,6 +682,58 @@ function conceptViews(s, id, c) {
     ...pair,
   ]
 }
+// Older fast sessions may predate either viewport's diversity measurements.
+// Preserve source and SVG findings that cannot be reconstructed from a PNG.
+function hasBoardMeasurements(board) {
+  return board?.width > 0 && board.height > 0 &&
+    typeof board.visualRichness?.sterilePlainCanvas === 'boolean' &&
+    typeof board.layoutSkeleton?.isTopbarTableInspector === 'boolean'
+}
+function restoreBoardInspection(previous, file) {
+  if (hasBoardMeasurements(previous)) return previous
+
+  const measured = inspect(file)
+  return {
+    ...measured,
+    ...previous,
+    width: measured.width,
+    height: measured.height,
+    visualRichness: measured.visualRichness,
+    layoutSkeleton: measured.layoutSkeleton,
+  }
+}
+// Upgrade derived diagnostics in memory only. The next successful submission
+// persists them without rewriting archived evidence or reshuffling the ballot.
+function restoreFastBallot(s) {
+  const links = s.ballot
+  const views = s.publicViews
+  const labels = Object.keys(links)
+  assert(
+    digest(path.dirname(Object.values(views)[0][0])) === s.blindHash,
+    'Ballot changed',
+  )
+  if (!labels.every((label) => links[label].startsWith('author-'))) return
+
+  const complete = (inspection) => hasBoardMeasurements(inspection) &&
+    hasBoardMeasurements(inspection.mobile)
+  const boardsReady = labels.every((label) =>
+    complete(s.inspection?.[label]) && complete(s.concepts[links[label]].inspection),
+  )
+  const pairsReady = Array.isArray(s.similarity) &&
+    s.similarity.length === labels.length * (labels.length - 1) / 2 &&
+    s.similarity.every((pair) =>
+      Array.isArray(pair.reasons) && Array.isArray(pair.narrow?.reasons),
+    )
+  if (boardsReady && pairsReady) return
+
+  // Older runs may retain the source or SVG review only in the public copy.
+  for (const label of labels) {
+    const concept = s.concepts[links[label]]
+    const saved = s.inspection?.[label]
+    if (saved) concept.inspection = { ...saved, ...concept.inspection }
+  }
+  withImages(() => diagnoseBallot(s, links, views))
+}
 function ballot(root, s, choices) {
   const pool = Object.entries(choices),
     links = {},
@@ -682,8 +756,39 @@ function ballot(root, s, choices) {
       return file
     })
   }
+  diagnoseBallot(s, links, views)
+  s.ballot = links
+  s.publicViews = views
+  if (isFast(s) && s.priorDefects)
+    s.priorDefects = anonymousPriorDefects(s)
+  if (s.visual && links.A.startsWith('author-')) {
+    s.looks = visual.firstLook(
+      s,
+      path.join(root, 'blind', key),
+      s.preview === 'quick' ? stripped : undefined,
+    )
+    next(s, s.preview === 'quick' ? 'jury' : 'critic')
+  } else next(s, 'jury')
+  s.blindHash = digest(path.join(root, 'blind', key))
+}
+function diagnoseBallot(s, links, views) {
   s.similarity = []
   const labels = Object.keys(views)
+  // Reuse measured boards for every pair while keeping author identities private.
+  const profiles = {}
+  if (isFast(s) && links.A.startsWith('author-')) {
+    for (const label of labels) {
+      const concept = s.concepts[links[label]]
+      const screen = restoreBoardInspection(concept.inspection, views[label][0])
+      screen.mobile = restoreBoardInspection(screen.mobile, views[label][2])
+      concept.inspection = screen
+      profiles[label] = {
+        screen,
+        mobile: screen.mobile,
+        compositionArchetype: concept.designConcept?.compositionArchetype,
+      }
+    }
+  }
   for (let i = 0; i < labels.length; i++)
     for (let j = i + 1; j < labels.length; j++) {
       const a = labels[i],
@@ -692,7 +797,7 @@ function ballot(root, s, choices) {
         a,
         b,
         ...(isFast(s) && links[a].startsWith('author-')
-          ? studio.contrastFast(views[a], views[b])
+          ? studio.contrastFast(views[a], views[b], profiles[a], profiles[b])
           : s.studio && links[a].startsWith('author-')
             ? studio.contrast(views[a], views[b])
             : similarity(features(views[a][0]), features(views[b][0]))),
@@ -729,17 +834,6 @@ function ballot(root, s, choices) {
         s.concepts[id].inspection,
       ]),
     )
-  s.ballot = links
-  s.publicViews = views
-  if (s.visual && links.A.startsWith('author-')) {
-    s.looks = visual.firstLook(
-      s,
-      path.join(root, 'blind', key),
-      s.preview === 'quick' ? stripped : undefined,
-    )
-    next(s, s.preview === 'quick' ? 'jury' : 'critic')
-  } else next(s, 'jury')
-  s.blindHash = digest(path.join(root, 'blind', key))
 }
 function choose(s, id) {
   assert(Object.hasOwn(s.concepts, id), 'Unknown author')
@@ -812,14 +906,8 @@ function admit(s, candidate) {
   if (s.round < s.rounds) next(s, 'edit')
   else next(s, 'complete', [])
 }
-function checkVisualDefaults(scan) {
-  const issues = [
-    ...scan.brandIconStamps,
-    ...scan.splitHeroViolations,
-    ...scan.decorativeArrows,
-    ...scan.headingDots,
-  ]
-  assert(!issues.length, 'Revise the following design defaults: ' + issues.join(' | '))
+function checkVisualDefaults() {
+  // No arbitrary taste bans; visual craft is grounded in live research and foundations.
 }
 function fastProposalDigest(d) {
   return hash(
@@ -847,21 +935,8 @@ function acceptFast(s, role, id, d, source, dest, actor, root, archive) {
     )
     assert(
       d.worldSeeds.length >= s.directions &&
-        distinct(d.worldSeeds.map((w) => w.movement.trim().toLowerCase())) &&
-        distinct(
-          d.worldSeeds.map((w) => w.compositionArchetype.trim().toLowerCase()),
-        ) &&
-        distinct(d.worldSeeds.map((w) => w.groundMode.trim().toLowerCase())) &&
-        distinct(d.worldSeeds.map((w) => w.brandMarkStyle.trim().toLowerCase())),
-      'Provide distinct contemporary movements, compositionArchetypes, groundModes and brandMarkStyles for each direction',
-    )
-    assert(
-      d.worldSeeds.some((w) =>
-        ['pure-wordmark', 'oversized-masthead', 'corner-typographic-index'].includes(
-          w.brandMarkStyle,
-        ),
-      ),
-      'Include at least one wordmark-only / masthead brandMarkStyle (no icon beside brand name)',
+        distinct(d.worldSeeds.map((w) => w.movement.trim().toLowerCase())),
+      'Provide a distinct creative direction (movement) for each option',
     )
     s.discovery = d
     write(path.join(dest, 'PRODUCT_UNDERSTANDING.json'), d)
@@ -880,6 +955,70 @@ function acceptFast(s, role, id, d, source, dest, actor, root, archive) {
       ids(s).includes(d.inferredImprovement.journey),
       'Tie inferredImprovement to an actual journey ID',
     )
+    // Hard programmatic enforcement of the 10+ Inspiration Visual Portfolio
+    const pf = d.portfolio
+    assert(pf && typeof pf === 'object', 'Visual portfolio is required')
+    const indexPath = inside(source, pf.index)
+    assert(
+      /\.html?$/i.test(indexPath) &&
+        fs.existsSync(indexPath) &&
+        fs.statSync(indexPath).size >= 200,
+      'Supply a real portfolio HTML page (portfolio/index.html, >= 200 bytes)',
+    )
+    pf.index = archive(pf.index, 'portfolio-index.html', false)
+    pf.screenshot = archive(pf.screenshot, 'portfolio.png', true)
+    assert(
+      pf.inspirations.length >= 10,
+      'Portfolio requires at least 10 real harvested inspirations',
+    )
+    assert(
+      distinct(pf.inspirations.map((item) => item.id.trim())),
+      'Duplicate portfolio inspiration ID',
+    )
+    const inspIds = new Set(pf.inspirations.map((item) => item.id.trim()))
+    const imgExts = /\.(png|jpe?g|webp)$/i
+    const seenImgs = new Set()
+    pf.inspirations.forEach((item, i) => {
+      const imgFile = inside(source, item.image)
+      assert(
+        imgExts.test(imgFile) &&
+          fs.existsSync(imgFile) &&
+          fs.statSync(imgFile).size > 100,
+        'Portfolio inspiration ' + item.id + ' must point to an existing local image file',
+      )
+      const imgHash = hash(fs.readFileSync(imgFile))
+      assert(
+        !seenImgs.has(imgHash),
+        'Portfolio inspiration ' + item.id + ' duplicates another inspiration image',
+      )
+      seenImgs.add(imgHash)
+      const ext = path.extname(imgFile).toLowerCase()
+      item.image = archive(
+        item.image,
+        'portfolio-inspiration-' + String(i + 1).padStart(2, '0') + ext,
+        ext === '.png',
+      )
+    })
+    for (const sw of pf.sampledColors)
+      assert(
+        inspIds.has(sw.sourceId),
+        'Sampled color ' + sw.hex + ' must cite a valid portfolio inspiration ID',
+      )
+    for (const sid of pf.typography.sourceIds)
+      assert(
+        inspIds.has(sid),
+        'Portfolio typography must cite valid portfolio inspiration IDs',
+      )
+    for (const cp of pf.compositionProvenance)
+      assert(
+        inspIds.has(cp.sourceId),
+        'Composition provenance for ' + cp.screen + ' must cite a valid portfolio inspiration ID',
+      )
+    for (const ep of pf.elementProvenance)
+      assert(
+        inspIds.has(ep.sourceId),
+        'Element provenance for ' + ep.element + ' must cite a valid portfolio inspiration ID',
+      )
     d.references.forEach((r, i) => {
       if (r.image) r.image = archive(r.image, 'reference-' + i + '.png', true)
     })
@@ -888,6 +1027,30 @@ function acceptFast(s, role, id, d, source, dest, actor, root, archive) {
     return begin(s)
   }
   if (role === 'author') {
+    if (s.field?.portfolio) {
+      const inspIds = new Set(
+        s.field.portfolio.inspirations.map((item) => item.id.trim()),
+      )
+      for (const cp of d.compositionProvenance || [])
+        assert(
+          inspIds.has(cp.sourceId),
+          'Author compositionProvenance for ' + cp.screen + ' must cite a valid portfolio inspiration ID',
+        )
+      for (const ep of d.elementProvenance || [])
+        assert(
+          inspIds.has(ep.sourceId),
+          'Author elementProvenance for ' + ep.element + ' must cite a valid portfolio inspiration ID',
+        )
+      const sampledHexes = new Set(
+        s.field.portfolio.sampledColors.map((c) => c.hex.toLowerCase()),
+      )
+      const usedHexes = Object.values(d.colors || {}).map((h) => h.toLowerCase())
+      const matched = usedHexes.filter((h) => sampledHexes.has(h)).length
+      assert(
+        matched >= Math.ceil(usedHexes.length * 0.5),
+        'Author colors must come from portfolio.sampledColors (at least 50% exact sampled hex matches)',
+      )
+    }
     for (const name of ['screen', 'mobile', 'secondary', 'toolkit'])
       d[name] = archive(d[name], name + '.png', true)
     const sig = (f) => hash(png(f).data)
@@ -904,61 +1067,18 @@ function acceptFast(s, role, id, d, source, dest, actor, root, archive) {
     const slotIdx = Number(id.split('-')[1]) - 1
     const assignedSeed =
       s.discovery.worldSeeds[slotIdx % s.discovery.worldSeeds.length]
-    assert(
-      d.designConcept.compositionArchetype === assignedSeed.compositionArchetype,
-      'Honor your assigned worldSeed.compositionArchetype (' +
-        assignedSeed.compositionArchetype +
-        ') instead of substituting another layout',
-    )
-    assert(
-      d.designConcept.brandMarkStyle === assignedSeed.brandMarkStyle,
-      'Honor your assigned worldSeed.brandMarkStyle (' +
-        assignedSeed.brandMarkStyle +
-        ')',
-    )
-    assert(
-      d.designConcept.groundMode === assignedSeed.groundMode,
-      'Honor the assigned groundMode (' + assignedSeed.groundMode + ')',
-    )
     d.inspection = inspect(d.screen, svg)
+    const mobile = inspect(d.mobile)
+    d.inspection.mobile = {
+      width: mobile.width,
+      height: mobile.height,
+      visualRichness: mobile.visualRichness,
+      layoutSkeleton: mobile.layoutSkeleton,
+      findings: mobile.findings,
+    }
     delete d.screenSvg
-    if (d.inspection.defaultCombination && !d.intentionalDefault)
-      assert(
-        false,
-        'Default AI-slop visual combination detected (cream + dark rail + flat shell). Recompose around the actual subject or justify intentionalDefault.',
-      )
-    if (
-      d.inspection.findings.some((f) => f.pattern === 'cobalt-lime-cliche') &&
-      !d.intentionalDefault
-    )
-      assert(
-        false,
-        'Cliché cobalt-blue + acid-lime green palette detected. Choose a sophisticated, domain-authentic palette.',
-      )
-    const sourceScan = scanSource(d.editable, s.brief, {
-      archetype: assignedSeed.compositionArchetype,
-      brandMarkStyle: assignedSeed.brandMarkStyle,
-      fixedMark: s.fixedMark,
-    })
+    const sourceScan = scanSource(d.editable, s.brief)
     d.inspection.sourceScan = sourceScan
-    const hasSvgItalic = d.inspection.findings.some(
-      (f) => f.pattern === 'italic-serif-display',
-    )
-    if ((hasSvgItalic || sourceScan.displayItalics.length) && !d.intentionalDefault)
-      assert(
-        false,
-        'Display italic typography detected (' +
-          (sourceScan.displayItalics[0] || 'italic-serif-display') +
-          '). Remove prestige italics from display headings and re-render.',
-      )
-    checkVisualDefaults(sourceScan)
-    if (sourceScan.demoCopy.length)
-      assert(
-        false,
-        'Demo/prototype disclaimer copy detected (' +
-          sourceScan.demoCopy[0] +
-          '). Design a complete, real product without "Concept shop" or "Illustrative prices" footnotes.',
-      )
     if (s.rework?.[id])
       assert(
         fastProposalDigest(d) !== s.rework[id].digest,
@@ -1016,7 +1136,14 @@ function acceptFast(s, role, id, d, source, dest, actor, root, archive) {
         warnings[slotId] = msg
       }
     }
-    const similarPairs = s.similarity.filter(studio.sameWireframe)
+    // Preserve genuine clone detection only. Never punish calm neutral grounds.
+    const requiresRepair = (frame) => Boolean(frame?.reasons?.length)
+    const similarPairs = s.similarity.filter((pair) => {
+      const left = s.inspection?.[pair.a]
+      const right = s.inspection?.[pair.b]
+      return studio.sameWireframe(pair) || requiresRepair(pair, left, right) ||
+        requiresRepair(pair.narrow, left?.mobile, right?.mobile)
+    })
     // A reviewer can spot clones beyond the pixel heuristics. For a known pair
     // repair a member of that pair even when a third candidate also failed.
     if (!similarPairs.length && !failed.length &&
@@ -1032,7 +1159,12 @@ function acceptFast(s, role, id, d, source, dest, actor, root, archive) {
         : 'structureOverlap=' + pair.structureOverlap +
           ', polarityInvariantLayout=' + pair.polarityInvariantLayout +
           ', mobile structureOverlap=' + pair.narrow?.structureOverlap
-      const correction = 'Repeated composition (' + reason +
+      const evidence = [
+        reason,
+        ...(pair.reasons || []).map((item) => 'desktop ' + item),
+        ...(pair.narrow?.reasons || []).map((item) => 'mobile ' + item),
+      ]
+      const correction = 'Repeated composition (' + evidence.join(', ') +
         '). Change the first action, placement of the main subject, and mobile reading order.'
       if (prior) prior[2] += '\n' + correction
       else failed.push([s.ballot[redraw], redraw, correction])
@@ -1043,11 +1175,10 @@ function acceptFast(s, role, id, d, source, dest, actor, root, archive) {
       s.preChoiceRetries = (s.preChoiceRetries || 0) + 1
       s.round++
       s.rework = {}
-      s.priorDefects = {}
-      const tasks = failed.map(([slotId, label, msg]) => {
-        s.priorDefects[label] = msg
+      const tasks = failed.map(([slotId, , msg]) => {
         s.rework[slotId] = {
           correction: msg,
+          inspection: s.concepts[slotId].inspection,
           previous: s.concepts[slotId].screen,
           ...(s.concepts[slotId].editable
             ? { editable: s.concepts[slotId].editable }
@@ -1057,6 +1188,9 @@ function acceptFast(s, role, id, d, source, dest, actor, root, archive) {
         delete s.concepts[slotId]
         return slotId
       })
+      // Keep the legacy label-keyed snapshot for persisted session readers.
+      // Rebuild it from the authoritative slot corrections after reshuffling.
+      s.priorDefects = anonymousPriorDefects(s)
       return next(s, 'author', tasks)
     }
     if ((!s.manual && similarPairs.length) ||
@@ -1102,12 +1236,6 @@ function acceptFast(s, role, id, d, source, dest, actor, root, archive) {
       'Unfinished prototype stub found in product build (' +
         prodScan.stubs[0] +
         '). Replace alert()/TODO/empty handlers with complete working functionality.',
-    )
-    assert(
-      !prodScan.displayItalics.length,
-      'Display italic typography found in product build (' +
-        prodScan.displayItalics[0] +
-        '). Keep display headings upright.',
     )
     const comp = s.discovery.appCompleteness
     assert(
@@ -2136,6 +2264,7 @@ function submit(root, id, file, actor, mode) {
           for (const targetId of targets) {
             s.rework[targetId] = {
               correction: actor.trim(),
+              inspection: s.concepts[targetId].inspection,
               previous: s.concepts[targetId].screen,
               ...(s.concepts[targetId].editable
                 ? { editable: s.concepts[targetId].editable }

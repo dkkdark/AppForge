@@ -1,8 +1,8 @@
-const { png, assert, read, inside, hash } = require('./files')
+const { diagnosticPng, evidencePng, assert, read, inside, hash } = require('./files')
 const path = require('node:path'),
   fs = require('node:fs')
 function signature(file) {
-  const { width: w, height: h, data } = png(file)
+  const { width: w, height: h, data } = diagnosticPng(file)
   const bins = {},
     cells = Array(36).fill(0),
     counts = Array(36).fill(0)
@@ -85,6 +85,7 @@ function compare(left, right) {
       state = report.states[0],
       image = inside(path.dirname(file), state.file)
     assert(hash(fs.readFileSync(image)) === state.digest, 'Evidence changed')
+    evidencePng(image)
     return {
       pixels: signature(image),
       tags: state.boxes.map((b) => b.tag),

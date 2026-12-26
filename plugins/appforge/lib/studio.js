@@ -1,8 +1,9 @@
 const fs = require('node:fs'),
   path = require('node:path')
 const { PNG } = require('pngjs')
-const { assert, png, hash, write } = require('./files')
-const { signature, similarity } = require('./signals')
+const { assert, evidencePng: png, diagnosticPng, hash, write, withImages } = require('./files')
+const { signature, similarity, compare } = require('./signals')
+const { computeVisualRichness, detectLayoutSkeleton } = require('./inspect')
 const { sample } = require('./atelier')
 const { layers } = require('./contracts')
 const fingerprint = (image) => hash(png(image).data)
@@ -123,8 +124,8 @@ function boards(s, id, d, archive) {
 }
 // Compare the distribution of edges on a stripped layout. A reversed ground
 // or a flat palette change should not conceal an otherwise identical hierarchy.
-function edges(file, noiseFloor = 0) {
-  const { width: w, height: h, data } = png(file)
+function edges(file, noiseFloor = 0, allowEmpty = false) {
+  const { width: w, height: h, data } = allowEmpty ? diagnosticPng(file) : png(file)
   const bins = Array(12 * 12).fill(0)
   const gray = (i) =>
     ((data[i] * 0.213 + data[i + 1] * 0.715 + data[i + 2] * 0.072) *
@@ -141,7 +142,9 @@ function edges(file, noiseFloor = 0) {
         Math.max(0, Math.min(96, gradient) - noiseFloor)
     }
   const total = bins.reduce((a, b) => a + b, 0)
-  if (!total && noiseFloor) return edges(file)
+  if (!total && noiseFloor) return edges(file, 0, allowEmpty)
+  // An edge-free preview still has measurable ground and color evidence.
+  if (!total && allowEmpty) return bins
   assert(total > 0, 'Missing structure')
   return bins.map((n) => n / total)
 }
@@ -211,12 +214,74 @@ function colProfile(bins) {
     for (let x = 0; x < 12; x++) cols[x] += bins[y * 12 + x]
   return cols
 }
+// Pair diagnostics need only the bitmap measurements. Use the same analysis
+// functions as inspectBoard without requiring separate evidence admission.
+function boardProfile(file) {
+  const image = diagnosticPng(file)
+  return {
+    width: image.width,
+    height: image.height,
+    visualRichness: computeVisualRichness(image),
+    layoutSkeleton: detectLayoutSkeleton(image),
+  }
+}
+
+// Flag only genuine visual/layout convergence (near-identical clones).
+// Never penalize calm neutral grounds, minimal layouts, or valid style choices.
+function diversityReasons(left, right, metrics) {
+  const reasons = []
+  if (metrics.colorOverlap >= 0.85 && metrics.coarseLayout >= 0.92)
+    reasons.push('high-color-and-layout-convergence')
+  return reasons
+}
+
+// Evaluate one viewport at a time. Never include private paths or pixel profiles in the result.
+function evaluateVariantDiversity(variants) {
+  assert(Array.isArray(variants), 'Supply an array of variants')
+  return withImages(() => evaluateViewport(variants))
+}
+
+function evaluateViewport(variants) {
+  const ids = new Set()
+  const boards = variants.map(({ id, image }) => {
+    assert(typeof id === 'string' && id.trim() && !ids.has(id), 'Supply unique nonempty variant IDs')
+    ids.add(id)
+    assert(typeof image === 'string' && path.isAbsolute(image) && image.endsWith('.png'),
+      'Supply an absolute PNG path for each variant')
+    return boardProfile(image)
+  })
+  const pairs = []
+  for (let i = 0; i < variants.length; i++) {
+    for (let j = i + 1; j < variants.length; j++) {
+      const a = variants[i]
+      const b = variants[j]
+      const metrics = compare(a.image, b.image)
+      const reasons = diversityReasons(boards[i], boards[j], metrics,
+        a.compositionArchetype, b.compositionArchetype)
+      pairs.push({
+        a: a.id, b: b.id,
+        colorOverlap: metrics.colorOverlap,
+        coarseLayout: metrics.coarseLayout,
+        investigate: reasons.length > 0,
+        reasons,
+      })
+    }
+  }
+  return {
+    investigate: pairs.some((pair) => pair.investigate),
+    pairs,
+    variants: boards.map(({ visualRichness, layoutSkeleton }, i) => ({
+      id: variants[i].id, visualRichness, layoutSkeleton,
+    })),
+  }
+}
+
 function frameStructure(first, second) {
   // Film grain and fabric texture otherwise fill every bin equally and
   // produce high correlations even for disjoint page layouts.
   const noiseFloor = 16
-  const left = edges(first, noiseFloor)
-  const right = edges(second, noiseFloor)
+  const left = edges(first, noiseFloor, true)
+  const right = edges(second, noiseFloor, true)
   const edgeOverlap = left.reduce((v, n, i) => v + Math.min(n, right[i]), 0)
   const edgeCosine = cosine(left, right)
   const rowCorr = cosine(rowProfile(left), rowProfile(right))
@@ -244,10 +309,23 @@ function sameWireframe(row) {
   )
 }
 
-function contrastFast(a, b) {
-  const desktop = frameStructure(a[0], b[0])
-  const narrow = frameStructure(a[2], b[2])
-  narrow.investigate = narrow.investigate || narrow.structureOverlap >= 0.84
+function frameDiagnostics(first, second, metrics, left, right, firstType, secondType) {
+  const reasons = diversityReasons(
+    left || boardProfile(first), right || boardProfile(second), metrics, firstType, secondType,
+  )
+  return { ...metrics, reasons, investigate: metrics.investigate || reasons.length > 0 }
+}
+
+function contrastFast(a, b, left = {}, right = {}) {
+  const desktop = frameDiagnostics(
+    a[0], b[0], frameStructure(a[0], b[0]), left.screen, right.screen,
+    left.compositionArchetype, right.compositionArchetype,
+  )
+  const narrow = frameDiagnostics(
+    a[2], b[2], frameStructure(a[2], b[2]), left.mobile, right.mobile,
+    left.compositionArchetype, right.compositionArchetype,
+  )
+  narrow.investigate ||= narrow.structureOverlap >= 0.84
   const pair = { ...desktop, narrow }
   pair.investigate = desktop.investigate || narrow.investigate ||
     sameWireframe(pair) || desktop.edgeOverlap >= 0.78
@@ -259,8 +337,8 @@ function contrast(a, b) {
   const layout = +left
     .reduce((v, n, i) => v + Math.min(n, right[i]), 0)
     .toFixed(3)
-  const desktop = similarity(signature(a[0]), signature(b[0]))
-  const small = similarity(signature(a[2]), signature(b[2]))
+  const desktop = frameDiagnostics(a[0], b[0], similarity(signature(a[0]), signature(b[0])))
+  const small = frameDiagnostics(a[2], b[2], similarity(signature(a[2]), signature(b[2])))
   return {
     ...desktop,
     narrow: small,
@@ -378,6 +456,7 @@ function exportBoards(s, dest) {
   return { stage: s.stage, folder: path.resolve(dest), implementation: false }
 }
 module.exports = {
+  evaluateVariantDiversity,
   edges,
   imprint,
   overlap,

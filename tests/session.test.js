@@ -1047,15 +1047,11 @@ test('board diagnostics keep evidence separate from aesthetic judgement', (t) =>
   const screen = path.join(folder, draw(folder, 'screen', 4))
   fs.writeFileSync(
     source,
-    '<svg><text font-size="68" font-family="Georgia" font-style="italic" letter-spacing="-4">Test</text><text font-size="14">01</text><text font-size="14">02</text></svg>',
+    '<svg><text font-size="68" font-family="Georgia" font-style="italic" letter-spacing="-4">Test</text><text font-size="9">tiny</text></svg>',
   )
   assert.deepEqual(
     inspect(screen, source).findings.map((x) => x.pattern),
-    [
-      'italic-serif-display',
-      'extreme-negative-tracking',
-      'numbered-section-labels',
-    ],
+    ['tiny-text'],
   )
   assert.deepEqual(inspect(screen).findings, [])
 })
@@ -1162,7 +1158,7 @@ test('design package exports original drawing pairs and omits private sources', 
   assert(report.includes('supplied:art'))
 })
 
-test('inspection sees inherited SVG italics and ignores upright overrides', (t) => {
+test('inspection counts inherited SVG text sizes objectively without banning italics', (t) => {
   const { folder } = setup(t)
   const file = path.join(folder, draw(folder, 'screen', 3))
   const svg = path.join(folder, 'drawing.svg')
@@ -1175,10 +1171,7 @@ test('inspection sees inherited SVG italics and ignores upright overrides', (t) 
   )
   const out = require('../plugins/appforge/lib/inspect').inspect(file, svg)
   assert.equal(out.explicitTextRows, 4)
-  assert.deepEqual(
-    out.findings[0].evidence.map((r) => r.label),
-    ['под вашу цель'],
-  )
+  assert.deepEqual(out.findings, [])
 })
 
 function reviewFixture(t, options = {}) {

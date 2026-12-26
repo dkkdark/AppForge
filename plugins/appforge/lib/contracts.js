@@ -426,28 +426,9 @@ function fastSchema(role, concept, editorial) {
   const each = (keys, spec) =>
     obj(Object.fromEntries(keys.map((k) => [k, spec])))
   const labels = editorial?.labels || []
-  const archetypeEnum = one(
-    'full-bleed-immersion',
-    'monumental-poster',
-    'centered-stage',
-    'chromatic-blocks',
-    'direct-catalog-shelf',
-    'architectural-grid',
-  )
-  const groundEnum = one(
-    'full-bleed-media',
-    'saturated-color',
-    'deep-dark',
-    'crisp-white',
-    'cool-neutral',
-  )
-  const brandMarkEnum = one(
-    'pure-wordmark',
-    'oversized-masthead',
-    'corner-typographic-index',
-    'emblem-only',
-    'integrated-monogram',
-  )
+  const archetypeEnum = text
+  const groundEnum = text
+  const brandMarkEnum = text
   if (role === 'discover') {
     const base = structuredClone(schemas.discover)
     Object.assign(base.properties, {
@@ -462,15 +443,22 @@ function fastSchema(role, concept, editorial) {
           ground: text,
           signatureObject: text,
           antiSlopAvoid: text,
-        }),
+          visualMedium: text,
+          motionProfile: text,
+        }, ['visualMedium', 'motionProfile']),
         2,
       ),
-      appCompleteness: obj({
-        coreFlows: list(text, 3),
-        realViews: list(text, 3),
-        minRealItems: { type: 'integer', minimum: 5 },
-        persistence: text,
-      }),
+      appCompleteness: obj(
+        {
+          coreFlows: list(text, 3),
+          realViews: list(text, 3),
+          minRealItems: { type: 'integer', minimum: 5 },
+          persistence: text,
+          branchingWorkflows: list(text, 2),
+          secondaryPanels: list(text, 2),
+        },
+        ['branchingWorkflows', 'secondaryPanels'],
+      ),
       editorial: list(
         obj({
           id: { type: 'string', pattern: '^[a-z][a-z0-9_-]{0,47}$' },
@@ -485,6 +473,17 @@ function fastSchema(role, concept, editorial) {
     return base
   }
   if (role === 'research') {
+    const provenanceScreen = obj({
+      screen: text,
+      composition: text,
+      sourceId: text,
+      rationale: text,
+    })
+    const provenanceElement = obj({
+      element: text,
+      sourceId: text,
+      rationale: text,
+    })
     return obj({
       categoryDefault: text,
       inferredImprovement: obj({
@@ -492,6 +491,35 @@ function fastSchema(role, concept, editorial) {
         decision: text,
         journey: text,
         test: text,
+      }),
+      portfolio: obj({
+        index: text,
+        screenshot: text,
+        inspirations: list(
+          obj({
+            id: text,
+            source: text,
+            image: text,
+            take: text,
+            doNotCopy: text,
+          }),
+          10,
+        ),
+        sampledColors: list(
+          obj({
+            hex: { type: 'string', pattern: '^#[a-fA-F0-9]{6}$' },
+            role: text,
+            sourceId: text,
+          }),
+          4,
+        ),
+        typography: obj({
+          display: text,
+          body: text,
+          sourceIds: list(text, 1),
+        }),
+        compositionProvenance: list(provenanceScreen, 3),
+        elementProvenance: list(provenanceElement, 5),
       }),
       references: list(
         obj(
@@ -528,7 +556,9 @@ function fastSchema(role, concept, editorial) {
           brandTreatment: text,
           focalCraft: text,
           distinctiveDetail: text,
-        }),
+          visualMedium: text,
+          motionProfile: text,
+        }, ['visualMedium', 'motionProfile']),
         signatureInteraction: text,
         colors: {
           ...map,
@@ -537,6 +567,23 @@ function fastSchema(role, concept, editorial) {
         typography: obj(
           { display: text, body: text, mono: text, scaleRule: text },
           ['mono'],
+        ),
+        compositionProvenance: list(
+          obj({
+            screen: text,
+            composition: text,
+            sourceId: text,
+            rationale: text,
+          }),
+          3,
+        ),
+        elementProvenance: list(
+          obj({
+            element: text,
+            sourceId: text,
+            rationale: text,
+          }),
+          5,
         ),
         antiSlopCheck: obj({
           avoidedCliche: text,

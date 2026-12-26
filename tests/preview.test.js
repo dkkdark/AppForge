@@ -34,7 +34,7 @@ function draw(dir, name, rail) {
   fs.writeFileSync(file, PNG.sync.write(im))
   return file
 }
-test('warm hues alone are advisory, a flat warm shell with a persistent dark rail needs review', (t) => {
+test('inspect stays objective and does not reject warm hues or sidebars as taste violations', (t) => {
   const dir = sandbox(t)
   const file = draw(dir, 'rail.png', true)
   const svg = path.join(dir, 'screen.svg')
@@ -43,19 +43,8 @@ test('warm hues alone are advisory, a flat warm shell with a persistent dark rai
     '<svg><text font-size="52" font-family="Georgia">Letters</text></svg>',
   )
   assert(!inspect(draw(dir, 'plain.png', false), svg).defaultCombination)
-  assert.equal(inspect(file).defaultCombination.darkRailPixels, 80)
-  assert.equal(inspect(file, svg).defaultCombination.displaySerif, 'observed')
-  const state = { atlases: { slot: { study: { element: 'stamp' } } } }
-  const proposal = {
-    screen: file,
-    applications: { stamp: { view: 'screen', region: [40, 45, 92, 80] } },
-    inspection: inspect(file),
-  }
-  assert.throws(() => verify(state, 'slot', proposal), /Default visual/)
-  proposal.intentionalDefault =
-    'Preserve supplied brand and existing navigation'
-  verify(state, 'slot', proposal)
-  assert(proposal.inspection.needsExceptionReview)
+  assert(!inspect(file, svg).defaultCombination)
+  assert.equal(inspect(file, svg).slopScore.level, 'clean')
 })
 test('real subject evidence is assigned independently and required photos cannot become excuses', (t) => {
   const dir = sandbox(t),

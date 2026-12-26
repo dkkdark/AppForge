@@ -110,6 +110,8 @@ async function main(cmd, ...args) {
       return signals.compare(a, b)
     case 'search':
       return lab.search(a, b)
+    case 'references':
+      return lab.references(a, b ? Number(b) : 16)
     case 'trial':
       return lab.trial(a, b)
     case 'godot-trial':
@@ -124,7 +126,20 @@ async function main(cmd, ...args) {
       return require('./lib/contracts').schemas[a]
     case 'blender-preview':
       return require('./lib/blender').render(a, b, c)
-    case 'doctor':
+    case 'doctor': {
+      const { execFileSync } = require('node:child_process')
+      const which = (bin, fallbacks = []) => {
+        for (const p of fallbacks) if (fs.existsSync(p)) return p
+        try {
+          return execFileSync('which', [bin], { encoding: 'utf8' }).trim() || null
+        } catch {
+          return null
+        }
+      }
+      const figmaApp = ['/Applications/Figma.app'].find((p) => fs.existsSync(p)) || null
+      const figmaMcp = [
+        path.join(require('node:os').homedir(), '.gemini/config/plugins/figma/mcp.json'),
+      ].find((p) => fs.existsSync(p))
       return {
         version: require('./.codex-plugin/plugin.json').version,
         directory: __dirname,
@@ -134,6 +149,8 @@ async function main(cmd, ...args) {
         host: 'current session',
         modelOverride: false,
         blender: require('./lib/blender').binary() || null,
+        inkscape: which('inkscape', ['/opt/homebrew/bin/inkscape', '/usr/local/bin/inkscape']),
+        figma: figmaApp || figmaMcp ? { app: figmaApp, mcpConfig: figmaMcp || null } : null,
         godot: require('./lib/godot').binary() || null,
         playwright: require('playwright-core/package.json').version,
         agents: fs.readdirSync(path.join(__dirname, 'agents')),
@@ -144,6 +161,7 @@ async function main(cmd, ...args) {
               lab.validate(path.join(__dirname, 'techniques', name)).spec.id,
           ),
       }
+    }
     default:
       throw Error(
         'Use blender-preview, reading-list, ui-lessons, ui-audit, start, next, pack, check, send, explore, choose, revise, export, export-design, probe, field, board-proof, fingerprint, visual-audit, visual-verdict, reference-audit, game-depth, inspect-pair, inspect-board, study, sample, contrast, compare, search, trial, publish, digest, bench, schema or doctor',

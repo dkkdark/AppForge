@@ -94,21 +94,35 @@ function withImages(fn) {
     decoded = prior
   }
 }
+// Evidence admission requires visible variation. Diagnostic callers also need
+// to measure uniform frames, subject to the same decoding and size checks.
+function evidencePng(file) {
+  return readPng(file, false)
+}
+function diagnosticPng(file) {
+  return readPng(file, true)
+}
 function png(file) {
+  return evidencePng(file)
+}
+function readPng(file, diagnostic) {
   const raw = fs.readFileSync(file)
   assert(
     raw.length < 32000000 &&
       raw.readUInt32BE(16) * raw.readUInt32BE(20) <= 25000000,
     'PNG too large',
   )
-  const key = decoded && hash(raw)
+  // A diagnostic cache hit must never satisfy strict evidence admission.
+  const key = decoded && (diagnostic ? 'diagnostic:' : 'strict:') + hash(raw)
   if (decoded?.images.has(key)) return decoded.images.get(key)
   const img = PNG.sync.read(raw)
   assert(img.width >= 50 && img.height >= 50, 'Image too small')
-  const samples = new Set()
-  for (let i = 0; i < img.data.length; i += 4 * 31)
-    samples.add(img.data.readUInt32BE(i))
-  assert(samples.size > 1, 'Empty image')
+  if (!diagnostic) {
+    const samples = new Set()
+    for (let i = 0; i < img.data.length; i += 4 * 31)
+      samples.add(img.data.readUInt32BE(i))
+    assert(samples.size > 1, 'Empty image')
+  }
   if (decoded && decoded.size + img.data.length <= 96 * 1024 * 1024) {
     decoded.size += img.data.length
     decoded.images.set(key, img)
@@ -125,4 +139,6 @@ module.exports = {
   files,
   snapshot,
   png,
+  evidencePng,
+  diagnosticPng,
 }

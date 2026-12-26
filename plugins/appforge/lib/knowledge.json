@@ -576,131 +576,83 @@
     "status": "research-lead"
   },
   {
-    "id": "fractal-material-continuity",
-    "context": "anti slop material continuity motif logo button data visualization hero craft",
-    "principle": "Propagate one physical or optical motif across four scales: brand mark, sculptural hero, primary CTA anatomy, and live data units so controls never look pasted onto artwork.",
-    "limits": "Keep secondary utility actions calm and accessible so the motif stays legible rather than noisy.",
-    "source": "skills/aesthetic-studio/modern-craft.md",
+    "id": "indie-craft-makers",
+    "context": "non-ai modern aesthetics indie makers ljyjeffrey inithabits bobbin rauno emil kowalski paco tui terminal dense airy craft",
+    "principle": "Search independent software craftmakers (e.g. Jeffrey Li @ljyjeffrey on inithabits.com and bobbin.now, Rauno Freiberg, Emil Kowalski, Paco Coursey) for authentic, non-AI aesthetics: fixed-width TUI matrices, contribution heatmaps, editor theme parity, airy native density, and tactile spring physics.",
+    "limits": "Match the aesthetic to the actual product audience; never force terminal styling onto unrelated domains.",
+    "source": "https://x.com/ljyjeffrey",
     "status": "studio-technique"
   },
   {
-    "id": "open-studio-canvas",
-    "context": "anti slop layout whitespace no cards open ground band shift hierarchy",
-    "principle": "Compose the first screen directly on a seamless luminous ground using scale, alignment, and a single tonal surface shift instead of trapping content in bordered card cages or an uninvited dark sidebar.",
-    "limits": "Use persistent sidebars only for genuine multi-workspace power tools.",
-    "source": "skills/aesthetic-studio/modern-craft.md",
-    "status": "studio-technique"
+    "id": "live-style-research",
+    "context": "style research social media twitter x pinterest cosmos arena savee behance layers fonts",
+    "principle": "Actively research living visual platforms on every run to extract concrete style observations instead of relying on static preset styles.",
+    "limits": "Extract principles and proportions rather than copying another brand identity.",
+    "source": "skills/aesthetic-studio/research/style-research.md",
+    "status": "foundation"
   },
   {
-    "id": "optical-refraction-craft",
-    "context": "modern 3D glass acrylic caustics refraction lighting specular studio hero",
-    "principle": "Render sculptural focal objects with directional lighting, translucent refraction, specular edge highlights, and soft projected contact shadows instead of flat unlit vector polygons.",
-    "limits": "Ensure contrast behind overlaid text remains crisp and test reduced-motion fallback.",
-    "source": "skills/aesthetic-studio/modern-craft.md",
-    "status": "studio-technique"
+    "id": "live-product-research",
+    "context": "product research domain components workflows states mobbin refero conventions",
+    "principle": "Study real shipped products in the target category to map expected components, flows, and recovery states before designing.",
+    "limits": "Preserve helpful user ergonomics without blindly copying competitor aesthetics.",
+    "source": "skills/aesthetic-studio/research/product-research.md",
+    "status": "foundation"
   },
   {
-    "id": "first-screen-simulation",
-    "context": "interactive hero micro simulation live calculator what-if product value onboarding",
-    "principle": "Stage one live, domain-native interactive simulation or manipulable object directly on Screen 1 so visitors experience the product's core decision immediately.",
-    "limits": "Keep the initial state self-explanatory without requiring a tutorial overlay.",
-    "source": "skills/aesthetic-studio/modern-craft.md",
-    "status": "studio-technique"
+    "id": "composition-and-grids",
+    "context": "composition grid layout hierarchy gestalt figure ground whitespace tufte muller-brockmann",
+    "principle": "Organize screens with intentional grids, clear visual hierarchy, Gestalt proximity, and data-ink discipline rather than decorative boxes.",
+    "limits": "Adapt the grid naturally to portrait mobile viewports.",
+    "source": "skills/aesthetic-studio/foundations/composition-and-grids.md",
+    "status": "foundation"
   },
   {
-    "id": "studio-color-90-8-2",
-    "context": "color palette oklch discipline minimal accent contrast modern studio",
-    "principle": "Allocate roughly 90% ground air, 8% structural ink and coherent material hue, and 2% high-chroma focal accent reserved strictly for active state, risk, or commitment.",
-    "limits": "Adapt proportions for full-bleed photography or dark-studio worlds while keeping accents disciplined.",
-    "source": "skills/aesthetic-studio/modern-craft.md",
-    "status": "studio-technique"
+    "id": "typography-foundations",
+    "context": "typography fonts bringhurst butterick lupton scale measure leading tabular numerals",
+    "principle": "Select and actually load real typefaces fitting the researched style, using a clear modular scale, readable line length, and tabular numerals.",
+    "limits": "Verify script coverage (Latin, Cyrillic, etc.) and actual webfont loading.",
+    "source": "skills/aesthetic-studio/foundations/typography.md",
+    "status": "foundation"
   },
   {
-    "id": "bespoke-control-anatomy",
-    "context": "buttons controls cta tabs hover focus tactile detent custom chrome",
-    "principle": "Construct primary actions and toggles from the same geometric or physical grammar as the focal motif instead of generic flat dark rectangles with arrows.",
-    "limits": "Preserve 44px touch targets, semantic button elements, and unmistakable keyboard focus rings.",
-    "source": "skills/aesthetic-studio/modern-craft.md",
-    "status": "studio-technique"
+    "id": "color-theory-foundations",
+    "context": "color theory albers itten munsell oklch value chroma contrast harmony roles",
+    "principle": "Evaluate colors in context (Albers), build hierarchy through calibrated value and temperature steps, and separate action color from content color.",
+    "limits": "Check readable contrast and pair color with a second cue for critical states.",
+    "source": "skills/aesthetic-studio/foundations/color-theory.md",
+    "status": "foundation"
   },
   {
-    "id": "neo-grotesk-optical-type",
-    "context": "typography sans grotesk tabular numerals tracking hierarchy cyrillic modern",
-    "principle": "Pair clean neo-grotesk display type at tight tracking (-0.03em) with tabular numerals for all prices and metrics and a sharp three-tier scale, eliminating eyebrow kicker clutter and prestige serif italics.",
-    "limits": "Verify native glyph coverage and optical spacing for the target script.",
-    "source": "skills/aesthetic-studio/modern-craft.md",
-    "status": "studio-technique"
+    "id": "interaction-and-components",
+    "context": "interaction buttons controls states affordance feedback norman krug refactoring ui hig aria",
+    "principle": "Craft clear affordances, complete interactive states, comfortable touch targets, purposeful motion, and honest media.",
+    "limits": "Respect prefers-reduced-motion and keyboard accessibility.",
+    "source": "skills/aesthetic-studio/foundations/interaction-and-components.md",
+    "status": "foundation"
   },
   {
-    "id": "swap-label-test",
-    "context": "anti slop critique generic template shell originality review",
-    "principle": "Mentally swap the brand name and copy for an unrelated SaaS tool; if the sidebar, cards, and buttons still fit unchanged, discard the shell and recompose around the actual subject.",
-    "limits": "Keep familiar input semantics where breaking convention slows the user.",
-    "source": "skills/aesthetic-studio/modern-craft.md",
-    "status": "studio-technique"
+    "id": "visual-reference-portfolio",
+    "context": "visual portfolio moodboard color of the day typography by mood element teardown posters textiles interiors cosmos arena savee pinterest",
+    "principle": "Before designing, assemble a Visual Reference Portfolio (portfolio/) of real screenshots, photo-derived palettes, mood-matched type specimens, cross-disciplinary art/interiors/textiles, and cropped UI elements — then author every UI element bespoke in Figma, Inkscape, Blender, or authored SVG/CSS.",
+    "limits": "Translate structural and graphic craft into original elements without copying brands.",
+    "source": "skills/aesthetic-studio/research/visual-portfolio.md",
+    "status": "foundation"
   },
   {
-    "id": "spatial-dark-studio",
-    "context": "dark mode obsidian luminous depth specular lighting modern web app style",
-    "principle": "Use true obsidian neutral grounds with subtle 1px top-lit specular borders and one focused volumetric light pool behind the centerpiece—never purple-indigo neon glow blobs.",
-    "limits": "Verify readable body contrast and glare resilience in bright rooms.",
-    "source": "skills/aesthetic-studio/modern-craft.md",
-    "status": "studio-technique"
+    "id": "impeccable-anti-slop",
+    "context": "impeccable slop anti ai rules oklch tinted neutrals card in card side tab borders split hero generic pills",
+    "principle": "Enforce impeccable.style/slop/ anti-AI discipline: OKLCH tinted neutrals, deliberate color commitment, bespoke element authorship, and rejection of generic LLM split heroes, card-in-card nesting, side-tab borders, purple gradients, and stock icon tiles.",
+    "limits": "Use to eliminate generic LLM habits without restricting authentic researched styles.",
+    "source": "skills/aesthetic-studio/foundations/anti-slop.md",
+    "status": "foundation"
   },
   {
-    "id": "swiss-kinetic-grid",
-    "context": "swiss modernist editorial grid hairline monochrome signal accent style",
-    "principle": "Use exposed architectural hairlines, bold asymmetric typographic proportion, and a single international signal accent to achieve high authority without card clutter.",
-    "limits": "Maintain clear vertical rhythm and generous tap separation on mobile viewports.",
-    "source": "skills/aesthetic-studio/modern-craft.md",
-    "status": "studio-technique"
-  },
-  {
-    "id": "tactile-hardware-craft",
-    "context": "hardware instrument anodized matte recessed controls telemetry mono style",
-    "principle": "Model matte machined surfaces, recessed channels, calibrated ticks, and crisp status dots for tools where precision, speed, and physical confidence matter.",
-    "limits": "Avoid gratuitous skeuomorphic screws or fake reflections that obscure labels.",
-    "source": "skills/aesthetic-studio/modern-craft.md",
-    "status": "studio-technique"
-  },
-  {
-    "id": "anti-saas-shell",
-    "context": "anti slop sidebar master detail postcard consumer editorial creative app",
-    "principle": "Reject default dark-left-sidebar + tabbed-list + card-preview SaaS shells on consumer, creative, or editorial apps; let the real artifact occupy the main stage.",
-    "limits": "Retain structured navigation rails when users genuinely manage deep multi-folder enterprise workflows.",
-    "source": "skills/aesthetic-studio/modern-craft.md",
-    "status": "studio-technique"
-  },
-  {
-    "id": "pure-wordmark-identity",
-    "context": "logo wordmark typography anti slop icon branding header minimal modern",
-    "principle": "Prefer a pure stylized typographic wordmark, monumental full-width masthead, or discreet corner signature instead of compulsively placing a tiny geometric icon beside the brand name and stamping it onto list rows.",
-    "limits": "Use a standalone symbol only when it carries real meaning or physical product recognition.",
-    "source": "skills/aesthetic-studio/modern-craft.md",
-    "status": "studio-technique"
-  },
-  {
-    "id": "break-split-hero-grid",
-    "context": "layout composition hero anti slop grid full bleed monumental type centered stage",
-    "principle": "Escape the repetitive headline-left / floating-object-right + divider + table wireframe by using full-bleed photographic immersion, monumental full-width typography, centered interactive stages, bold chromatic poster blocking, or direct-to-collection shelves.",
-    "limits": "Ensure reading order and primary action remain immediately clear on both desktop and mobile.",
-    "source": "skills/aesthetic-studio/modern-craft.md",
-    "status": "studio-technique"
-  },
-  {
-    "id": "beyond-beige-grounds",
-    "context": "color background anti slop beige cream cobalt lime purple saturated poster full bleed photo white",
-    "principle": "Break both lazy warm-beige (#F4F2ED) and cliché cobalt-blue + acid-lime / purple-cyan defaults by using stark monochrome gallery grounds where photography or physical objects supply color, or authentic editorial pigments derived from the subject.",
-    "limits": "Use warm paper or bold saturated grounds only when genuinely earned by the subject.",
-    "source": "skills/aesthetic-studio/modern-craft.md",
-    "status": "studio-technique"
-  },
-  {
-    "id": "real-studio-references",
-    "context": "inspiration research contemporary design godly awwwards siteinspire fontsinuse references",
-    "principle": "Study real shipped contemporary websites and standout category brands via Godly, Siteinspire, Awwwards, and Fonts In Use to learn bold cropping, wordmark restraint, and unconventional spatial proportions without copying.",
-    "limits": "Extract compositional and typographic principles only; never clone another brand's assets or layout.",
-    "source": "skills/aesthetic-studio/modern-craft.md",
-    "status": "studio-technique"
+    "id": "domain-truth-and-copy",
+    "context": "domain truth factual copy logic consistency pricing calculator terminology proof reviews",
+    "principle": "Fact-check every domain term and technical step, eliminate contradictions between narrative copy and calculators/pricing, and replace hollow prestige fluff with concrete operational facts and natural human language.",
+    "limits": "Verify dynamic descriptions match every selectable material or plan.",
+    "source": "skills/aesthetic-studio/foundations/domain-truth-and-copy.md",
+    "status": "foundation"
   }
 ]
