@@ -261,10 +261,31 @@ function makePortfolio(dir) {
     path.join(pfDir, 'index.html'),
     `<!doctype html><html><head><meta charset="utf-8"><title>Visual Portfolio</title><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Onest:wght@400;600;700&display=swap"><style>body{font-family:Onest,sans-serif;background:#f3f5fc;color:#0f172a}</style></head><body><h1>Visual Portfolio (10 Real Inspirations)</h1><section>${cardsHtml}</section><section>${swatchesHtml}</section><table><tr><th>Screen</th><th>Source</th><th>Rationale</th></tr><tr><td>Hero</td><td>insp-06</td><td>Centered masthead with asymmetric strip below avoids default left-text/right-photo split</td></tr></table></body></html>`,
   )
+  const elemDir = path.join(pfDir, 'elements')
+  fs.mkdirSync(elemDir, { recursive: true })
+  const elementRoles = [
+    ['header', 'insp-05', 'Single-row 72px header with pure wordmark left, 4 links center, and 1 solid CTA pill right'],
+    ['opener', 'insp-06', 'Centered bold grotesque masthead above an asymmetric 3-frame photographic strip'],
+    ['button', 'insp-07', 'Flat 10px radius solid cobalt fill #1d4ed8 paired with crisp neutral #f3f5fc secondary button'],
+    ['control', 'insp-04', 'Dot-free text category pills and 44px bordered search bar with clean focus ring'],
+    ['row', 'insp-09', 'Full-width 1px hairline list rows pairing title left with tabular-nums price and stepper right'],
+    ['footer', 'insp-10', 'Deep navy 3-column practical footer with calm typographic hierarchy and top hairline'],
+  ]
+  const elementCrops = elementRoles.map(([element, sourceId, visualDna], i) => {
+    const fname = `el-${element}.png`
+    drawPng(elemDir, fname, { width: 460, height: 240, kind: i % 2 ? 'studio' : 'dark-studio', seed: 2 + i })
+    return {
+      element,
+      sourceId,
+      cropImage: `portfolio/elements/${fname}`,
+      visualDna,
+    }
+  })
   return {
     index: 'portfolio/index.html',
     screenshot: 'portfolio/portfolio.png',
     inspirations,
+    elementCrops,
     sampledColors: [
       { hex: '#ffffff', role: 'ground', sourceId: 'insp-01' },
       { hex: '#f3f5fc', role: 'surface', sourceId: 'insp-02' },
@@ -746,19 +767,27 @@ test('fast mode end-to-end: 1-pass authors, jury refinements forwarded without r
     () => submit(root, 'research', writeJson(dir, 'bad-role.json', badRole), 'researcher'),
     /too light to be labeled role "ink"/,
   )
+  // Reusing an uncropped full-page inspiration as an elementCrop is rejected
+  const uncroppedElem = researchPayload(dir)
+  uncroppedElem.portfolio.elementCrops[0].cropImage = uncroppedElem.portfolio.inspirations[0].image
+  assert.throws(
+    () => submit(root, 'research', writeJson(dir, 'uncropped-elem.json', uncroppedElem), 'researcher'),
+    /reuses an uncropped full-page inspiration/,
+  )
   st = submit(root, 'research', writeJson(dir, 'research.json', researchPayload(dir)), 'researcher')
   assert.equal(st.stage, 'author')
   assert.deepEqual(st.pending, ['author-1', 'author-2'])
 
-  // Pack verifies compact task.json works cleanly and forwards portfolio to authors
+  // Pack verifies compact task.json works cleanly and forwards portfolio + elementCrops to authors
   const packed = pack(root, path.join(dir, 'packed-authors'))
-  assert(packed['author-1'].task < 24000)
+  assert(packed['author-1'].task < 26000)
   const task = JSON.parse(fs.readFileSync(path.join(dir, 'packed-authors/author-1/task.json')))
   assert.deepEqual(task.data.product.content, discoverPayload().content)
   assert.equal(packet(root, 'author-1').data.product.worldSeeds, undefined)
   assert.equal(packet(root, 'author-1').data.portfolio.inspirations.length, 10)
+  assert.equal(packet(root, 'author-1').data.portfolio.elementCrops.length, 6)
 
-  // 3. parallel 1-pass authors: rejects shallow HTML stubs, invented CSS colors, cartoon SVG mascots, and decorative arrows
+  // 3. parallel 1-pass authors: rejects shallow HTML stubs, demo disclaimers, drifted CSS colors, and cartoon SVG mascots
   const a1Dir = makeAuthorFiles(dir, 'a1', 'studio')
   const a2Dir = makeAuthorFiles(dir, 'a2', 'dark-studio')
   // Shallow stub HTML rejected
@@ -791,55 +820,10 @@ test('fast mode end-to-end: 1-pass authors, jury refinements forwarded without r
       ),
     /demo\/sample disclaimers/,
   )
-  // Italic <i> tail highlight inside H1 rejected
+  // Invented pastel rainbow hexes overriding >50% of CSS colors rejected
   fs.writeFileSync(
     path.join(a1Dir, 'editable', 'index.html'),
-    realisticAuthorHtml('Glass Studio').replace('<h1>Glass Studio</h1>', '<h1>Speak a new language <i>with confidence</i></h1>'),
-  )
-  assert.throws(
-    () =>
-      submit(
-        root,
-        'author-1',
-        writeJson(a1Dir, 'italic-h1-author.json', authorPayload('Glass Studio', 'Optical Studio / Physical Refraction', 'full-bleed-immersion', 'crisp-white', 'pure-wordmark')),
-        'artist-1',
-      ),
-    /single cohesive color/,
-  )
-  // Era-3 hard offset shadow sticker button rejected (coho Snapfit tell)
-  fs.writeFileSync(
-    path.join(a1Dir, 'editable', 'index.html'),
-    realisticAuthorHtml('Glass Studio', '<style>.pill{box-shadow:0 3px 0 #0f172a}</style>'),
-  )
-  assert.throws(
-    () =>
-      submit(
-        root,
-        'author-1',
-        writeJson(a1Dir, 'hard-shadow-author.json', authorPayload('Glass Studio', 'Optical Studio / Physical Refraction', 'full-bleed-immersion', 'crisp-white', 'pure-wordmark')),
-        'artist-1',
-      ),
-    /hard offset shadow sticker buttons/,
-  )
-  // Tracked ALL-CAPS micro-eyebrow kicker rejected (coho Keepsake tell)
-  fs.writeFileSync(
-    path.join(a1Dir, 'editable', 'index.html'),
-    realisticAuthorHtml('Glass Studio', '<style>.kicker{text-transform:uppercase;letter-spacing:0.12em;font-size:11px}</style>'),
-  )
-  assert.throws(
-    () =>
-      submit(
-        root,
-        'author-1',
-        writeJson(a1Dir, 'kicker-author.json', authorPayload('Glass Studio', 'Optical Studio / Physical Refraction', 'full-bleed-immersion', 'crisp-white', 'pure-wordmark')),
-        'artist-1',
-      ),
-    /micro-eyebrow kickers/,
-  )
-  // Invented pastel rainbow hexes snuck into CSS rejected
-  fs.writeFileSync(
-    path.join(a1Dir, 'editable', 'index.html'),
-    realisticAuthorHtml('Glass Studio', '<style>.c1{background:#aecff3}.c2{background:#fed966}.c3{background:#f8cce1}.c4{background:#ceecc4}.c5{background:#ffd4b7}</style>'),
+    realisticAuthorHtml('Glass Studio', '<style>.c1{background:#aecff3}.c2{background:#fed966}.c3{background:#f8cce1}.c4{background:#ceecc4}.c5{background:#ffd4b7}.c6{background:#e2d7ff}</style>'),
   )
   assert.throws(
     () =>
@@ -849,7 +833,7 @@ test('fast mode end-to-end: 1-pass authors, jury refinements forwarded without r
         writeJson(a1Dir, 'pastel-css.json', authorPayload('Glass Studio', 'Optical Studio / Physical Refraction', 'full-bleed-immersion', 'crisp-white', 'pure-wordmark')),
         'artist-1',
       ),
-    /invented hex colors/,
+    /drifted too far from portfolio\.sampledColors/,
   )
   // Flat cartoon SVG mascot clipart rejected
   fs.writeFileSync(path.join(a1Dir, 'editable', 'index.html'), realisticAuthorHtml('Glass Studio'))
@@ -868,22 +852,25 @@ test('fast mode end-to-end: 1-pass authors, jury refinements forwarded without r
     /cartoon mascots/,
   )
   fs.unlinkSync(path.join(a1Dir, 'editable', 'mascot.svg'))
-  // Decorative arrow inside button rejected
-  fs.writeFileSync(
-    path.join(a1Dir, 'editable', 'index.html'),
-    realisticAuthorHtml('Glass Studio', '<button>Book now →</button>'),
-  )
+  // Declaring a display font in JSON that is never loaded in editable/ rejected
+  const mismatchFont = authorPayload('Glass Studio', 'Optical Studio / Physical Refraction', 'full-bleed-immersion', 'crisp-white', 'pure-wordmark')
+  mismatchFont.typography.display = 'Fraunces SemiBold'
   assert.throws(
-    () =>
-      submit(
-        root,
-        'author-1',
-        writeJson(a1Dir, 'arrow-author.json', authorPayload('Glass Studio', 'Optical Studio / Physical Refraction', 'full-bleed-immersion', 'crisp-white', 'pure-wordmark')),
-        'artist-1',
-      ),
-    /decorative arrows/,
+    () => submit(root, 'author-1', writeJson(a1Dir, 'mismatch-font.json', mismatchFont), 'artist-1'),
+    /must actually load and reference declared display font/,
   )
-  fs.writeFileSync(path.join(a1Dir, 'editable', 'index.html'), realisticAuthorHtml('Glass Studio'))
+  // Advisory diagnostics still surface hard-shadow buttons, arrows & kickers to Jury without hard-banning creative directions
+  const diagDir = path.join(dir, 'diag-signals')
+  fs.mkdirSync(diagDir, { recursive: true })
+  fs.writeFileSync(
+    path.join(diagDir, 'index.html'),
+    '<style>.pill{box-shadow:0 3px 0 #0f172a}.kicker{text-transform:uppercase;letter-spacing:0.12em}</style><button class="pill">Go →</button>',
+  )
+  const diag = scanSource(diagDir)
+  assert.equal(diag.hardShadowButtons.length, 1)
+  assert.equal(diag.microEyebrowSpam.length, 1)
+  assert.equal(diag.decorativeArrows.length, 1)
+
   const badColorAuthor = authorPayload('Glass Studio', 'Optical Studio / Physical Refraction', 'full-bleed-immersion', 'crisp-white', 'pure-wordmark')
   badColorAuthor.colors = { ground: '#112233', surface: '#223344', ink: '#334455', primary: '#445566', accent: '#556677' }
   assert.throws(

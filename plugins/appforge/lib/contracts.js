@@ -508,6 +508,15 @@ function fastSchema(role, concept, editorial) {
           }),
           10,
         ),
+        elementCrops: list(
+          obj({
+            element: text,
+            sourceId: text,
+            cropImage: text,
+            visualDna: text,
+          }),
+          6,
+        ),
         sampledColors: list(
           obj({
             hex: { type: 'string', pattern: '^#[a-fA-F0-9]{6}$' },
@@ -521,8 +530,8 @@ function fastSchema(role, concept, editorial) {
           body: text,
           sourceIds: list(text, 1),
         }),
-        compositionProvenance: list(provenanceScreen, 4),
-        elementProvenance: list(provenanceElement, 8),
+        compositionProvenance: list(provenanceScreen, 3),
+        elementProvenance: list(provenanceElement, 5),
       }),
       references: list(
         obj(
@@ -579,7 +588,7 @@ function fastSchema(role, concept, editorial) {
             appliedHere: text,
             baseModelReflexRejected: text,
           }),
-          4,
+          3,
         ),
         elementProvenance: list(
           obj({
@@ -589,7 +598,7 @@ function fastSchema(role, concept, editorial) {
             appliedInCode: text,
             rationale: text,
           }),
-          8,
+          5,
         ),
         antiSlopCheck: obj({
           avoidedCliche: text,

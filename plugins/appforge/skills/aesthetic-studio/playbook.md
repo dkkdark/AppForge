@@ -4,18 +4,18 @@ This playbook encodes the exact hands-on workflow required to build a **museum-g
 
 ---
 
-## Step 1: Harvest >= 10 Real, Visually Clean Inspirations (Including Designer Social Posts)
+## Step 1: Harvest >= 10 Real Inspirations + >= 6 Tight Zoomed Element Crops (`portfolio/elements/`)
 
+Visual taste breaks down whenever authors only look at shrunk 180px full-page thumbnails or vague text descriptions. Make real UI mechanics unmistakably visible:
 1. **Pull actual images from contemporary designer posts on X / Twitter** using public syndication endpoints (never bypass login walls or CAPTCHAs):
    - Query `https://api.fxtwitter.com/<handle>/status/<id>` -> extract `tweet.media.photos[].url` -> download the original `.jpg`/`.png` images directly into `portfolio/social-posts/`.
    - If X is rate-limited, harvest **individual designer shot pages** from `layers.to`, `cosmos.so/discover`, `savee.it`, `godly.website`, `curated.design`, `minimal.gallery`, `siteinspire.com`, `fontsinuse.com`, `typewolf.com/site-of-the-day`, `navbar.gallery`, and `footer.design` plus **2–3 best-in-class live brands in the product's actual domain**.
 2. **Visually inspect EVERY captured screenshot before keeping it:**
-   - Open every PNG/JPG with your image-reading tool.
-   - **Immediately discard and replace** any capture that is blank/gray, cut off by a cookie banner, stuck on a loading spinner, or gated by Cloudflare.
-   - Crop tight, crisp, readable fragments (`portfolio/fragments/`, at least `400px` wide) focusing on the exact UI element, typography specimen, color block, or layout band you are studying — never paste unreadable shrunk screenshots.
-3. **Write specific, unique `take` and `doNotCopy` notes for every inspiration (`#01`–`#12`):**
-   - `take` (>= 25 chars): name the exact concrete visual or structural move (e.g., *"Cool lavender-mist surface `#F4F1FB` paired with Klein cobalt `#2E43DE` CTA and tight grotesque tracking"*).
-   - `doNotCopy` (>= 20 chars): name the **specific signature layout or ornament of THAT exact site** you refuse to copy (e.g., *"Do not copy Savee's 5-column dark gallery strip or floating mobile QR popup"*). **NEVER** repeat a copy-pasted template sentence like `"Exclude original marks, assets and wording of ..."`.
+   - Open every PNG/JPG with your image-reading tool and immediately discard any blank/gray, cookie-blocked, or Cloudflare-gated capture.
+3. **Create >= 6 Tight Zoomed Element Crops (`portfolio/elements/*.png`) from >= 4 distinct inspirations:**
+   - Crop zoomed, high-res visual swatches of the EXACT UI building blocks: `header`, `opener`, `button`, `control/filter`, `row-or-card`, and `footer` (NEVER reuse uncropped full-page screenshot files!).
+   - For each crop record concrete `visualDna` (exact corner radius feel, border weight, fill contrast, spacing ratio, typographic weight/tracking seen directly in the pixels).
+4. **Write specific, unique `take` and `doNotCopy` notes for every inspiration (`#01`–`#12`)** — NEVER repeat a copy-pasted template sentence.
 
 ---
 
@@ -70,13 +70,13 @@ Every design option in `editable/index.html` must feel like a **finished, real, 
    - **Substantive Multi-Column Footer:** real address, schedule, phone/email, policies, and anchor navigation (never a 2-link stub!).
 2. **ZERO Demo / Sample Disclaimers:**
    - NEVER write *"Sample tutor"*, *"Sample lesson"*, *"Sample profile"*, *"Saved only on this device"*, *"No reservation is made"*, or *"Demo only"* anywhere in the UI (programmatically rejected by `forge`!). Design it as a real shipped business.
-3. **Enforce strict prototype following — suppress base-model style defaults:**
-   - **Colors (`>= 85%` in `d.colors` AND `>= 80%` of actual CSS `#hex` values):** every real palette color in your CSS must come verbatim from `portfolio.sampledColors` (no sneaking invented pastel rainbows, dark-gold defaults, or unverified hues into CSS!).
-   - **Detailed 5-Field Derivation Tables (no post-hoc fake `#id` citations!):**
-     - For `>= 4` screens in `compositionProvenance`, write: `screen`, `sourceId`, `observedInSource` (`>= 30` chars describing what is literally visible in THAT screenshot), `appliedHere` (`>= 30` chars describing the exact layout built in our HTML/CSS), and `baseModelReflexRejected` (`>= 20` chars naming the default LLM layout reflex you deliberately suppressed).
-     - For `>= 8` components in `elementProvenance` (`colors`, `typography`, `header/nav`, `buttons`, `inputs/filters`, `list/rows`, `media`, `footer`), write: `element`, `sourceId`, `observedInSource` (`>= 30` chars), `appliedInCode` (`>= 30` chars citing exact hex/font/radius/padding), and `rationale` (`>= 25` chars).
-     - **Never fabricate post-hoc links** (e.g., never cite a dark chauffeur photo `#07` for a sky-blue button, or a blue letter-T icon `#16` for gold cartoon headphones!).
-3. **Hard-blocked neuroslop tells:**
+3. **Reliable Reference-to-Component Transfer + Creative Freedom (Taste & Non-AI Come First!):**
+   - **Open and visually study `portfolio/elements/*.png` BEFORE writing CSS** so every component absorbs genuine contemporary craft rather than vague text prompts or base LLM reflexes.
+   - **Render `toolkit.png` as a Side-by-Side Visual Proof Board** pairing each harvested element crop on the left against your newly authored live component on the right (default/hover/active states) — making visual kinship without literal copying immediately obvious.
+   - **Grounded Palette + Creative Room:** anchor your core colors in `portfolio.sampledColors` (`>= 50%` exact pixel-sampled matches) while keeping creative freedom to add 1–2 intentional domain tints or expressive accents whenever they strengthen the world and stay unmistakably non-AI.
+   - **Creative Invention Welcome:** invent domain-native interactive craft (e.g., procedural jigsaw die-cuts, tactile swatch pickers, live guest splitters, drag-on-canvas editors) and expressive compositions whenever the result feels **human, cohesive, and genuinely non-AI** — avoid turning taste guidelines into robotic box-checking!
+   - **Clear Derivation Tables:** document `>= 3` screen compositions (`observedInSource`, `appliedHere`, `baseModelReflexRejected`) and `>= 5` core elements (`observedInSource`, `appliedInCode`, `rationale`) from multiple inspirations without copying any single reference.
+   - **Key AI-Slop Tells to Avoid (judged by taste, not blind dogma):**
 - **No Era-3 hard-shadow sticker buttons** (`2px solid` dark border + `box-shadow: 0 3px 0 #ink` solid zero-blur offset shadow pasted onto pill CTAs when not genuinely demanded by the harvested references).
 - **No tracked ALL-CAPS micro-eyebrow kickers** (e.g., `CUSTOM JIGSAW`, `SIGNATURE COLLECTION` in `11px` uppercase with wide `letter-spacing >= 0.08em`) stamped above `<h1>`.
 - **No slider clutter where direct manipulation belongs:** in photo/crop/canvas editors, let the user drag directly on the canvas instead of stacking 3 separate `Zoom / Horizontal / Vertical` range sliders.
