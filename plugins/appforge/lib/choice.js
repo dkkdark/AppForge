@@ -39,6 +39,10 @@ function present(s, dest, recommendation) {
       if (c?.elementProvenance) option.elementProvenance = c.elementProvenance
       if (s.refinements?.[id]?.length) option.refinements = s.refinements[id]
       if (s.choiceWarnings?.[id]) option.warning = s.choiceWarnings[id]
+    } else if (s.game?.portfolio) {
+      const c = s.concepts[id]
+      if (c?.compositionProvenance) option.compositionProvenance = c.compositionProvenance
+      if (c?.elementProvenance) option.elementProvenance = c.elementProvenance
     }
     if (s.looks?.[ballotLabel]?.cleanPlay) {
       option.cleanPlay = path.join(folder, label + '-clean.png')
@@ -135,7 +139,20 @@ function display(s) {
       s.publicViews[labels.find((k) => s.ballot[k] === slots[label])],
     ]),
   )
-  return { options, gallery, awaiting: 'user', selection }
+  return {
+    options,
+    gallery,
+    awaiting: 'user',
+    selection,
+    ...(s.field?.portfolio
+      ? {
+          portfolio: {
+            index: s.field.portfolio.index,
+            screenshot: s.field.portfolio.screenshot,
+          },
+        }
+      : {}),
+  }
 }
 
 // Static, relocatable comparison. No generated text, raw references, remote

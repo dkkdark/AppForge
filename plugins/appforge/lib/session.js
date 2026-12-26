@@ -410,8 +410,14 @@ function packet(root, id, s = load(root)) {
           .map(([k, v]) => [k, v.cleanPlay]),
       )
     if (!s.game) context.references = s.field?.references
+    if (s.field?.portfolio) context.portfolio = s.field.portfolio
   } else {
     context.fieldwork = s.field
+    if (
+      s.field?.portfolio &&
+      ['editor', 'aesthetic', 'identity', 'author', 'maker'].includes(role)
+    )
+      context.portfolio = s.field.portfolio
     if (
       s.studio &&
       s.selectedId &&
@@ -601,6 +607,12 @@ function packet(root, id, s = load(root)) {
     context.transfers = s.editor.transfers
   const tools = {
     search: ['node', path.join(base, 'forge.js'), 'search', 'YOUR OWN QUERY'],
+    references: [
+      'node',
+      path.join(base, 'forge.js'),
+      'references',
+      'YOUR OWN QUERY',
+    ],
     directory: base,
   }
   return {
@@ -912,6 +924,324 @@ function admit(s, candidate) {
 function checkVisualDefaults() {
   // No arbitrary taste bans; visual craft is grounded in live research and foundations.
 }
+const SYS_FONT_RE =
+  /^(?:arial|georgia|helvetica|times(?:\s+new\s+roman)?|courier(?:\s+new)?|verdana|tahoma|system-ui|sans-serif|serif)\b/i
+
+function validateAndArchivePortfolio(pf, source, archive) {
+  assert(pf && typeof pf === 'object', 'Visual portfolio is required')
+  const indexPath = inside(source, pf.index)
+  assert(
+    /\.html?$/i.test(indexPath) &&
+      fs.existsSync(indexPath) &&
+      fs.statSync(indexPath).size >= 2500,
+    'Supply a rich visual portfolio HTML board (portfolio/index.html, >= 2500 bytes, see playbook.md / game-studio/visual-portfolio.md)',
+  )
+  const pfHtml = fs.readFileSync(indexPath, 'utf8')
+  assert(
+    /@font-face\b|fonts\.googleapis\.com|fonts\.gstatic\.com|use\.typekit\.net|api\.fontshare\.com|@fontsource\//i.test(
+      pfHtml,
+    ),
+    'portfolio/index.html must load real web fonts (Google Fonts / Fontshare / @font-face), never raw system Arial/Georgia',
+  )
+  assert(
+    (pfHtml.match(/<img\b/gi) || []).length >= 10,
+    'portfolio/index.html must visually render at least 10 <img> inspiration cards',
+  )
+  assert(
+    /background(?:-color)?\s*:\s*#[0-9a-f]{3,6}/i.test(pfHtml),
+    'portfolio/index.html must render visual color swatch chips using sampled hex backgrounds',
+  )
+  assert(
+    !SYS_FONT_RE.test(pf.typography.display.trim()) &&
+      !SYS_FONT_RE.test(pf.typography.body.trim()),
+    'portfolio.typography must specify real loaded web fonts (or game display/pixel fonts like Silkscreen, Fredoka, Fraunces), never raw Arial/Georgia/Helvetica/Times',
+  )
+  pf.index = archive(pf.index, 'portfolio-index.html', false)
+  pf.screenshot = archive(pf.screenshot, 'portfolio.png', true)
+  assert(
+    pf.inspirations.length >= 10,
+    'Portfolio requires at least 10 real harvested inspirations',
+  )
+  assert(
+    distinct(pf.inspirations.map((item) => item.id.trim())),
+    'Duplicate portfolio inspiration ID',
+  )
+  const inspIds = new Set(pf.inspirations.map((item) => item.id.trim()))
+  const imgExts = /\.(png|jpe?g|webp)$/i
+  const seenImgs = new Set()
+  const doNotCopyPrefixes = new Map()
+  pf.inspirations.forEach((item, i) => {
+    assert(
+      item.take.trim().length >= 20,
+      'Portfolio inspiration ' +
+        item.id +
+        ' take must describe a concrete visual/structural detail (>= 20 chars)',
+    )
+    assert(
+      item.doNotCopy.trim().length >= 18,
+      'Portfolio inspiration ' +
+        item.id +
+        ' doNotCopy must specify concrete elements not to clone (>= 18 chars)',
+    )
+    const prefix = item.doNotCopy.trim().toLowerCase().slice(0, 28)
+    doNotCopyPrefixes.set(prefix, (doNotCopyPrefixes.get(prefix) || 0) + 1)
+    const imgFile = inside(source, item.image)
+    assert(
+      imgExts.test(imgFile) &&
+        fs.existsSync(imgFile) &&
+        fs.statSync(imgFile).size > 100,
+      'Portfolio inspiration ' +
+        item.id +
+        ' must point to an existing local image file',
+    )
+    const imgHash = hash(fs.readFileSync(imgFile))
+    assert(
+      !seenImgs.has(imgHash),
+      'Portfolio inspiration ' + item.id + ' duplicates another inspiration image',
+    )
+    seenImgs.add(imgHash)
+    const ext = path.extname(imgFile).toLowerCase()
+    item.image = archive(
+      item.image,
+      'portfolio-inspiration-' + String(i + 1).padStart(2, '0') + ext,
+      ext === '.png',
+    )
+  })
+  for (const [pref, count] of doNotCopyPrefixes.entries()) {
+    assert(
+      count < 4,
+      'Portfolio doNotCopy notes repeat copy-pasted boilerplate ("' +
+        pref +
+        '..."); write a specific boundary for each inspiration',
+    )
+  }
+  // Enforce >= 6 tight zoomed Element Crops (distinct from uncropped full-page inspirations)
+  assert(
+    Array.isArray(pf.elementCrops) && pf.elementCrops.length >= 6,
+    'Portfolio requires at least 6 tight zoomed elementCrops so authors design from visible visual mechanics',
+  )
+  assert(
+    distinct(pf.elementCrops.map((ec) => ec.element.trim().toLowerCase())),
+    'Each portfolio elementCrop must cover a distinct element role',
+  )
+  const cropSourceIds = new Set()
+  const seenCrops = new Set()
+  pf.elementCrops.forEach((ec, i) => {
+    assert(
+      inspIds.has(ec.sourceId),
+      'Element crop ' + ec.element + ' must cite a valid portfolio inspiration ID',
+    )
+    assert(
+      ec.visualDna.trim().length >= 35,
+      'Element crop ' +
+        ec.element +
+        ' visualDna must describe concrete visual mechanics (geometry, border/stroke, fill/contrast, spacing >= 35 chars)',
+    )
+    const cropFile = inside(source, ec.cropImage)
+    assert(
+      imgExts.test(cropFile) &&
+        fs.existsSync(cropFile) &&
+        fs.statSync(cropFile).size > 100,
+      'Element crop ' + ec.element + ' must point to an existing local cropped image file',
+    )
+    const cropHash = hash(fs.readFileSync(cropFile))
+    assert(
+      !seenImgs.has(cropHash),
+      'Element crop ' +
+        ec.element +
+        ' reuses an uncropped full-page inspiration screenshot; crop tightly around the specific element',
+    )
+    assert(
+      !seenCrops.has(cropHash),
+      'Element crop ' + ec.element + ' duplicates another element crop image',
+    )
+    seenCrops.add(cropHash)
+    cropSourceIds.add(ec.sourceId)
+    const ext = path.extname(cropFile).toLowerCase()
+    ec.cropImage = archive(
+      ec.cropImage,
+      'portfolio-element-' + String(i + 1).padStart(2, '0') + ext,
+      ext === '.png',
+    )
+  })
+  assert(
+    cropSourceIds.size >= 4,
+    'Element crops must be harvested from at least 4 distinct inspirations (never pull all elements from 1–2 sources)',
+  )
+  assert(
+    pf.sampledColors.length <= 16,
+    'Keep portfolio.sampledColors focused (4 to 16 curated palette tokens)',
+  )
+  const hexLum = (hex) => {
+    const n = parseInt(hex.slice(1), 16)
+    const [r, g, b] = [(n >> 16) & 255, (n >> 8) & 255, n & 255].map((v) => {
+      const c = v / 255
+      return c <= 0.03928 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4
+    })
+    return 0.2126 * r + 0.7152 * g + 0.0722 * b
+  }
+  for (const sw of pf.sampledColors) {
+    assert(
+      inspIds.has(sw.sourceId),
+      'Sampled color ' + sw.hex + ' must cite a valid portfolio inspiration ID',
+    )
+    const roleLow = sw.role.trim().toLowerCase()
+    if (roleLow === 'ink')
+      assert(
+        hexLum(sw.hex) < 0.45,
+        'Sampled color ' + sw.hex + ' is too light to be labeled role "ink"',
+      )
+    if (roleLow === 'paper')
+      assert(
+        hexLum(sw.hex) > 0.55,
+        'Sampled color ' + sw.hex + ' is too dark/saturated to be labeled role "paper"',
+      )
+  }
+  for (const sid of pf.typography.sourceIds)
+    assert(
+      inspIds.has(sid),
+      'Portfolio typography must cite valid portfolio inspiration IDs',
+    )
+  const reflexPrefixes = new Map()
+  const compAppliedSet = new Set()
+  for (const cp of pf.compositionProvenance) {
+    assert(
+      inspIds.has(cp.sourceId),
+      'Composition provenance for ' +
+        cp.screen +
+        ' must cite a valid portfolio inspiration ID',
+    )
+    assert(
+      cp.observedInSource.trim().length >= 20 &&
+        cp.appliedHere.trim().length >= 20 &&
+        cp.baseModelReflexRejected.trim().length >= 15,
+      'Composition provenance for ' +
+        cp.screen +
+        ' must concretely describe observedInSource, appliedHere, and baseModelReflexRejected',
+    )
+    const rp = cp.baseModelReflexRejected.trim().toLowerCase().slice(0, 24)
+    reflexPrefixes.set(rp, (reflexPrefixes.get(rp) || 0) + 1)
+    compAppliedSet.add(cp.appliedHere.trim().toLowerCase())
+  }
+  for (const [pref, count] of reflexPrefixes.entries()) {
+    assert(
+      count < 3,
+      'compositionProvenance.baseModelReflexRejected repeats boilerplate ("' +
+        pref +
+        '..."); name the specific reflex rejected on each screen',
+    )
+  }
+  let copiedCompRows = 0
+  for (const ep of pf.elementProvenance) {
+    assert(
+      inspIds.has(ep.sourceId),
+      'Element provenance for ' +
+        ep.element +
+        ' must cite a valid portfolio inspiration ID',
+    )
+    assert(
+      ep.observedInSource.trim().length >= 20 &&
+        ep.appliedInCode.trim().length >= 20 &&
+        ep.rationale.trim().length >= 15,
+      'Element provenance for ' +
+        ep.element +
+        ' must concretely describe observedInSource, appliedInCode, and rationale',
+    )
+    if (compAppliedSet.has(ep.appliedInCode.trim().toLowerCase())) copiedCompRows++
+  }
+  assert(
+    copiedCompRows <= Math.floor(pf.elementProvenance.length * 0.35),
+    'Do not copy-paste compositionProvenance rows into elementProvenance; describe concrete components',
+  )
+}
+
+function validateAuthorProvenanceAndPalette(portfolio, d) {
+  if (!portfolio) return
+  const inspIds = new Set(portfolio.inspirations.map((item) => item.id.trim()))
+  const authReflexPrefixes = new Map()
+  const authCompApplied = new Set()
+  for (const cp of d.compositionProvenance || []) {
+    assert(
+      inspIds.has(cp.sourceId),
+      'Author compositionProvenance for ' +
+        cp.screen +
+        ' must cite a valid portfolio inspiration ID',
+    )
+    assert(
+      cp.observedInSource.trim().length >= 20 &&
+        cp.appliedHere.trim().length >= 20 &&
+        cp.baseModelReflexRejected.trim().length >= 15,
+      'Author compositionProvenance for ' +
+        cp.screen +
+        ' must concretely describe observedInSource, appliedHere, and baseModelReflexRejected',
+    )
+    const rp = cp.baseModelReflexRejected.trim().toLowerCase().slice(0, 24)
+    authReflexPrefixes.set(rp, (authReflexPrefixes.get(rp) || 0) + 1)
+    authCompApplied.add(cp.appliedHere.trim().toLowerCase())
+  }
+  for (const [pref, count] of authReflexPrefixes.entries()) {
+    assert(
+      count < 3,
+      'Author baseModelReflexRejected repeats boilerplate ("' +
+        pref +
+        '..."); state the concrete reflex avoided on each screen',
+    )
+  }
+  let authCopiedRows = 0
+  for (const ep of d.elementProvenance || []) {
+    assert(
+      inspIds.has(ep.sourceId),
+      'Author elementProvenance for ' +
+        ep.element +
+        ' must cite a valid portfolio inspiration ID',
+    )
+    assert(
+      ep.observedInSource.trim().length >= 20 &&
+        ep.appliedInCode.trim().length >= 20 &&
+        ep.rationale.trim().length >= 15,
+      'Author elementProvenance for ' +
+        ep.element +
+        ' must concretely describe observedInSource, appliedInCode, and rationale',
+    )
+    if (authCompApplied.has(ep.appliedInCode.trim().toLowerCase()))
+      authCopiedRows++
+  }
+  assert(
+    authCopiedRows <= Math.floor((d.elementProvenance || []).length * 0.35),
+    'Author elementProvenance must not duplicate compositionProvenance rows verbatim',
+  )
+  const distinctCompSources = new Set(
+    (d.compositionProvenance || []).map((cp) => cp.sourceId.trim()),
+  )
+  assert(
+    distinctCompSources.size >= 2,
+    'Author compositionProvenance must synthesize layouts from at least 2 distinct portfolio inspirations (prevents cloning one source)',
+  )
+  const distinctElemSources = new Set(
+    (d.elementProvenance || []).map((ep) => ep.sourceId.trim()),
+  )
+  assert(
+    distinctElemSources.size >= 3,
+    'Author elementProvenance must draw elements from at least 3 distinct portfolio inspirations (multi-source visual taste)',
+  )
+  const sampledHexes = new Set(
+    portfolio.sampledColors.map((c) => c.hex.toLowerCase()),
+  )
+  const allowedExtras = new Set(['#ffffff', '#000000'])
+  const usedHexes = Object.values(d.colors || {})
+    .filter((v) => typeof v === 'string' && /^#[0-9a-f]{6}$/i.test(v))
+    .map((h) => h.toLowerCase())
+  if (usedHexes.length) {
+    const matched = usedHexes.filter(
+      (h) => sampledHexes.has(h) || allowedExtras.has(h),
+    ).length
+    assert(
+      matched >= Math.ceil(usedHexes.length * 0.5),
+      'Author d.colors must stay grounded in portfolio.sampledColors (>= 50% exact sampled hex matches, leaving room for creative tints)',
+    )
+  }
+}
+
 function fastProposalDigest(d) {
   return hash(
     [d.screen, d.mobile, d.secondary, d.toolkit]
@@ -959,211 +1289,7 @@ function acceptFast(s, role, id, d, source, dest, actor, root, archive) {
       'Tie inferredImprovement to an actual journey ID',
     )
     // Hard programmatic enforcement of the 10+ Inspiration Visual Portfolio
-    const pf = d.portfolio
-    assert(pf && typeof pf === 'object', 'Visual portfolio is required')
-    const indexPath = inside(source, pf.index)
-    assert(
-      /\.html?$/i.test(indexPath) &&
-        fs.existsSync(indexPath) &&
-        fs.statSync(indexPath).size >= 2500,
-      'Supply a rich visual portfolio HTML board (portfolio/index.html, >= 2500 bytes, see playbook.md)',
-    )
-    const pfHtml = fs.readFileSync(indexPath, 'utf8')
-    assert(
-      /@font-face\b|fonts\.googleapis\.com|fonts\.gstatic\.com|use\.typekit\.net|api\.fontshare\.com|@fontsource\//i.test(
-        pfHtml,
-      ),
-      'portfolio/index.html must load real web fonts (Google Fonts / Fontshare / @font-face), never raw system Arial/Georgia',
-    )
-    assert(
-      (pfHtml.match(/<img\b/gi) || []).length >= 10,
-      'portfolio/index.html must visually render at least 10 <img> inspiration cards',
-    )
-    assert(
-      /background(?:-color)?\s*:\s*#[0-9a-f]{3,6}/i.test(pfHtml),
-      'portfolio/index.html must render visual color swatch chips using sampled hex backgrounds',
-    )
-    const sysFontRe = /^(?:arial|georgia|helvetica|times(?:\s+new\s+roman)?|courier(?:\s+new)?|verdana|tahoma|system-ui|sans-serif|serif)\b/i
-    assert(
-      !sysFontRe.test(pf.typography.display.trim()) &&
-        !sysFontRe.test(pf.typography.body.trim()),
-      'portfolio.typography must specify real loaded web fonts (e.g. Onest, Golos Text, Literata, Manrope, Inter), never raw Arial/Georgia/Helvetica/Times',
-    )
-    pf.index = archive(pf.index, 'portfolio-index.html', false)
-    pf.screenshot = archive(pf.screenshot, 'portfolio.png', true)
-    assert(
-      pf.inspirations.length >= 10,
-      'Portfolio requires at least 10 real harvested inspirations',
-    )
-    assert(
-      distinct(pf.inspirations.map((item) => item.id.trim())),
-      'Duplicate portfolio inspiration ID',
-    )
-    const inspIds = new Set(pf.inspirations.map((item) => item.id.trim()))
-    const imgExts = /\.(png|jpe?g|webp)$/i
-    const seenImgs = new Set()
-    const doNotCopyPrefixes = new Map()
-    pf.inspirations.forEach((item, i) => {
-      assert(
-        item.take.trim().length >= 20,
-        'Portfolio inspiration ' + item.id + ' take must describe a concrete visual/structural detail (>= 20 chars)',
-      )
-      assert(
-        item.doNotCopy.trim().length >= 18,
-        'Portfolio inspiration ' + item.id + ' doNotCopy must specify concrete elements not to clone (>= 18 chars)',
-      )
-      const prefix = item.doNotCopy.trim().toLowerCase().slice(0, 28)
-      doNotCopyPrefixes.set(prefix, (doNotCopyPrefixes.get(prefix) || 0) + 1)
-      const imgFile = inside(source, item.image)
-      assert(
-        imgExts.test(imgFile) &&
-          fs.existsSync(imgFile) &&
-          fs.statSync(imgFile).size > 100,
-        'Portfolio inspiration ' + item.id + ' must point to an existing local image file',
-      )
-      const imgHash = hash(fs.readFileSync(imgFile))
-      assert(
-        !seenImgs.has(imgHash),
-        'Portfolio inspiration ' + item.id + ' duplicates another inspiration image',
-      )
-      seenImgs.add(imgHash)
-      const ext = path.extname(imgFile).toLowerCase()
-      item.image = archive(
-        item.image,
-        'portfolio-inspiration-' + String(i + 1).padStart(2, '0') + ext,
-        ext === '.png',
-      )
-    })
-    for (const [pref, count] of doNotCopyPrefixes.entries()) {
-      assert(
-        count < 4,
-        'Portfolio doNotCopy notes repeat copy-pasted boilerplate ("' + pref + '..."); write a specific boundary for each inspiration',
-      )
-    }
-    // Enforce >= 6 tight zoomed Element Crops (distinct from uncropped full-page inspirations)
-    assert(
-      Array.isArray(pf.elementCrops) && pf.elementCrops.length >= 6,
-      'Portfolio requires at least 6 tight zoomed elementCrops (header, opener, button, control, row/card, footer) so authors design from visible UI mechanics',
-    )
-    assert(
-      distinct(pf.elementCrops.map((ec) => ec.element.trim().toLowerCase())),
-      'Each portfolio elementCrop must cover a distinct UI element role',
-    )
-    const cropSourceIds = new Set()
-    const seenCrops = new Set()
-    pf.elementCrops.forEach((ec, i) => {
-      assert(
-        inspIds.has(ec.sourceId),
-        'Element crop ' + ec.element + ' must cite a valid portfolio inspiration ID',
-      )
-      assert(
-        ec.visualDna.trim().length >= 35,
-        'Element crop ' + ec.element + ' visualDna must describe concrete visual mechanics (radius, border, fill, weight, spacing >= 35 chars)',
-      )
-      const cropFile = inside(source, ec.cropImage)
-      assert(
-        imgExts.test(cropFile) &&
-          fs.existsSync(cropFile) &&
-          fs.statSync(cropFile).size > 100,
-        'Element crop ' + ec.element + ' must point to an existing local cropped image file',
-      )
-      const cropHash = hash(fs.readFileSync(cropFile))
-      assert(
-        !seenImgs.has(cropHash),
-        'Element crop ' + ec.element + ' reuses an uncropped full-page inspiration screenshot; crop tightly around the specific UI element',
-      )
-      assert(
-        !seenCrops.has(cropHash),
-        'Element crop ' + ec.element + ' duplicates another element crop image',
-      )
-      seenCrops.add(cropHash)
-      cropSourceIds.add(ec.sourceId)
-      const ext = path.extname(cropFile).toLowerCase()
-      ec.cropImage = archive(
-        ec.cropImage,
-        'portfolio-element-' + String(i + 1).padStart(2, '0') + ext,
-        ext === '.png',
-      )
-    })
-    assert(
-      cropSourceIds.size >= 4,
-      'Element crops must be harvested from at least 4 distinct inspirations (never pull all UI elements from 1–2 sites)',
-    )
-    assert(
-      pf.sampledColors.length <= 16,
-      'Keep portfolio.sampledColors focused (4 to 16 curated palette tokens)',
-    )
-    const hexLum = (hex) => {
-      const n = parseInt(hex.slice(1), 16)
-      const [r, g, b] = [(n >> 16) & 255, (n >> 8) & 255, n & 255].map((v) => {
-        const c = v / 255
-        return c <= 0.03928 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4
-      })
-      return 0.2126 * r + 0.7152 * g + 0.0722 * b
-    }
-    for (const sw of pf.sampledColors) {
-      assert(
-        inspIds.has(sw.sourceId),
-        'Sampled color ' + sw.hex + ' must cite a valid portfolio inspiration ID',
-      )
-      const roleLow = sw.role.trim().toLowerCase()
-      if (roleLow === 'ink')
-        assert(
-          hexLum(sw.hex) < 0.45,
-          'Sampled color ' + sw.hex + ' is too light to be labeled role "ink"',
-        )
-      if (roleLow === 'paper')
-        assert(
-          hexLum(sw.hex) > 0.55,
-          'Sampled color ' + sw.hex + ' is too dark/saturated to be labeled role "paper"',
-        )
-    }
-    for (const sid of pf.typography.sourceIds)
-      assert(
-        inspIds.has(sid),
-        'Portfolio typography must cite valid portfolio inspiration IDs',
-      )
-    const reflexPrefixes = new Map()
-    const compAppliedSet = new Set()
-    for (const cp of pf.compositionProvenance) {
-      assert(
-        inspIds.has(cp.sourceId),
-        'Composition provenance for ' + cp.screen + ' must cite a valid portfolio inspiration ID',
-      )
-      assert(
-        cp.observedInSource.trim().length >= 20 &&
-          cp.appliedHere.trim().length >= 20 &&
-          cp.baseModelReflexRejected.trim().length >= 15,
-        'Composition provenance for ' + cp.screen + ' must concretely describe observedInSource, appliedHere, and baseModelReflexRejected',
-      )
-      const rp = cp.baseModelReflexRejected.trim().toLowerCase().slice(0, 24)
-      reflexPrefixes.set(rp, (reflexPrefixes.get(rp) || 0) + 1)
-      compAppliedSet.add(cp.appliedHere.trim().toLowerCase())
-    }
-    for (const [pref, count] of reflexPrefixes.entries()) {
-      assert(
-        count < 3,
-        'compositionProvenance.baseModelReflexRejected repeats boilerplate ("' + pref + '..."); name the specific reflex rejected on each screen',
-      )
-    }
-    let copiedCompRows = 0
-    for (const ep of pf.elementProvenance) {
-      assert(
-        inspIds.has(ep.sourceId),
-        'Element provenance for ' + ep.element + ' must cite a valid portfolio inspiration ID',
-      )
-      assert(
-        ep.observedInSource.trim().length >= 20 &&
-          ep.appliedInCode.trim().length >= 20 &&
-          ep.rationale.trim().length >= 15,
-        'Element provenance for ' + ep.element + ' must concretely describe observedInSource, appliedInCode, and rationale',
-      )
-      if (compAppliedSet.has(ep.appliedInCode.trim().toLowerCase())) copiedCompRows++
-    }
-    assert(
-      copiedCompRows <= Math.floor(pf.elementProvenance.length * 0.35),
-      'Do not copy-paste compositionProvenance rows into elementProvenance; describe concrete UI components',
-    )
+    validateAndArchivePortfolio(d.portfolio, source, archive)
     d.references.forEach((r, i) => {
       if (r.image) r.image = archive(r.image, 'reference-' + i + '.png', true)
     })
@@ -1172,84 +1298,12 @@ function acceptFast(s, role, id, d, source, dest, actor, root, archive) {
     return begin(s)
   }
   if (role === 'author') {
-    const sysFontRe = /^(?:arial|georgia|helvetica|times(?:\s+new\s+roman)?|courier(?:\s+new)?|verdana|tahoma|system-ui|sans-serif|serif)\b/i
     assert(
-      !sysFontRe.test(d.typography.display.trim()) &&
-        !sysFontRe.test(d.typography.body.trim()),
+      !SYS_FONT_RE.test(d.typography.display.trim()) &&
+        !SYS_FONT_RE.test(d.typography.body.trim()),
       'Author typography must use real loaded web fonts matched to portfolio, never raw Arial/Georgia/Helvetica/Times',
     )
-    if (s.field?.portfolio) {
-      const inspIds = new Set(
-        s.field.portfolio.inspirations.map((item) => item.id.trim()),
-      )
-      const authReflexPrefixes = new Map()
-      const authCompApplied = new Set()
-      for (const cp of d.compositionProvenance || []) {
-        assert(
-          inspIds.has(cp.sourceId),
-          'Author compositionProvenance for ' + cp.screen + ' must cite a valid portfolio inspiration ID',
-        )
-        assert(
-          cp.observedInSource.trim().length >= 20 &&
-            cp.appliedHere.trim().length >= 20 &&
-            cp.baseModelReflexRejected.trim().length >= 15,
-          'Author compositionProvenance for ' + cp.screen + ' must concretely describe observedInSource, appliedHere, and baseModelReflexRejected',
-        )
-        const rp = cp.baseModelReflexRejected.trim().toLowerCase().slice(0, 24)
-        authReflexPrefixes.set(rp, (authReflexPrefixes.get(rp) || 0) + 1)
-        authCompApplied.add(cp.appliedHere.trim().toLowerCase())
-      }
-      for (const [pref, count] of authReflexPrefixes.entries()) {
-        assert(
-          count < 3,
-          'Author baseModelReflexRejected repeats boilerplate ("' + pref + '..."); state the concrete reflex avoided on each screen',
-        )
-      }
-      let authCopiedRows = 0
-      for (const ep of d.elementProvenance || []) {
-        assert(
-          inspIds.has(ep.sourceId),
-          'Author elementProvenance for ' + ep.element + ' must cite a valid portfolio inspiration ID',
-        )
-        assert(
-          ep.observedInSource.trim().length >= 20 &&
-            ep.appliedInCode.trim().length >= 20 &&
-            ep.rationale.trim().length >= 15,
-          'Author elementProvenance for ' + ep.element + ' must concretely describe observedInSource, appliedInCode, and rationale',
-        )
-        if (authCompApplied.has(ep.appliedInCode.trim().toLowerCase())) authCopiedRows++
-      }
-      assert(
-        authCopiedRows <= Math.floor((d.elementProvenance || []).length * 0.35),
-        'Author elementProvenance must not duplicate compositionProvenance rows verbatim',
-      )
-      const distinctCompSources = new Set(
-        (d.compositionProvenance || []).map((cp) => cp.sourceId.trim()),
-      )
-      assert(
-        distinctCompSources.size >= 2,
-        'Author compositionProvenance must synthesize layouts from at least 2 distinct portfolio inspirations (prevents cloning one site)',
-      )
-      const distinctElemSources = new Set(
-        (d.elementProvenance || []).map((ep) => ep.sourceId.trim()),
-      )
-      assert(
-        distinctElemSources.size >= 3,
-        'Author elementProvenance must draw UI elements from at least 3 distinct portfolio inspirations (multi-source visual taste)',
-      )
-      const sampledHexes = new Set(
-        s.field.portfolio.sampledColors.map((c) => c.hex.toLowerCase()),
-      )
-      const allowedExtras = new Set(['#ffffff', '#000000'])
-      const usedHexes = Object.values(d.colors || {}).map((h) => h.toLowerCase())
-      const matched = usedHexes.filter(
-        (h) => sampledHexes.has(h) || allowedExtras.has(h),
-      ).length
-      assert(
-        matched >= Math.ceil(usedHexes.length * 0.5),
-        'Author d.colors must stay grounded in portfolio.sampledColors (>= 50% exact sampled hex matches, leaving room for creative tints)',
-      )
-    }
+    validateAuthorProvenanceAndPalette(s.field?.portfolio, d)
     for (const name of ['screen', 'mobile', 'secondary', 'toolkit'])
       d[name] = archive(d[name], name + '.png', true)
     const sig = (f) => hash(png(f).data)
@@ -1747,6 +1801,8 @@ function accept(s, role, id, d, source, dest, actor, root) {
       ),
     )
     if (s.game) games.research(d)
+    if (s.game?.portfolio || d.portfolio)
+      validateAndArchivePortfolio(d.portfolio, source, archive)
     if (s.game?.ui) d.investigations.forEach(gameUi.sources)
     s.field = d
     if (s.editorial) next(s, 'editor')
@@ -1958,6 +2014,18 @@ function accept(s, role, id, d, source, dest, actor, root) {
     )
     if (s.studio) studio.boards(s, id, d, archive)
     if (s.game) games.author(s, id, d)
+    if (s.game?.portfolio || s.field?.portfolio) {
+      for (const [roleKey, face] of Object.entries(d.typography || {})) {
+        if (typeof face === 'string')
+          assert(
+            !SYS_FONT_RE.test(face.trim()),
+            'Game typography "' +
+              roleKey +
+              '" must use real loaded or authored game typography, never raw Arial/Helvetica/Georgia/system-ui',
+          )
+      }
+      validateAuthorProvenanceAndPalette(s.field?.portfolio, d)
+    }
     if (s.editorial) editorial.views(s, id, d, source, dest, archive)
     if (s.game?.previewFirst) games.preview(d)
     if (s.game?.playtest) games.hud(s.game, d, archive)

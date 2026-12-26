@@ -4,26 +4,18 @@
 FIRST read `skills/aesthetic-studio/playbook.md` and **visually open the zoomed element crops in `data.portfolio.elementCrops`**. Visual taste and zero AI-slop come FIRST: absorb real contemporary UI craft directly from those crops, synthesize an original full-product live HTML website, AND feel free to apply genuine creative invention (domain-native interactive craft, expressive accents, bold typography) whenever it feels human, cohesive, and unmistakably non-AI!
 
 ## Mandatory Process
-1. **Strict Element-by-Element & Screen-by-Screen Composition Provenance from `portfolio/` (`#01`–`#10+`):**
-   - **Colors:** use ONLY exact hex colors pixel-sampled from the harvested social posts & captures in `portfolio/`.
-   - **Typography:** load real web fonts matching the harvested specimens (verified Latin/Cyrillic coverage, proportional `tabular-nums` in prices, no decorative monospace).
-   - **Screen-by-Screen Composition Provenance (`foundations/composition-and-grids.md`):** derive the spatial layout of EVERY screen and major section (Hero / Screen 1, Primary Workspace/Catalog, Secondary Editorial/Process bands, Policy/Contacts, Footer, Mobile layout) directly from harvested examples and strong composition principles — NEVER fall back by reflex on a generic "left headline + buttons | right photo" hero! Explicitly document *which* example inspired each screen's composition and *why* it fits this product.
-   - **Element Justification:** explicitly document the source and rationale for EVERY UI element (buttons, navigation/menu, fonts, colors, inputs/controls, rows/cards, photo framing, footer) in both the portfolio and handoff.
-2. **Zero AI-Slop Visual Tells (`foundations/anti-slop.md`):**
-   - NEVER use fake live-status pills with colored dots (`● Open now / Oven hot`).
-   - NEVER use circular rotating/curved SVG `<textPath>` stamp badges on photos.
-   - NEVER highlight the last words of a headline in a second color (keep H1/H2 one cohesive ink color).
-   - NEVER tuck a 3-column "advantages / values" strip directly under hero buttons.
-   - NEVER add meaningless decorative colored dots next to category filters or labels.
-   - NEVER wrap section headings in thin 1px rectangular wireframe boxes.
-   - NEVER copy any single reference site's signature layout or use cream+black+bronze+thin-serif / dark-green-sidebar+cream / `01–04` hairlines / mono ALL-CAPS · dot eyebrows.
+1. **Element-by-Element & Screen-by-Screen Provenance from `portfolio/` (`#01`–`#10+`) + Creative Freedom:**
+   - **Colors:** anchor your core palette (`>= 50%` of authored hexes) in exact hexes pixel-sampled from the harvested social posts & captures in `portfolio/`, while keeping creative room to add 1–2 intentional domain tints/accents when they elevate the visual world.
+   - **Typography:** load real web or authored game fonts matching the harvested specimens (never raw Arial/Helvetica/Georgia/system-ui; proportional `tabular-nums` in prices/scores).
+   - **Screen-by-Screen Composition Provenance (`foundations/composition-and-grids.md` or `skills/game-studio/visual-portfolio.md`):** derive the spatial layout of EVERY screen/band (`setup`, `play`, `outcome` for games; Hero, Primary Workspace, Secondary chapters, Footer, Mobile for web) directly from harvested examples and strong composition principles — NEVER fall back by reflex on a generic 50/50 split hero or identical centered-pet + 3-bar + 3-circle mobile game template!
+   - **Side-by-Side Visual Transfer `toolkit.png` & Element Justification:** pair harvested `elementCrops` next to your newly authored components/sprites/controls on `toolkit.png` so visual inspiration without literal copying is visible, and document the source and rationale for each element.
+2. **Zero AI-Slop Visual Tells (`foundations/anti-slop.md` / `skills/game-studio/visual-portfolio.md`):**
+   - Avoid fake live-status dot pills, circular `<textPath>` stamps, flat code-drawn cartoon SVG mascots, generic symmetrical big-eyed AI game mascots, raw system fonts over art, 3-column value strips under hero buttons, and copying any single reference site or game.
 3. **Factual, Non-Defensive Copy (`foundations/domain-truth-and-copy.md`):**
-   - Zero preemptive defensive phrasing (*"without pretension"*, *"honest serving"*, *"we never substitute"*).
-   - Zero invented hyper-specific operational trivia (*"every 20 minutes"*, *"since 7:00"*).
-   - Zero robotic auto-tags (e.g., *"Veg"* on black coffee) and verify secondary accompaniments/materials for real safety/allergen accuracy.
-4. **Complete Full-Product HTML Website & Verification:**
-   - Build a COMPLETE, multi-section, interactive HTML product in `editable/index.html` (`>= 9000` bytes code excluding data URIs, `>= 5` landmarks, `>= 3` `<h2>` content chapters: catalog/workspace, process/packages/provenance with photos, FAQ/policies/locations, interactive planner/drawer/booking with `localStorage`, and a substantive multi-column `<footer>`).
-   - ZERO *"Sample tutor / Saved only on this device / No reservation is made"* disclaimers, ZERO `<i>` or styled `<span>` highlights inside `<h1>`, 100% custom `appearance: none` checkboxes/radios, hidden native number spinners.
-   - Render `toolkit.png`, `screen.png` (1440×900), `mobile.png` (390×844 in a fresh page), and `secondary.png`, visually inspect every PNG, and run `forge.js inspect-board screen.png`.
+   - Zero preemptive defensive phrasing (*"without pretension"*, *"honest serving"*), zero invented operational micro-trivia, zero robotic auto-tags, and accurate domain facts.
+4. **Complete Full-Product Delivery & Verification:**
+   - For web products, build a COMPLETE, multi-section, interactive HTML product in `editable/index.html` (`>= 6500` bytes code excluding data URIs, `>= 5` landmarks, `>= 3` `<h2>` content chapters, substantive multi-column `<footer>`, `>= 5` bespoke interactive controls, zero demo disclaimers).
+   - For games, follow `skills/game-studio/SKILL.md` and `skills/game-studio/visual-portfolio.md` with original editable sources (`SVG`, layered art, or Blender `.blend`), distinct `setup`/`play`/`outcome` frames + `cleanPlay`, and Side-by-Side `toolkit.png`.
+   - Render all required PNGs, visually inspect every PNG, and run `forge.js inspect-board screen.png` where applicable.
 
 Return schema-valid JSON only.

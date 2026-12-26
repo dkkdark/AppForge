@@ -50,6 +50,7 @@ function route(brief, opts = {}) {
     ui: true,
     reading: true,
     previewFirst: true,
+    portfolio: true,
     mobile:
       opts.mobile ??
       /мобильн|телефон|смартфон|mobile|android|iphone|\bios\b/iu.test(brief),
@@ -328,12 +329,16 @@ function prompt(game, role) {
     (role === 'discover'
       ? 'Declare runtime engine and capabilities engine:NAME plus touch when mobile.'
       : role === 'research'
-        ? 'For EACH investigation include at least one actual game URL from store.steampowered.com/app/, a developer.itch.io game and apps.apple.com or play.google.com. region uses x,y,w,h.'
-        : role === 'author'
-          ? 'Cite all three game channels in references. Show the core playable decision and its consequence on target devices.'
-          : role === 'maker' && /^godot$/i.test(game.engine)
-            ? 'Use godot-trial instead of HTML trial. Follow the game skill protocol.'
-            : '')
+        ? 'FIRST read skills/game-studio/visual-portfolio.md. Build a rich Game Visual Portfolio (portfolio/index.html + portfolio/portfolio.png) with >= 10 real visually inspected game/artist/craft inspirations (indie game artist X/Twitter posts via api.fxtwitter.com, ArtStation, GameUI Database, Interface in Game, Lospec, itch.io devlogs, physical craft outside games, PLUS Steam, itch.io, and App Store/Google Play game captures) AND >= 6 tight zoomed game elementCrops (portfolio/elements/*.png from >= 4 sources: character/sprite, world ground, HUD meter, primary control, menu panel, title typography — never uncropped full screenshots!), pixel-sampled hex palette, real game fonts (never raw Arial/Helvetica), and compositionProvenance + elementProvenance tables. Also for EACH investigation include at least one actual game URL from store.steampowered.com/app/, a developer.itch.io game and apps.apple.com or play.google.com. region uses x,y,w,h.'
+        : ['aesthetic', 'identity'].includes(role)
+          ? 'FIRST read skills/game-studio/visual-portfolio.md and VISUALLY OPEN data.portfolio.elementCrops before drawing! Synthesize a distinct, original, non-AI game visual world grounded in the harvested crops (no generic front-facing big-eyed AI mascot or cloned 3-bar + 3-circle mobile template) while keeping creative freedom wide open.'
+          : role === 'author'
+            ? 'FIRST read skills/game-studio/visual-portfolio.md and VISUALLY OPEN data.portfolio.elementCrops before drawing! Cite all three game channels in references, ground >= 50% of d.colors in portfolio.sampledColors (with room for 1-2 creative tints/accents), use real loaded/authored game typography (never raw Arial/Helvetica/system-ui), fill compositionProvenance (>= 3 screens from >= 2 sources) and elementProvenance (>= 5 elements from >= 3 sources), and render toolkit.png as a Side-by-Side Visual Transfer board pairing harvested game crops beside your newly authored sprites, HUD, controls, and numerals. Show the core playable decision and its consequence on target devices without falling into AI-slop mobile templates.'
+            : ['jury', 'critic'].includes(role)
+              ? 'Read skills/game-studio/visual-portfolio.md and VISUALLY compare data.portfolio.elementCrops against each candidate\'s toolkit.png and game screens. Priority #1 is genuine visual taste, non-AI feel, and creative originality: reject cloned mobile templates (e.g., both options sharing centered big-eyed mascot + 3 top bars + 3 circular bottom buttons), raw Arial/Helvetica labels over game art, or generic AI cartoon mascots.'
+              : role === 'maker' && /^godot$/i.test(game.engine)
+                ? 'Use godot-trial instead of HTML trial. Follow the game skill protocol.'
+                : '')
   )
 }
 module.exports = {

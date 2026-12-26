@@ -35,7 +35,7 @@ Resolve the installed plugin root two directories above this skill directory. Co
 5. On `complete`, export with `export RUN NEW_PRODUCT_DIR` and report runnable instructions, Element-by-Element Provenance Table, and evidence paths.
 
 ## Games
-For playable games, read `../game-studio/SKILL.md` and use `options.game: true` with `"preview": "quick"`.
+For playable games, read `../game-studio/SKILL.md` and `../game-studio/visual-portfolio.md`, and use `options.game: true` with `"preview": "quick"`. Games follow the **exact same 10+ inspiration Visual Portfolio, >= 6 zoomed `elementCrops`, Side-by-Side `toolkit.png` visual transfer, non-system typography, and anti-AI-slop + creative freedom standard**, adapted natively to game art, sprites/3D, HUDs, tactile controls, and `setup`/`play`/`outcome` screens.
 
 ## Language & documentation
 Write internal notes and technical documentation in English; preserve the user's language in conversation and product copy.

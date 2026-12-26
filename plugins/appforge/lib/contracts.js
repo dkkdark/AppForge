@@ -422,6 +422,58 @@ function check(role, data) {
   const fn = validate.compile(schemas[role])
   if (!fn(data)) throw Error(validate.errorsText(fn.errors))
 }
+const provenanceScreen = obj({
+  screen: text,
+  sourceId: text,
+  observedInSource: text,
+  appliedHere: text,
+  baseModelReflexRejected: text,
+})
+const provenanceElement = obj({
+  element: text,
+  sourceId: text,
+  observedInSource: text,
+  appliedInCode: text,
+  rationale: text,
+})
+const portfolioSchema = obj({
+  index: text,
+  screenshot: text,
+  inspirations: list(
+    obj({
+      id: text,
+      source: text,
+      image: text,
+      take: text,
+      doNotCopy: text,
+    }),
+    10,
+  ),
+  elementCrops: list(
+    obj({
+      element: text,
+      sourceId: text,
+      cropImage: text,
+      visualDna: text,
+    }),
+    6,
+  ),
+  sampledColors: list(
+    obj({
+      hex: { type: 'string', pattern: '^#[a-fA-F0-9]{6}$' },
+      role: text,
+      sourceId: text,
+    }),
+    4,
+  ),
+  typography: obj({
+    display: text,
+    body: text,
+    sourceIds: list(text, 1),
+  }),
+  compositionProvenance: list(provenanceScreen, 3),
+  elementProvenance: list(provenanceElement, 5),
+})
 function fastSchema(role, concept, editorial) {
   const each = (keys, spec) =>
     obj(Object.fromEntries(keys.map((k) => [k, spec])))
@@ -473,20 +525,6 @@ function fastSchema(role, concept, editorial) {
     return base
   }
   if (role === 'research') {
-    const provenanceScreen = obj({
-      screen: text,
-      sourceId: text,
-      observedInSource: text,
-      appliedHere: text,
-      baseModelReflexRejected: text,
-    })
-    const provenanceElement = obj({
-      element: text,
-      sourceId: text,
-      observedInSource: text,
-      appliedInCode: text,
-      rationale: text,
-    })
     return obj({
       categoryDefault: text,
       inferredImprovement: obj({
@@ -495,44 +533,7 @@ function fastSchema(role, concept, editorial) {
         journey: text,
         test: text,
       }),
-      portfolio: obj({
-        index: text,
-        screenshot: text,
-        inspirations: list(
-          obj({
-            id: text,
-            source: text,
-            image: text,
-            take: text,
-            doNotCopy: text,
-          }),
-          10,
-        ),
-        elementCrops: list(
-          obj({
-            element: text,
-            sourceId: text,
-            cropImage: text,
-            visualDna: text,
-          }),
-          6,
-        ),
-        sampledColors: list(
-          obj({
-            hex: { type: 'string', pattern: '^#[a-fA-F0-9]{6}$' },
-            role: text,
-            sourceId: text,
-          }),
-          4,
-        ),
-        typography: obj({
-          display: text,
-          body: text,
-          sourceIds: list(text, 1),
-        }),
-        compositionProvenance: list(provenanceScreen, 3),
-        elementProvenance: list(provenanceElement, 5),
-      }),
+      portfolio: portfolioSchema,
       references: list(
         obj(
           {
@@ -580,26 +581,8 @@ function fastSchema(role, concept, editorial) {
           { display: text, body: text, mono: text, scaleRule: text },
           ['mono'],
         ),
-        compositionProvenance: list(
-          obj({
-            screen: text,
-            sourceId: text,
-            observedInSource: text,
-            appliedHere: text,
-            baseModelReflexRejected: text,
-          }),
-          3,
-        ),
-        elementProvenance: list(
-          obj({
-            element: text,
-            sourceId: text,
-            observedInSource: text,
-            appliedInCode: text,
-            rationale: text,
-          }),
-          5,
-        ),
+        compositionProvenance: list(provenanceScreen, 3),
+        elementProvenance: list(provenanceElement, 5),
         antiSlopCheck: obj({
           avoidedCliche: text,
           swapLabelTest: text,
@@ -750,6 +733,13 @@ function live(
     const reading = editorial.game?.reading
     const pair = (def) => obj({ setup: def, outcome: def })
     if (ui && role === 'editor') add({ interfaceGoals: pair(text) })
+    if (editorial.game?.portfolio && role === 'research')
+      add({ portfolio: portfolioSchema })
+    if (editorial.game?.portfolio && role === 'author')
+      add({
+        compositionProvenance: list(provenanceScreen, 3),
+        elementProvenance: list(provenanceElement, 5),
+      })
     if (editorial.game?.playtest && role === 'research') {
       const inquiry = schema.properties.investigations.items
       inquiry.properties.study = obj({
