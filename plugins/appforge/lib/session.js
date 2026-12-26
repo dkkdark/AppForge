@@ -1042,16 +1042,42 @@ function acceptFast(s, role, id, d, source, dest, actor, root, archive) {
         'Portfolio doNotCopy notes repeat copy-pasted boilerplate ("' + pref + '..."); write a specific boundary for each inspiration',
       )
     }
-    for (const sw of pf.sampledColors)
+    assert(
+      pf.sampledColors.length <= 12,
+      'Keep portfolio.sampledColors curated (4 to 12 intentional tokens, not a 17+ hex grab-bag)',
+    )
+    const hexLum = (hex) => {
+      const n = parseInt(hex.slice(1), 16)
+      const [r, g, b] = [(n >> 16) & 255, (n >> 8) & 255, n & 255].map((v) => {
+        const c = v / 255
+        return c <= 0.03928 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4
+      })
+      return 0.2126 * r + 0.7152 * g + 0.0722 * b
+    }
+    for (const sw of pf.sampledColors) {
       assert(
         inspIds.has(sw.sourceId),
         'Sampled color ' + sw.hex + ' must cite a valid portfolio inspiration ID',
       )
+      const roleLow = sw.role.trim().toLowerCase()
+      if (roleLow === 'ink')
+        assert(
+          hexLum(sw.hex) < 0.45,
+          'Sampled color ' + sw.hex + ' is too light to be labeled role "ink"',
+        )
+      if (roleLow === 'paper')
+        assert(
+          hexLum(sw.hex) > 0.55,
+          'Sampled color ' + sw.hex + ' is too dark/saturated to be labeled role "paper"',
+        )
+    }
     for (const sid of pf.typography.sourceIds)
       assert(
         inspIds.has(sid),
         'Portfolio typography must cite valid portfolio inspiration IDs',
       )
+    const reflexPrefixes = new Map()
+    const compAppliedSet = new Set()
     for (const cp of pf.compositionProvenance) {
       assert(
         inspIds.has(cp.sourceId),
@@ -1063,7 +1089,17 @@ function acceptFast(s, role, id, d, source, dest, actor, root, archive) {
           cp.baseModelReflexRejected.trim().length >= 20,
         'Composition provenance for ' + cp.screen + ' must detail observedInSource (>=30 chars), appliedHere (>=30 chars), and baseModelReflexRejected (>=20 chars)',
       )
+      const rp = cp.baseModelReflexRejected.trim().toLowerCase().slice(0, 24)
+      reflexPrefixes.set(rp, (reflexPrefixes.get(rp) || 0) + 1)
+      compAppliedSet.add(cp.appliedHere.trim().toLowerCase())
     }
+    for (const [pref, count] of reflexPrefixes.entries()) {
+      assert(
+        count < 3,
+        'compositionProvenance.baseModelReflexRejected repeats boilerplate ("' + pref + '..."); name the specific reflex rejected on each screen',
+      )
+    }
+    let copiedCompRows = 0
     for (const ep of pf.elementProvenance) {
       assert(
         inspIds.has(ep.sourceId),
@@ -1075,7 +1111,12 @@ function acceptFast(s, role, id, d, source, dest, actor, root, archive) {
           ep.rationale.trim().length >= 25,
         'Element provenance for ' + ep.element + ' must detail observedInSource (>=30 chars), appliedInCode (>=30 chars), and rationale (>=25 chars)',
       )
+      if (compAppliedSet.has(ep.appliedInCode.trim().toLowerCase())) copiedCompRows++
     }
+    assert(
+      copiedCompRows <= Math.floor(pf.elementProvenance.length * 0.25),
+      'Do not copy-paste compositionProvenance rows into elementProvenance; describe concrete UI components (colors, typography, header, buttons, filters, controls, rows, footer)',
+    )
     d.references.forEach((r, i) => {
       if (r.image) r.image = archive(r.image, 'reference-' + i + '.png', true)
     })
@@ -1094,6 +1135,8 @@ function acceptFast(s, role, id, d, source, dest, actor, root, archive) {
       const inspIds = new Set(
         s.field.portfolio.inspirations.map((item) => item.id.trim()),
       )
+      const authReflexPrefixes = new Map()
+      const authCompApplied = new Set()
       for (const cp of d.compositionProvenance || []) {
         assert(
           inspIds.has(cp.sourceId),
@@ -1105,7 +1148,19 @@ function acceptFast(s, role, id, d, source, dest, actor, root, archive) {
             cp.baseModelReflexRejected.trim().length >= 20,
           'Author compositionProvenance for ' + cp.screen + ' must detail observedInSource (>=30 chars), appliedHere (>=30 chars), and baseModelReflexRejected (>=20 chars)',
         )
+        const rp = cp.baseModelReflexRejected.trim().toLowerCase().slice(0, 24)
+        authReflexPrefixes.set(rp, (authReflexPrefixes.get(rp) || 0) + 1)
+        authCompApplied.add(cp.appliedHere.trim().toLowerCase())
       }
+      for (const [pref, count] of authReflexPrefixes.entries()) {
+        assert(
+          count < 3,
+          'Author baseModelReflexRejected repeats boilerplate ("' + pref + '..."); state the concrete reflex avoided on each screen',
+        )
+      }
+      let authCopiedRows = 0
+      let concreteSpecCount = 0
+      const concreteSpecRe = /#[0-9a-f]{3,6}\b|\b\d+(?:\.\d+)?(?:px|rem|em|vw|vh|%|fr)\b|tabular-nums|appearance\s*:\s*none|grid-template|border-radius|letter-spacing|font-weight|\b[1-9]00\b/i
       for (const ep of d.elementProvenance || []) {
         assert(
           inspIds.has(ep.sourceId),
@@ -1117,7 +1172,17 @@ function acceptFast(s, role, id, d, source, dest, actor, root, archive) {
             ep.rationale.trim().length >= 25,
           'Author elementProvenance for ' + ep.element + ' must detail observedInSource (>=30 chars), appliedInCode (>=30 chars), and rationale (>=25 chars)',
         )
+        if (authCompApplied.has(ep.appliedInCode.trim().toLowerCase())) authCopiedRows++
+        if (concreteSpecRe.test(ep.appliedInCode)) concreteSpecCount++
       }
+      assert(
+        authCopiedRows <= Math.floor((d.elementProvenance || []).length * 0.25),
+        'Author elementProvenance must not duplicate compositionProvenance rows verbatim',
+      )
+      assert(
+        concreteSpecCount >= Math.ceil((d.elementProvenance || []).length * 0.5),
+        'Author elementProvenance.appliedInCode must cite concrete implemented specs (#hex, px/rem/vw/fr, font weight, radius, CSS properties) in at least half of entries',
+      )
       const sampledHexes = new Set(
         s.field.portfolio.sampledColors.map((c) => c.hex.toLowerCase()),
       )
@@ -1219,6 +1284,14 @@ function acceptFast(s, role, id, d, source, dest, actor, root, archive) {
     assert(
       sourceScan.multiColorHeadings.length === 0,
       'Keep H1 display headlines a single cohesive color without inner accent spans',
+    )
+    assert(
+      sourceScan.microEyebrowSpam.length === 0,
+      'Remove tracked ALL-CAPS micro-eyebrow kickers above headings: ' + sourceScan.microEyebrowSpam.join('; '),
+    )
+    assert(
+      sourceScan.hardShadowButtons.length === 0,
+      'Remove Era-3 hard offset shadow sticker buttons (0-blur solid drop shadow): ' + sourceScan.hardShadowButtons.join('; '),
     )
     if (s.rework?.[id])
       assert(

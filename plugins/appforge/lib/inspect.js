@@ -549,6 +549,8 @@ function scanSource(dir, brief = '', { production = false } = {}) {
   const circularTextStamps = []
   const multiColorHeadings = []
   const cartoonSvgClipart = []
+  const microEyebrowSpam = []
+  const hardShadowButtons = []
   const cssHexColors = new Set()
   let totalSourceBytes = 0
   let codeBytesWithoutDataUris = 0
@@ -599,6 +601,12 @@ function scanSource(dir, brief = '', { production = false } = {}) {
       for (const css of styleChunks) {
         for (const m of css.matchAll(/#([0-9a-f]{6})\b/gi)) {
           cssHexColors.add('#' + m[1].toLowerCase())
+        }
+        if (/\.(?:kicker|eyebrow|overline)\b[^{]*\{[^}]*text-transform\s*:\s*uppercase[^}]*letter-spacing\s*:\s*(?:0?\.(?:0[89]|[1-9]\d*)em|[1-9](?:\.\d+)?px)/i.test(css)) {
+          microEyebrowSpam.push(rel + ': tracked ALL-CAPS micro-eyebrow kicker')
+        }
+        if (/(?:button|\.btn|\.pill|\.cta|\.primary)\b[^{]*\{[^}]*box-shadow\s*:\s*(?:0|[1-6]px)\s+[2-8]px\s+0(?:px)?\s+(?:#|rgb)/i.test(css)) {
+          hardShadowButtons.push(rel + ': Era-3 hard offset shadow sticker button (0 blur solid offset)')
         }
       }
     }
@@ -695,10 +703,11 @@ function scanSource(dir, brief = '', { production = false } = {}) {
     circularTextStamps: [...new Set(circularTextStamps)].slice(0, 8),
     multiColorHeadings: [...new Set(multiColorHeadings)].slice(0, 8),
     cartoonSvgClipart: [...new Set(cartoonSvgClipart)].slice(0, 8),
+    hardShadowButtons: [...new Set(hardShadowButtons)].slice(0, 8),
     brandIconStamps: [],
     splitHeroViolations: [],
     aiBuzzwords: [],
-    microEyebrowSpam: [],
+    microEyebrowSpam: [...new Set(microEyebrowSpam)].slice(0, 8),
     productDepth: {
       interactiveControls,
       viewsOrPanels,

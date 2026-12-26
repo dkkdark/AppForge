@@ -21,7 +21,8 @@ Even when an interface avoids neon gradients, models repeatedly lean on recogniz
 - **Section headings wrapped in thin 1px rectangular boxes** (`border: 1px solid ink`) that look like an accidentally left-on wireframe border.
 - **The Dark-Charcoal + Warm Brass + Serif** (`#141414` + `#e8b882` + `Georgia`), **Cream + Near-Black + Bronze + Thin Serif**, or **Dark-Green Sidebar + Cream** formulas used as reflexive shortcuts for "premium".
 - **Raw system fallback fonts** (`Arial`, `Georgia`, `Helvetica`, `Times New Roman`) with no loaded webfont stylesheet.
-- **Tracked ALL-CAPS Eyebrows with a Leading Dash or Middle Dot** (e.g., `——— WATCH WORKSHOP`, `FACTORY PROTOCOL · LONDON`), **mechanical `01–04` numbered hairline rows**, and **decorative monospace in ordinary prices & captions** (use proportional `tabular-nums` in the primary typeface instead).
+- **Era-3 hard-shadow offset sticker buttons** (`2px solid` dark outline + zero-blur solid offset `box-shadow: 0 3px 0 #ink`) slapped onto pill buttons without genuine portfolio justification.
+- **Tracked ALL-CAPS micro-eyebrow kickers** (`11px` uppercase with wide `letter-spacing >= 0.08em`, e.g. `CUSTOM JIGSAW`) stamped above `<h1>` — as well as leading-dash or middle-dot eyebrows (`——— WATCH WORKSHOP`, `FACTORY PROTOCOL · LONDON`), **mechanical `01–04` numbered hairline rows**, and **decorative monospace in ordinary prices & captions** (use proportional `tabular-nums` in the primary typeface instead).
 
 ## 3. Core `impeccable.style/slop/` Tells to Reject
 - Reflexive default LLM split heroes (`left H1 + lead + 2 buttons | right photo/card`) chosen by model habit instead of deriving Screen 1's spatial composition from harvested examples and `foundations/composition-and-grids.md` — as well as centered hero + glowing stat + floating pill badge + faux macOS window.

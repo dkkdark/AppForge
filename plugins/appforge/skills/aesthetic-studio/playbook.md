@@ -23,7 +23,7 @@ This playbook encodes the exact hands-on workflow required to build a **museum-g
 
 1. **Pixel-sample colors directly from your harvested images:**
    - Use `plugins/appforge/lib/atelier.js` (`sample()`) or Chromium `<canvas>` `getImageData()` on the actual harvested social post images and cropped fragments.
-   - Record **exact `#HEX` values**, semantic role (`ground`, `surface`, `ink`, `primary`, `accent`, `rule`), and exact `sourceId` (`#01`–`#12`).
+   - **Record `4–12` curated palette tokens with accurate semantic roles** (`ink` must actually be dark `< 0.45` luminance; `paper` must actually be light `> 0.55` luminance) — NEVER dump 17+ random hexes with mislabeled roles!
    - **Never invent fallback palettes** (especially never fall back on dark charcoal `#141414` + warm brass `#e8b882` + serif, cream + black + bronze + thin serif, or dark-green sidebar + cream!).
 2. **Load real web fonts matched to your harvested typography specimens (NEVER `Arial`, `Georgia`, `Helvetica`, `Times New Roman`):**
    - Always include a real Google Fonts / Fontshare / `@font-face` stylesheet in BOTH `portfolio/index.html` and every author's `editable/index.html`, and await `document.fonts.ready` before screenshotting.
@@ -77,6 +77,11 @@ Every design option in `editable/index.html` must feel like a **finished, real, 
      - For `>= 8` components in `elementProvenance` (`colors`, `typography`, `header/nav`, `buttons`, `inputs/filters`, `list/rows`, `media`, `footer`), write: `element`, `sourceId`, `observedInSource` (`>= 30` chars), `appliedInCode` (`>= 30` chars citing exact hex/font/radius/padding), and `rationale` (`>= 25` chars).
      - **Never fabricate post-hoc links** (e.g., never cite a dark chauffeur photo `#07` for a sky-blue button, or a blue letter-T icon `#16` for gold cartoon headphones!).
 3. **Hard-blocked neuroslop tells:**
+- **No Era-3 hard-shadow sticker buttons** (`2px solid` dark border + `box-shadow: 0 3px 0 #ink` solid zero-blur offset shadow pasted onto pill CTAs when not genuinely demanded by the harvested references).
+- **No tracked ALL-CAPS micro-eyebrow kickers** (e.g., `CUSTOM JIGSAW`, `SIGNATURE COLLECTION` in `11px` uppercase with wide `letter-spacing >= 0.08em`) stamped above `<h1>`.
+- **No slider clutter where direct manipulation belongs:** in photo/crop/canvas editors, let the user drag directly on the canvas instead of stacking 3 separate `Zoom / Horizontal / Vertical` range sliders.
+- **No floating micro-labels stamped onto clean photographs** (e.g., `"48-piece example"` floating in the corner of a photo).
+- **No copy-pasted provenance boilerplate:** NEVER repeat the same `baseModelReflexRejected` prefix across screens, NEVER duplicate `compositionProvenance` rows verbatim into `elementProvenance`, and ALWAYS cite concrete implemented CSS values (`#hex`, `px`/`rem`/`vw`/`fr`, font weights, radii) inside `appliedInCode`.
 - **No flat code-drawn cartoon SVG mascots or clipart** (`*.svg` character blobs with cartoon eyes/mouths/limbs/speech bubbles). Use authentic vetted photography, real product data, or clean UI geometry.
 - **No reflexive 50/50 split hero** (`left H1 + 2 lines + button | right photo`) chosen by habit instead of a composition proven in `portfolio/` (e.g., centered masthead + asymmetric multi-frame photo strip below, editorial offset poster, workspace-above-the-fold, or calm vertical index).
 - **No raw system fonts** (`Arial`, `Georgia`, `Helvetica`, `Times New Roman`).

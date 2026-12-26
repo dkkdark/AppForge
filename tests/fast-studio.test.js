@@ -730,6 +730,22 @@ test('fast mode end-to-end: 1-pass authors, jury refinements forwarded without r
     () => submit(root, 'research', writeJson(dir, 'sysfont-research.json', sysFontPortfolio), 'researcher'),
     /real loaded web fonts/,
   )
+  // Boilerplate repeated baseModelReflexRejected rejected (coho loophole)
+  const boilerReflex = researchPayload(dir)
+  boilerReflex.portfolio.compositionProvenance.forEach((cp, idx) => {
+    cp.baseModelReflexRejected = `Avoid uniform card layouts. Variation detail number ${idx}`
+  })
+  assert.throws(
+    () => submit(root, 'research', writeJson(dir, 'boiler-reflex.json', boilerReflex), 'researcher'),
+    /repeats boilerplate/,
+  )
+  // Mislabeled light color as "ink" rejected (coho loophole)
+  const badRole = researchPayload(dir)
+  badRole.portfolio.sampledColors[2] = { hex: '#faf8f6', role: 'ink', sourceId: 'insp-03' }
+  assert.throws(
+    () => submit(root, 'research', writeJson(dir, 'bad-role.json', badRole), 'researcher'),
+    /too light to be labeled role "ink"/,
+  )
   st = submit(root, 'research', writeJson(dir, 'research.json', researchPayload(dir)), 'researcher')
   assert.equal(st.stage, 'author')
   assert.deepEqual(st.pending, ['author-1', 'author-2'])
@@ -789,6 +805,36 @@ test('fast mode end-to-end: 1-pass authors, jury refinements forwarded without r
         'artist-1',
       ),
     /single cohesive color/,
+  )
+  // Era-3 hard offset shadow sticker button rejected (coho Snapfit tell)
+  fs.writeFileSync(
+    path.join(a1Dir, 'editable', 'index.html'),
+    realisticAuthorHtml('Glass Studio', '<style>.pill{box-shadow:0 3px 0 #0f172a}</style>'),
+  )
+  assert.throws(
+    () =>
+      submit(
+        root,
+        'author-1',
+        writeJson(a1Dir, 'hard-shadow-author.json', authorPayload('Glass Studio', 'Optical Studio / Physical Refraction', 'full-bleed-immersion', 'crisp-white', 'pure-wordmark')),
+        'artist-1',
+      ),
+    /hard offset shadow sticker buttons/,
+  )
+  // Tracked ALL-CAPS micro-eyebrow kicker rejected (coho Keepsake tell)
+  fs.writeFileSync(
+    path.join(a1Dir, 'editable', 'index.html'),
+    realisticAuthorHtml('Glass Studio', '<style>.kicker{text-transform:uppercase;letter-spacing:0.12em;font-size:11px}</style>'),
+  )
+  assert.throws(
+    () =>
+      submit(
+        root,
+        'author-1',
+        writeJson(a1Dir, 'kicker-author.json', authorPayload('Glass Studio', 'Optical Studio / Physical Refraction', 'full-bleed-immersion', 'crisp-white', 'pure-wordmark')),
+        'artist-1',
+      ),
+    /micro-eyebrow kickers/,
   )
   // Invented pastel rainbow hexes snuck into CSS rejected
   fs.writeFileSync(
