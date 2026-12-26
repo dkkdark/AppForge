@@ -61,7 +61,7 @@ function buildGamePortfolio(folder) {
         ? 'https://x.com/indieartist' + i + '/status/' + (2000000000 + i)
         : i < 6
           ? 'https://www.gameuidatabase.com/gameData.php?id=' + (100 + i)
-          : 'https://studio' + i + '.itch.io/owl-world-' + i,
+          : 'https://studio' + i + '.itch.io/horse-sim-' + i,
       image: rel,
       take: 'Studied distinct silhouette rhythm, negative sky space and tactile pixel bevel detail #' + (i + 1),
       doNotCopy: boundaries[i],
@@ -69,12 +69,12 @@ function buildGamePortfolio(folder) {
   })
 
   const cropRoles = [
-    ['character-or-hero', 'g01', 'Compact 3/4 owl silhouette with matte gouache feather planes, quiet eye glint, zero symmetrical vector cheeks'],
-    ['world-ground-lighting', 'g02', 'Layered dusky pine horizon leaving 42% clear negative sky behind the perch for instant figure-ground contrast'],
-    ['hud-status-meter', 'g04', 'Diegetic 5-notch carved wood pip bar anchored to top-left corner with crisp dark ink outline and zero neon glow'],
-    ['primary-action-control', 'g05', 'Chamfered tactile brass-and-cream handheld trigger key with 3px pressed depression state and clear thumb reach'],
-    ['menu-or-choice-panel', 'g07', 'Slide-up field-journal tray framing three forage items with cost badges separated from owned stock counter'],
-    ['title-type-and-numerals', 'g09', 'Custom geometric display lettering paired with tabular numerals for day count and energy delta without Arial'],
+    ['character-or-hero', 'g01', 'Compact 3/4 silhouette with matte gouache coat planes, clear leg separation, zero flat vector clip-art'],
+    ['world-ground-lighting', 'g02', 'Layered dusky pasture horizon leaving 42% clear sky behind actor for instant figure-ground contrast'],
+    ['hud-status-meter', 'g04', 'Segmented 5-notch carved trait meter with discrete fill steps, high contrast ink border, zero neon glow'],
+    ['primary-action-control', 'g05', 'Chamfered tactile brass-and-timber confirm button with 3px pressed depression state and clear hit target'],
+    ['menu-or-choice-panel', 'g07', 'Ledger pedigree panel framing multi-generation bloodline tree, coat swatches, and separated stud fee'],
+    ['title-type-and-numerals', 'g09', 'Condensed archival display lettering paired with tabular numerals for speed, stamina, and generation count'],
   ]
   const elementCrops = cropRoles.map(([element, sourceId, visualDna], i) => {
     const rel = 'portfolio/elements/' + element + '.png'
@@ -93,7 +93,7 @@ function buildGamePortfolio(folder) {
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:wght@600;800&family=Silkscreen&family=Onest:wght@400;600&display=swap">
 <style>body{font-family:'Onest',sans-serif;background:#f5ecdf;color:#1d2538;margin:0;padding:32px}
 .sw{display:inline-block;width:44px;height:44px}.grid{display:grid;grid-template-columns:repeat(5,1fr);gap:12px}</style></head>
-<body><h1>Game Visual Reference Portfolio — Nocturne Owl Pet</h1>
+<body><h1>Game Visual Reference Portfolio — Horse Breeding Simulator</h1>
 <p>Curated 10+ game art, indie social posts, GameUI Database, and physical craft inspirations with 6 tight zoomed game element crops.</p>
 <div class="swatches">
   <span class="sw" style="background:#f5ecdf"></span>
@@ -104,7 +104,7 @@ function buildGamePortfolio(folder) {
 </div>
 <div class="grid">${inspirations.map((x) => `<figure><img src="${x.id}.png" alt="${x.id}"><figcaption>${x.id}: ${x.take}</figcaption></figure>`).join('\n')}</div>
 <section><h2>Zoomed Game Element Crops</h2>${elementCrops.map((c) => `<figure><img src="elements/${c.element}.png" alt="${c.element}"><figcaption>${c.element} (${c.sourceId}): ${c.visualDna}</figcaption></figure>`).join('\n')}</section>
-<section><h2>Composition & Element Provenance</h2><p>Each screen (setup, play, outcome) and each game element traces to distinct harvested inspirations to prevent generic AI mobile templates.</p></section>
+<section><h2>Composition & Element Provenance</h2><p>Each screen (setup, play, outcome) and each game element traces to distinct harvested inspirations to prevent empty 2-line slides.</p></section>
 </body></html>`.padEnd(2800, ' ')
 
   fs.writeFileSync(path.join(pfDir, 'index.html'), html)
@@ -131,83 +131,422 @@ function buildGamePortfolio(folder) {
       {
         screen: 'setup',
         sourceId: 'g02',
-        observedInSource: 'Open dusky branch perch framing the owl slightly off-center with bottom forage tray',
-        appliedHere: 'Asymmetric twilight window perch with tactile slide-up forage shelf in thumb arc',
-        baseModelReflexRejected: 'Centered symmetrical front-facing mascot above 3 equal circular buttons',
+        observedInSource: 'Herd roster rail on left beside full-scale parent comparison pasture and trait meters',
+        appliedHere: 'Live stable stall strip beside paired parent portraits, 5-bar stats, and coat allele chips',
+        baseModelReflexRejected: 'Empty slide with only two names and prev/next arrows',
       },
       {
         screen: 'play',
         sourceId: 'g05',
-        observedInSource: 'Single direct-touch world object lifted toward character while peripheral HUD recedes',
-        appliedHere: 'Drag-to-beak berry interaction on clear sky negative space with diegetic wood pip gauge',
-        baseModelReflexRejected: 'Three neon rainbow top bars cluttering the character forehead',
+        observedInSource: 'Paired parent profiles framing a dense genetics forecast matrix and tactile confirm trigger',
+        appliedHere: 'Full breeding workspace showing 3-generation pedigree links, coat odds swatches, and segmented stat ranges',
+        baseModelReflexRejected: 'Sparse 2-line cream card over 70% empty background',
       },
       {
         screen: 'outcome',
         sourceId: 'g07',
-        observedInSource: 'Compact field-journal stamp card showing feather growth without blocking the habitat',
-        appliedHere: 'Bottom-anchored plumage log entry revealing earned feather badge and clear next return cue',
-        baseModelReflexRejected: 'Full-screen glossy victory popup with generic floating stars',
+        observedInSource: 'Distinct smaller foal anatomy beside dam with compact studbook registration card',
+        appliedHere: 'Proportionally drawn long-legged newborn foal beside dam with inherited trait deltas and lineage record',
+        baseModelReflexRejected: 'Scaled-down adult horse vector pasted into empty victory frame',
       },
     ],
     elementProvenance: [
       {
         element: 'character-or-hero',
         sourceId: 'g01',
-        observedInSource: 'Layered matte gouache feather planes and asymmetrical 3/4 ear-tuft posture',
-        appliedInCode: 'Layered SVG owl rig with tilted head, folded wing rest state, and quiet eye highlight',
-        rationale: 'Reads cleanly at thumb scale without falling into generic big-eyed AI cartoon style',
+        observedInSource: 'Layered matte gouache coat planes and clear negative gaps between legs',
+        appliedInCode: 'Distinct adult and foal anatomy silhouettes with shaded far legs and coat-pattern markings',
+        rationale: 'Makes inherited coats and foal growth visually unmistakable without text narration',
       },
       {
         element: 'world-ground-lighting',
         sourceId: 'g02',
-        observedInSource: 'Deep indigo pine silhouettes framing a warm sunlit cream horizon strip behind actor',
-        appliedInCode: 'Two-layer foreground branch vignette isolating 42% bright sky backdrop behind the owlet',
-        rationale: 'Preserves figure-ground separation in grayscale and bright outdoor phone glare',
+        observedInSource: 'Deep slate treeline framing a warm sky band behind the paddock rail',
+        appliedInCode: 'Multi-plane sunlit pasture depth keeping 42% quiet sky behind parent silhouettes',
+        rationale: 'Separates dark and light horse coats cleanly against the world',
       },
       {
         element: 'hud-status-meter',
         sourceId: 'g04',
-        observedInSource: 'Carved 5-pip segmented notch meter with discrete step readability',
-        appliedInCode: 'Five-segment hunger/rest notches tucked along the top-left perch beam',
-        rationale: 'Shows exact care increment without smooth generic gradient bars',
+        observedInSource: 'Carved 5-notch segmented trait bar aligned to a shared baseline',
+        appliedInCode: 'Five-trait segmented bars (Speed, Stamina, Sprint, Jump, Temperament) rendered in both setup and play',
+        rationale: 'Transfers the cropped trait-bar mechanic directly into live gameplay screens',
       },
       {
         element: 'primary-action-control',
         sourceId: 'g05',
-        observedInSource: 'Chamfered tactile handheld pad with clear 3px downward press offset',
-        appliedInCode: 'Bespoke rounded-rect tactile keys with dark ink base bevel and thumb-width hit targets',
-        rationale: 'Feels like a crafted physical toy rather than three glossy web circles',
+        observedInSource: 'Chamfered tactile timber-and-brass trigger with recessed inner rule and pressed state',
+        appliedInCode: 'Bespoke beveled breeding commit trigger with separated stud fee and balance readout',
+        rationale: 'Feels like a crafted game instrument rather than a generic web button with an arrow',
       },
       {
         element: 'title-type-and-numerals',
         sourceId: 'g09',
-        observedInSource: 'Warm serif display wordmark paired with crisp tabular day numerals',
-        appliedInCode: 'Fraunces display title and Onest tabular counters across setup, play and outcome',
-        rationale: 'Integrates typography into the storybook craft world instead of raw Arial overlays',
+        observedInSource: 'Condensed archival title lettering paired with crisp tabular figures',
+        appliedInCode: 'Distinct display typography per direction paired with tabular numerals for traits and season year',
+        rationale: 'Eliminates generic Arial overlays and prevents typographic monoculture across options',
       },
     ],
   }
 }
 
-test('games require a 10+ inspiration visual portfolio with 6 zoomed elementCrops and propagate it to artists and jury', (t) => {
+function drawDistinctGamePng(file, { width = 640, height = 360, variant = 'pasture', seed = 0 } = {}) {
+  const im = new PNG({ width, height })
+  for (let y = 0; y < height; y++) {
+    for (let x = 0; x < width; x++) {
+      let c
+      if (variant === 'pasture') {
+        c = y < height * 0.45 ? 0x9ec5d8ff : 0x5d8b46ff
+        if (x < width * 0.22 && y > 36) c = 0x3f2920ff
+        else if (y > height - 64) c = 0xeae2d2ff
+        else if (Math.hypot(x - width * 0.62, y - height * 0.56) < 42 + (seed % 9)) c = 0xc8553dff
+      } else {
+        c = 0x3b1818ff
+        if (x > 34 && x < width - 34 && y > 28 && y < height - 28) c = 0xf5ecdfff
+        if (Math.abs(x - width * 0.5) < 4 && y > 28 && y < height - 28) c = 0x5c3a2eff
+        if (x > 60 && x < width * 0.44 && y > 70 && y < 140 + (seed % 15)) c = 0x1d2538ff
+        if (x > width * 0.56 && x < width - 60 && y > 160 && y < 220 + (seed % 17)) c = 0xc4a344ff
+      }
+      im.data.writeUInt32BE(c, 4 * (width * y + x))
+    }
+  }
+  fs.mkdirSync(path.dirname(file), { recursive: true })
+  fs.writeFileSync(file, PNG.sync.write(im))
+  return file
+}
+
+function makeFastGameAuthor(folder, tag, displayFont, seedBase) {
+  const edDir = path.join(folder, 'editable')
+  fs.mkdirSync(edDir, { recursive: true })
+  const fontUrl = `https://fonts.googleapis.com/css2?family=${encodeURIComponent(displayFont)}:wght@600;800&family=Onest:wght@400;600&display=swap`
+  const richHtml = `<!doctype html><html lang="en"><head><meta charset="utf-8">
+<link rel="stylesheet" href="${fontUrl}">
+<style>
+  body { margin:0; font-family:'Onest',sans-serif; background:#f5ecdf; color:#1d2538; }
+  h1, h2 { font-family:'${displayFont}',sans-serif; }
+  .hud-bar { display:grid; grid-template-columns:repeat(5,1fr); gap:8px; padding:12px; background:#1d2538; color:#f5ecdf; }
+  .meter { height:10px; background:#3b8a6e; border:1px solid #1d2538; }
+  .pedigree-tree { display:grid; grid-template-columns:repeat(3,1fr); gap:14px; padding:16px; }
+  .coat-swatch { display:inline-block; width:24px; height:24px; border:2px solid #1d2538; }
+  .roster-strip { display:flex; gap:10px; padding:12px; }
+</style></head><body>
+<header class="hud-bar"><h1>${tag}</h1><span>Spring · Year 1</span><span>Treasury 2,400</span><span>Stalls 6/8</span></header>
+<main>
+  <section class="roster-strip">${Array.from({ length: 6 }, (_, i) => `<article><h3>Horse #${i + 1}</h3><div class="meter"></div><span>Speed ${72 + i * 3} / Stamina ${70 + i * 4}</span></article>`).join('\n')}</section>
+  <section class="pedigree-tree">
+    <div><h2>Sire Lineage</h2><p>G1: Copper Ridge × Starlight · G2: Ironclad × Meadow Lark · Alleles Ee Aa Dd</p></div>
+    <div><h2>Coat Probability</h2><span class="coat-swatch" style="background:#c8553d"></span><span>Chestnut 45%</span><span class="coat-swatch" style="background:#f4d58d"></span><span>Palomino 30%</span><span class="coat-swatch" style="background:#1d2538"></span><span>Smoky Black 25%</span></div>
+    <div><h2>Projected Foal Stats</h2><div class="meter"></div><div class="meter"></div><div class="meter"></div><div class="meter"></div><div class="meter"></div></div>
+  </section>
+</main></body></html>`.padEnd(5600, ' ')
+  fs.writeFileSync(path.join(edDir, 'index.html'), richHtml)
+
+  const variant = seedBase === 10 ? 'pasture' : 'folio'
+  drawDistinctGamePng(path.join(folder, 'screen.png'), { width: 640, height: 360, variant, seed: seedBase + 1 })
+  drawDistinctGamePng(path.join(folder, 'cleanPlay.png'), { width: 640, height: 360, variant, seed: seedBase + 15 })
+  drawDistinctGamePng(path.join(folder, 'setup.png'), { width: 640, height: 360, variant, seed: seedBase + 23 })
+  drawDistinctGamePng(path.join(folder, 'outcome.png'), { width: 640, height: 360, variant, seed: seedBase + 31 })
+  drawDistinctGamePng(path.join(folder, 'mobile.png'), { width: 390, height: 680, variant, seed: seedBase + 7 })
+  drawDistinctGamePng(path.join(folder, 'toolkit.png'), { width: 640, height: 420, variant, seed: seedBase + 19 })
+
+  return {
+    thesis: `${tag} delivers dense playable breeding HUD craft grounded in harvested game crops.`,
+    movement: tag + ' Game Art Direction',
+    designConcept: {
+      compositionArchetype: seedBase === 10 ? 'pasture-hud-stage' : 'engraved-studbook-ledger',
+      groundMode: seedBase === 10 ? 'sunlit-paddock' : 'dark-oxblood-folio',
+      brandMarkStyle: seedBase === 10 ? 'carved-stable-emblem' : 'condensed-archival-masthead',
+      brandTreatment: 'Custom game title lettering integrated into the habitat frame',
+      focalCraft: 'Multi-layer horse anatomy paired with live trait bars and coat allele odds',
+      distinctiveDetail: 'Interactive 3-generation pedigree tree and segmented trait comparison bars',
+      visualMedium: seedBase === 10 ? 'Crisp layered pixel-art pasture sim' : 'Engraved botanical studbook plate',
+    },
+    signatureInteraction: 'Select parents from herd strip to preview live coat-allele swatches and 5-trait projections.',
+    colors: {
+      ground: '#f5ecdf',
+      ink: '#1d2538',
+      accent: '#c8553d',
+      highlight: '#f4d58d',
+      creativeTint: '#5c4b8a',
+    },
+    typography: {
+      display: displayFont + ' 700',
+      body: 'Onest 500',
+      scaleRule: 'Display 34px / Trait label 13px / Tabular figures 15px',
+    },
+    gameCraft: {
+      artMedium: seedBase === 10 ? 'Layered pixel-art stable diorama with timber HUD' : 'Engraved copperplate studbook folio with brass clasps',
+      playableHudDensity: 'Herd roster strip, 5 segmented stat bars, coat allele probability swatches, 3-gen pedigree tree, season and treasury HUD',
+      characterAndStateCraft: 'Distinct long-legged foal anatomy beside dam on outcome, distinct mare/stallion posture and coat markings on setup and play',
+      worldToHudSeparation: 'Quiet sky and parchment margins keep animal silhouettes readable with HUD toggled off in cleanPlay',
+      removedClutter: 'Removed tutorial paragraphs, generic web navbars, and decorative tracked eyebrows',
+    },
+    compositionProvenance: [
+      {
+        screen: 'setup',
+        sourceId: 'g02',
+        observedInSource: 'Herd roster rail on left beside full-scale parent comparison pasture and trait meters',
+        appliedHere: 'Left herd roster strip beside paired parent portraits, 5-bar stats, and coat allele chips',
+        baseModelReflexRejected: 'Empty slide with only two names and prev/next arrows',
+      },
+      {
+        screen: 'play',
+        sourceId: 'g05',
+        observedInSource: 'Paired parent profiles framing a dense genetics forecast matrix and tactile confirm trigger',
+        appliedHere: 'Full breeding workspace showing 3-generation pedigree links, coat odds swatches, and segmented stat ranges',
+        baseModelReflexRejected: 'Sparse 2-line cream card over 70% empty background',
+      },
+      {
+        screen: 'outcome',
+        sourceId: 'g07',
+        observedInSource: 'Distinct smaller foal anatomy beside dam with compact studbook registration card',
+        appliedHere: 'Proportionally drawn long-legged newborn foal beside dam with inherited trait deltas and lineage record',
+        baseModelReflexRejected: 'Scaled-down adult horse vector pasted into empty victory frame',
+      },
+    ],
+    elementProvenance: [
+      {
+        element: 'character-or-hero',
+        sourceId: 'g01',
+        observedInSource: 'Layered matte gouache coat planes and clear negative gaps between legs',
+        appliedInCode: 'Distinct adult and foal anatomy silhouettes with shaded far legs and coat-pattern markings',
+        rationale: 'Makes inherited coats and foal growth visually unmistakable without text narration',
+      },
+      {
+        element: 'world-ground-lighting',
+        sourceId: 'g02',
+        observedInSource: 'Deep slate treeline framing a warm sky band behind the paddock rail',
+        appliedInCode: 'Multi-plane sunlit pasture depth keeping 42% quiet sky behind parent silhouettes',
+        rationale: 'Separates dark and light horse coats cleanly against the world',
+      },
+      {
+        element: 'hud-status-meter',
+        sourceId: 'g04',
+        observedInSource: 'Carved 5-notch segmented trait bar aligned to a shared baseline',
+        appliedInCode: 'Five-trait segmented bars (Speed, Stamina, Sprint, Jump, Temperament) rendered in both setup and play',
+        rationale: 'Transfers the cropped trait-bar mechanic directly into live gameplay screens',
+      },
+      {
+        element: 'primary-action-control',
+        sourceId: 'g05',
+        observedInSource: 'Chamfered tactile timber-and-brass trigger with recessed inner rule and pressed state',
+        appliedInCode: 'Bespoke beveled breeding commit trigger with separated stud fee and balance readout',
+        rationale: 'Feels like a crafted game instrument rather than a generic web button with an arrow',
+      },
+      {
+        element: 'title-type-and-numerals',
+        sourceId: 'g09',
+        observedInSource: 'Condensed archival title lettering paired with crisp tabular figures',
+        appliedInCode: 'Distinct display typography paired with tabular numerals for traits and season year',
+        rationale: 'Eliminates generic Arial overlays and prevents typographic monoculture across options',
+      },
+    ],
+    antiSlopCheck: {
+      avoidedCliche: 'Zero tracked dash eyebrows, zero empty 2-line slides, zero identical web topbars across options',
+      swapLabelTest: 'Coat swatches, pedigree tree, and 5-trait bars clearly belong only to a horse breeding simulator',
+      squintTest: 'Animal silhouettes and tactile breeding action dominate while dense HUD groups cleanly along edges',
+    },
+    screen: 'screen.png',
+    setup: 'setup.png',
+    outcome: 'outcome.png',
+    cleanPlay: 'cleanPlay.png',
+    mobile: 'mobile.png',
+    toolkit: 'toolkit.png',
+    editable: 'editable',
+    tools: [{ name: 'Playwright', usedFor: 'Render game boards from editable sources', license: 'Apache-2.0', cost: '0' }],
+  }
+}
+
+test('fast game studio end-to-end: 4 crisp stages, 10+ portfolio + 6 crops, anti-laziness & font divergence gates, blind jury, and choice gallery', (t) => {
   const dir = temp(t)
   const root = path.join(dir, 'run')
   const folder = path.join(dir, 'work')
   fs.mkdirSync(folder, { recursive: true })
-  const send = (id, data, actor = id) => {
-    const file = path.join(folder, id + '-' + Math.random().toString(36).slice(2) + '.json')
+  const send = (id, data, baseDir = folder, actor = id) => {
+    const file = path.join(baseDir, id + '-' + Math.random().toString(36).slice(2) + '.json')
     fs.writeFileSync(file, JSON.stringify(data))
     return submit(root, id, file, actor)
   }
 
-  start(root, 'make a mobile game tamagochi about owls')
+  // Fresh game defaults to fast studio mode with portfolio: true
+  start(root, 'create a game horses breeding simulator')
   const s0 = load(root)
+  assert.equal(s0.preview, 'fast')
   assert.equal(s0.game.portfolio, true)
-  assert.equal(s0.game.mobile, true)
-  assert.equal(s0.preview, 'quick')
 
-  // Legacy game runs without game.portfolio remain compatible
+  // 1. Discover requires engine target + distinct worldSeeds
+  const dPkt = packet(root, 'discover')
+  assert.match(dPkt.instructions, /skills\/game-studio\/visual-portfolio\.md/)
+  send('discover', {
+    domains: [['games', 'horse breeding']],
+    productTypes: ['simulation game'],
+    intentions: ['Breed horses and inherit coats and stats across generations'],
+    surfaces: ['desktop and mobile stable'],
+    interactions: ['Browse herd roster', 'Compare parent genetics', 'Register newborn foal'],
+    purpose: 'Pair mares and stallions, inspect coat/stat odds, and raise distinct bloodlines.',
+    audience: ['Strategy and animal-sim players'],
+    journeys: [
+      { id: 'breed', goal: 'Compare parents and breed', success: 'Foal inherits coats and stats', recovery: 'Cancel pairing without spending stud fee' },
+      { id: 'raise', goal: 'Advance seasons and continue bloodline', success: 'Matured foal joins breeding roster across reload', recovery: 'Hire outside stud when herd is related' },
+    ],
+    content: ['Herd roster', '5-trait comparison meters', 'Coat probability swatches', '3-generation pedigree tree'],
+    constraints: ['Playable Godot horse breeding simulator'],
+    assumptions: ['Offline single-player save'],
+    unknowns: ['Preferred art medium'],
+    specializations: [{ need: 'Readable coat genetics', investigate: 'Allele chips + live foal forecast', test: 'Hide labels and check coat contrast' }],
+    targets: [{ surface: 'desktop and mobile stable', runtime: 'engine', capabilities: ['engine:Godot', 'pointer'], unavailable: [] }],
+    worldSeeds: [
+      {
+        name: 'Pixel Pasture Timber Sim',
+        movement: 'Crisp Pixel-Art Pasture Diorama',
+        compositionArchetype: 'pasture-hud-stage',
+        groundMode: 'sunlit-paddock',
+        brandMarkStyle: 'carved-stable-emblem',
+        material: 'Pixel-dithered timber frames and brass clasps',
+        ground: 'Sunlit meadow with high-contrast horizon',
+        signatureObject: 'Paired parent paddock with 5-notch trait meters',
+        antiSlopAvoid: 'No empty 2-line slide or tracked serif eyebrows',
+        visualMedium: 'Crisp 16-bit pixel art',
+      },
+      {
+        name: 'Engraved Copperplate Studbook',
+        movement: 'Archival Equestrian Field Ledger',
+        compositionArchetype: 'engraved-studbook-ledger',
+        groundMode: 'dark-oxblood-folio',
+        brandMarkStyle: 'condensed-archival-masthead',
+        material: 'Tactile stitched parchment pages and stamped wax badges',
+        ground: 'Dark mahogany desk beneath open studbook spread',
+        signatureObject: 'Ruled 3-generation pedigree tree with hand-tinted coat swatches',
+        antiSlopAvoid: 'No empty beige void or adult horse reused as foal',
+        visualMedium: 'Engraved botanical & equestrian plate illustration',
+      },
+    ],
+    appCompleteness: {
+      coreFlows: ['select-parents', 'inspect-genetics-forecast', 'register-foal-and-advance-season'],
+      realViews: ['setup-paddock', 'play-forecast', 'outcome-birth-log'],
+      minRealItems: 6,
+      persistence: 'Godot local JSON save persists herd, pedigree, and season across relaunch',
+    },
+    editorial: [
+      { id: 'genetics', question: 'How are coat odds communicated?', decision: 'include', evidence: 'artifact', note: 'Show explicit coat swatches and percentages' },
+    ],
+  })
+
+  // 2. Research enforces 10+ portfolio + 6 tight zoomed elementCrops -> goes STRAIGHT to parallel authors (no editor death march!)
+  const rPkt = packet(root, 'research')
+  assert.match(rPkt.instructions, /skills\/game-studio\/visual-portfolio\.md/)
+  const portfolio = buildGamePortfolio(folder)
+  const researchData = {
+    categoryDefault: 'Generic mobile horse card carousel with glossy popups',
+    inferredImprovement: {
+      gap: 'Players lose sight of parent coat markings and trait deltas during breeding confirmation',
+      decision: 'Keep both parent profiles, 5-trait bars, coat swatches, and pedigree links visible together',
+      journey: 'breed',
+      test: 'Verify parent stats, coat odds, and stud fee read cleanly without modal switching',
+    },
+    portfolio,
+    references: [
+      { id: 'r1', title: 'Ranch of Rivershine', source: 'https://store.steampowered.com/app/1559600', discipline: 'game ui', observation: 'Paired parent columns with trait meters', avoid: 'Cramped stacked panels', opportunity: 'Pair 5-trait bars with coat swatches' },
+      { id: 'r2', title: 'Interface in Game RDR2', source: 'https://interfaceingame.com/games/red-dead-redemption-2/', discipline: 'archival catalog', observation: 'Facing catalog pages with heavy numerals', avoid: 'Weapon clutter', opportunity: 'Adapt facing spread for pedigree & genetics' },
+    ],
+    investigations: [
+      { question: 'How to show 5-trait comparisons without obscuring horse coats?', angle: 'Timber edge HUD vs engraved ledger columns', avoid: 'Empty 2-line slide' },
+      { question: 'How to make foal inheritance immediately readable on birth?', angle: 'Distinct foal anatomy beside dam with trait deltas', avoid: 'Scaled-down adult vector' },
+    ],
+    gaps: ['Motion timing deferred to Godot build'],
+  }
+
+  // Uncropped full-page reuse in elementCrops rejected
+  const uncroppedBad = structuredClone(researchData)
+  uncroppedBad.portfolio.elementCrops[0].cropImage = uncroppedBad.portfolio.inspirations[0].image
+  assert.throws(() => send('research', uncroppedBad), /uncropped full-page/)
+
+  const afterResearch = send('research', researchData)
+  assert.equal(afterResearch.stage, 'author')
+  assert.deepEqual(afterResearch.pending, ['author-1', 'author-2'])
+
+  // 3. Parallel authors: enforce >= 5000 bytes editable game code, distinct cleanPlay, AND distinct display font across options
+  const a1Dir = path.join(folder, 'author1')
+  const a2Dir = path.join(folder, 'author2')
+  const a1Payload = makeFastGameAuthor(a1Dir, 'Meadow Pixel Ranch', 'Silkscreen', 10)
+  const a2Payload = makeFastGameAuthor(a2Dir, 'Copperplate Studbook', 'Fraunces', 30)
+
+  // Lazy thin editable code (< 5000 bytes) rejected
+  const origHtml = fs.readFileSync(path.join(a1Dir, 'editable', 'index.html'), 'utf8')
+  fs.writeFileSync(path.join(a1Dir, 'editable', 'index.html'), '<html><body><h1>Lazy 2-line slide</h1><p>Speed 84</p></body></html>')
+  assert.throws(() => send('author-1', a1Payload, a1Dir, 'artist-1'), /too thin/)
+  fs.writeFileSync(path.join(a1Dir, 'editable', 'index.html'), origHtml)
+
+  // Identical cleanPlay and screen rejected
+  const sameClean = structuredClone(a1Payload)
+  sameClean.cleanPlay = 'screen.png'
+  assert.throws(() => send('author-1', sameClean, a1Dir, 'artist-1'), /cleanPlay must differ/)
+
+  // Valid author-1 passes
+  send('author-1', a1Payload, a1Dir, 'artist-1')
+
+  // Option 2 reusing Option 1's display font ('Silkscreen') rejected!
+  const clonedFontA2 = structuredClone(a2Payload)
+  clonedFontA2.typography.display = 'Silkscreen 700'
+  assert.throws(() => send('author-2', clonedFontA2, a2Dir, 'artist-2'), /same display font family/)
+
+  // Valid author-2 with distinct display font ('Fraunces') passes -> straight to blind jury!
+  const afterAuthors = send('author-2', a2Payload, a2Dir, 'artist-2')
+  assert.equal(afterAuthors.stage, 'jury')
+
+  // 4. Blind jury receives all 6 game views + portfolio elementCrops
+  const jPkt = packet(root, 'jury')
+  assert.deepEqual(jPkt.data.sequence, ['screen (play)', 'toolkit', 'mobile', 'setup', 'outcome', 'cleanPlay'])
+  assert.equal(jPkt.data.portfolio.elementCrops.length, 6)
+  assert.match(jPkt.instructions, /STRICT ANTI-LAZINESS GATE/)
+
+  const afterJury = send('jury', {
+    choice: 'A',
+    distinctPremises: true,
+    layoutDiversityPassed: true,
+    layoutDiversityEvidence: 'Pixel pasture timber HUD vs dark oxblood copperplate studbook spread with distinct fonts',
+    difference: 'Pixel diorama pasture sim with Silkscreen vs engraved archival studbook with Fraunces',
+    reason: 'Both pass game density, visual transfer against elementCrops, and typography divergence.',
+    admission: {
+      A: {
+        firstRead: 'Dense pixel-art paddock with 5-notch trait bars and coat allele odds',
+        craftCohesion: true,
+        craftEvidence: 'Cropped trait meters and chamfered timber trigger visibly transfer into play and setup',
+        antiSlopPassed: true,
+        antiSlopEvidence: 'Zero empty slides, zero tracked eyebrows, distinct foal anatomy on outcome',
+        taskClarity: true,
+        blockingDefects: [],
+        refinements: ['Sharpen pedigree line contrast by 10%'],
+        decision: 'pass',
+        action: 'Carry pixel pasture HUD and coat swatches into Godot build',
+      },
+      B: {
+        firstRead: 'Engraved equestrian ledger pairing 3-generation pedigree with coat probability swatches',
+        craftCohesion: true,
+        craftEvidence: 'Archival typography and ruled catalog columns directly echo RDR2 crop without copying',
+        antiSlopPassed: true,
+        antiSlopEvidence: 'Rich playable density across all leaves and distinct display font from option A',
+        taskClarity: true,
+        blockingDefects: [],
+        refinements: [],
+        decision: 'pass',
+        action: 'Preserve copperplate pedigree layout and wax coat badges',
+      },
+    },
+  }, folder, 'jury-1')
+
+  // 5. Choice exposes gallery (Setup / Gameplay / Outcome / HUD off / Mobile / Controls) + Visual Portfolio link!
+  assert.equal(afterJury.stage, 'choice')
+  assert(afterJury.portfolio && fs.existsSync(afterJury.portfolio.index))
+  const galleryHtml = fs.readFileSync(afterJury.gallery, 'utf8')
+  assert.match(galleryHtml, /Setup/)
+  assert.match(galleryHtml, /Gameplay/)
+  assert.match(galleryHtml, /Outcome/)
+  assert.match(galleryHtml, /HUD off/)
+  assert.match(galleryHtml, /Controls and details/)
+})
+
+test('legacy quick game runs keep portfolio schema compatibility and backwards support', () => {
   const legacyResearchSchema = live('research', true, false, false, null, {
     standard: 'game',
     preview: 'quick',
@@ -219,152 +558,14 @@ test('games require a 10+ inspiration visual portfolio with 6 zoomed elementCrop
   })
   assert(!legacyResearchSchema.required.includes('portfolio'))
 
-  send('discover', {
-    domains: [['games', 'virtual pets']],
-    productTypes: ['mobile game'],
-    intentions: ['Raise a pet owl in short daily visits'],
-    surfaces: ['Portrait phone and tablet'],
-    interactions: ['Tap care trigger', 'Drag berry to owlet'],
-    purpose: 'Read an owlet posture, tend needs, and watch plumage evolve.',
-    audience: ['Casual players on phones'],
-    journeys: [
-      { id: 'care', goal: 'Feed hungry owlet', success: 'Owlet eats and hunger pip fills', recovery: 'Berry returns to tray' },
-      { id: 'return', goal: 'Return next day to see growth', success: 'Earned feather persists', recovery: 'Offline decay stays bounded' },
-    ],
-    content: ['Owlet stages', 'Forage tray'],
-    constraints: ['Mobile owl virtual pet'],
-    assumptions: ['Portrait offline save'],
-    unknowns: ['Target phone model'],
-    specializations: [{ need: 'Readable owl gaze', investigate: 'Silhouette at thumb scale', test: 'Grayscale readability' }],
-    targets: [{ surface: 'Portrait phone and tablet', runtime: 'engine', capabilities: ['engine:Godot', 'touch'], unavailable: [] }],
-    inventory: { owlet: 'Interactive owl character rig', tray: 'Forage item selector' },
-  })
-
-  const rPkt = packet(root, 'research')
-  assert(rPkt.schema.required.includes('portfolio'))
-  assert.match(rPkt.instructions, /skills\/game-studio\/visual-portfolio\.md/)
-  assert.match(rPkt.instructions, /elementCrops/)
-
-  const storeRefs = [
-    ['ref-steam-1', 'https://store.steampowered.com/app/1333910/', 'game art'],
-    ['ref-itch-1', 'https://managore.itch.io/windowframe', 'game art'],
-    ['ref-itch-1b', 'https://managore.itch.io/windowframe', 'game art'],
-    ['ref-ios-1', 'https://apps.apple.com/us/app/finch-self-care-pet/id1528595748', 'mobile pet'],
-    ['ref-ios-1b', 'https://apps.apple.com/us/app/finch-self-care-pet/id1528595748', 'mobile pet'],
-    ['ref-steam-2', 'https://store.steampowered.com/app/413150/', 'game interface'],
-    ['ref-itch-2', 'https://managore.itch.io/roguelight', 'game interface'],
-    ['ref-android-2', 'https://play.google.com/store/apps/details?id=jp.co.hit_point.nekoatsume', 'mobile pet'],
-    ['ref-android-2b', 'https://play.google.com/store/apps/details?id=jp.co.hit_point.nekoatsume', 'mobile pet'],
-  ].map(([id, source, discipline], i) => {
-    const rel = 'refs/' + id + '.png'
-    drawPng(path.join(folder, rel), { seed: 30 + i })
-    return {
-      id,
-      discipline,
-      source,
-      title: 'Title ' + id,
-      credit: 'Creator ' + id,
-      rights: 'Private visual analysis only',
-      date: '2026-12-26',
-      image: rel,
-      region: '0,0,120,90',
-      observation: 'Clear framing and silhouette separation in ' + id,
-      measurement: '460x280',
-      hypothesis: 'Keep sky quiet behind subject',
-      principle: 'Protect focal silhouette',
-      impression: 'Calm contrast',
-      transfer: 'Separate HUD from actor',
-      limit: 'Still frame only',
-    }
-  })
-
-  const portfolio = buildGamePortfolio(folder)
-  const researchPayload = {
-    workflows: [
-      { journey: 'care', object: 'berry', before: 'Hungry owl', action: 'Lift berry', after: 'Full pip', costOfError: 'Retryable', source: 'https://managore.itch.io/windowframe' },
-      { journey: 'return', object: 'owl', before: 'Day 1', action: 'Reopen nest', after: 'Day 2 feather', costOfError: 'Unclear growth', source: 'https://play.google.com/store/apps/details?id=jp.co.hit_point.nekoatsume' },
-    ],
-    investigations: [
-      {
-        question: 'Does the owl face stay readable while lifting food?',
-        sourceIds: ['ref-steam-1', 'ref-itch-1', 'ref-ios-1'],
-        test: 'Compare setup and play silhouettes at phone scale',
-        study: {
-          gameSource: 'https://managore.itch.io/windowframe',
-          levelSource: 'https://book.leveldesignbook.com/process/blockout',
-          systems: 'loops',
-          levels: 'space',
-          prediction: 'Clear negative sky above perch keeps gaze visible',
-          readingLimit: 'Bibliography only',
-          menus: {
-            setup: { ref: 'ref-steam-1', detail: 'Single compact tool strip', principle: 'Keep actor dominant' },
-            outcome: { ref: 'ref-ios-1', detail: 'Focused day log card', principle: 'Keep progress concise' },
-          },
-          observation: 'Compact strip preserves figure-ground readability',
-          limit: 'Static frame',
-        },
-      },
-      {
-        question: 'Can returning players tell a completed care action from a pending one?',
-        sourceIds: ['ref-steam-2', 'ref-itch-2', 'ref-android-2'],
-        test: 'Compare discrete notch meters vs smooth fills',
-        study: {
-          gameSource: 'https://managore.itch.io/roguelight',
-          levelSource: 'https://book.leveldesignbook.com/process/blockout',
-          systems: 'loops',
-          levels: 'space',
-          prediction: '5 discrete notches make each action step unmistakable',
-          readingLimit: 'Bibliography only',
-          menus: {
-            setup: { ref: 'ref-steam-2', detail: 'Clear item cost badge', principle: 'Separate price from stock' },
-            outcome: { ref: 'ref-android-2', detail: 'Compact album badge', principle: 'Show concrete earned reward' },
-          },
-          observation: 'Discrete step counters remove ambiguity',
-          limit: 'Static frame',
-        },
-      },
-    ],
-    products: [
-      { name: 'Finch', url: 'https://apps.apple.com/us/app/finch-self-care-pet/id1528595748', relationship: 'direct', entry: 'ref-ios-1', inside: 'ref-ios-1b', returnPath: 'daily log', visual: 'warm', function: 'care', content: 'pet', limit: 'store' },
-      { name: 'Neko Atsume', url: 'https://play.google.com/store/apps/details?id=jp.co.hit_point.nekoatsume', relationship: 'direct', entry: 'ref-android-2', inside: 'ref-android-2b', returnPath: 'album', visual: 'yard', function: 'visit', content: 'cats', limit: 'store' },
-      { name: 'Windowframe', url: 'https://managore.itch.io/windowframe', relationship: 'adjacent', entry: 'ref-itch-1', inside: 'ref-itch-1b', returnPath: 'stage', visual: 'crisp', function: 'frame', content: 'puzzle', limit: 'store' },
-    ],
-    audienceEvidence: ['Mobile sessions are short one-handed visits'],
-    domainRules: ['Missed drag leaves berry available'],
-    objects: ['Owlet', 'Perch', 'Berry'],
-    decisions: ['Which care action to tend first'],
-    opportunities: ['Express mood via ear-tuft and head tilt'],
-    gaps: ['Motion timing deferred to Godot trial'],
-    references: storeRefs,
-    portfolio,
-  }
-
-  // Reject uncropped full-page reuse in elementCrops
-  const uncroppedBad = structuredClone(researchPayload)
-  uncroppedBad.portfolio.elementCrops[0].cropImage = uncroppedBad.portfolio.inspirations[0].image
-  assert.throws(() => send('research', uncroppedBad), /uncropped full-page/)
-
-  // Reject raw Arial/Helvetica typography in portfolio
-  const sysFontBad = structuredClone(researchPayload)
-  sysFontBad.portfolio.typography.display = 'Arial'
-  assert.throws(() => send('research', sysFontBad), /real loaded web fonts/)
-
-  // Valid rich game portfolio passes
-  const afterResearch = send('research', researchPayload)
-  assert.equal(afterResearch.stage, 'editor')
-  const editorPkt = packet(root, 'editor')
-  assert.equal(editorPkt.data.portfolio.elementCrops.length, 6)
-
-  // Verify author schema for game includes compositionProvenance & elementProvenance
-  const gameAuthorSchema = live('author', true, false, false, { owlet: 'rig' }, {
+  const upgradedQuickSchema = live('research', true, false, false, null, {
     standard: 'game',
     preview: 'quick',
     editablePreviews: true,
     visual: true,
-    game: s0.game,
-    items: ['setup', 'play', 'outcome'],
+    game: { playtest: true, ui: true, portfolio: true },
+    items: [],
     labels: [],
   })
-  assert(gameAuthorSchema.required.includes('compositionProvenance'))
-  assert(gameAuthorSchema.required.includes('elementProvenance'))
+  assert(upgradedQuickSchema.required.includes('portfolio'))
 })

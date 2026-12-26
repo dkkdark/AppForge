@@ -54,12 +54,25 @@ Before drawing `setup`, `play`, and `outcome`:
 - Render `toolkit.png` so the reviewer and user can see **Side-by-Side Visual Transfer**: key harvested game element crops (or labeled source swatches) alongside your newly authored character poses, HUD states, tactile buttons (rest / pressed / disabled), and typography numerals.
 - Prove kinship in craft, proportion, material, and restraint — NEVER trace or copy a reference game's character or screen layout.
 
-## 6. Game Anti-AI-Slop Discipline (Without Killing Creativity)
+## 6. Real Playable Game Density & Anti-Laziness Standard (CRITICAL)
 
-Reject recognizable AI-generated mobile-game clichés:
-- **Cloned generic layout across options:** do NOT let Option 1 and Option 2 share the exact same layout skeleton (e.g., centered symmetrical cute pet + 3 horizontal top bars + 3 circular bottom buttons `Feed / Play / Sleep`). Each direction must own a genuinely distinct spatial & interaction model (e.g., direct world-object touch in a storybook habitat vs physical pocket-hardware casing with tactile hardware buttons vs diorama shelf/window vs botanical field notebook).
-- **Generic AI cartoon mascot syndrome:** symmetrical front-facing oversized glossy eyes, airbrushed gradient cheeks, generic vector sparkles around every icon, and purple twilight gradient sky as an automatic default.
-- **Unintegrated UI chrome:** raw Arial/Helvetica text floating over painted art, generic translucent black pills, rainbow neon progress bars, or identical circular glossy buttons that could be pasted into any casual app.
+A game concept is **NOT** a sparse 2-line marketing slide with 70% blank canvas! Every game screen (`setup`, `play`, `outcome`) MUST look and feel like a real shipped game of its genre:
+- **Genre-Authentic UI & System Density:** For simulation, breeding, management, strategy, RPG, or deckbuilding games, build the **actual playable game interface** observed in your harvested game references: multi-trait comparison bars, coat/gene probability chips & visual swatches, multi-generation pedigree/lineage trees, herd/unit roster strips, cooldown/age/energy indicators, season/calendar & economy counters, and tactile game frames. NEVER ship an empty pasture or empty beige page with two text numbers (`Speed 84 · Stamina 72`) and 70% empty void!
+- **Honor Your Own `elementCrops` on Real Game Screens:** If you cropped trait meters, carved buttons, or ledger tables into `portfolio/elements/*.png` and pasted them on `toolkit.png`, those exact visual mechanics MUST visibly live inside `setup.png`, `play.png`, and `outcome.png` — never show rich UI on the moodboard and omit it from gameplay!
+- **Mandatory Visual Medium, Typography & HUD Divergence Across Options:** Competing game directions MUST feel like two completely different studios made them:
+  * **Different display font families** (enforced programmatically — NEVER share `Fraunces + DM Sans` across Option A and Option B!).
+  * **Different art mediums & tactile materials** (e.g., Direction A = layered pixel-art or richly textured painted diorama with carved wood/leather HUD vs Direction B = dark engraved vintage studbook/field-plate with condensed archival lettering, ruled pedigree diagram, and stamped coat swatches vs Blender 3D miniature).
+  * **Different navigation & HUD skeletons** (NEVER repeat the same 3-link web navbar `Stable | Breeding | Market` + `Season | Gold` bar across both options!).
+- **Distinct Character & Life-Stage Craft:** Draw distinct anatomy, posture, proportions, and expression for every state or life stage — NEVER scale down an adult vector silhouette and label it `"Newborn foal"` or recycle one static symmetrical pose across all screens!
+- **Never Bypass `forge.js`:** Complete `discover -> research -> author-1/2 -> jury -> choice` inside `forge.js` (with `rounds >= 1`, never `rounds: 0`) so every concept passes blind jury anti-laziness review before reaching the user.
+
+## 7. Game Anti-AI-Slop Discipline (Without Killing Creativity)
+
+Reject recognizable AI-generated game clichés:
+- **Empty presentation-slide syndrome & tracked eyebrow boilerplate:** reject `— CHOOSE YOUR PAIR —` / `— SELECTED PAIR —` / `— INHERITANCE —` tracked ALL-CAPS eyebrows over centered serif headings, generic `→` arrow buttons, and 70% blank cream cards.
+- **Cloned generic layout across options:** do NOT let Option 1 and Option 2 share the exact same layout skeleton (e.g., centered symmetrical cute pet + 3 horizontal top bars + 3 circular bottom buttons `Feed / Play / Sleep`, or identical web topbars).
+- **Generic AI cartoon mascot syndrome:** symmetrical front-facing oversized glossy eyes, airbrushed gradient cheeks, flat unshaded vector clip-art horses/creatures, generic vector sparkles around every icon, and purple twilight gradient sky as an automatic default.
+- **Unintegrated UI chrome:** raw Arial/Helvetica text floating over painted art, generic translucent black pills, rainbow neon progress bars, or identical circular glossy buttons.
 - **Text-only reference lists:** never replace a visual reference portfolio with a list of plain hyperlinks.
 
-**Creative Freedom Rule:** Originality, charm, playability, and unmistakable human art direction come first. Bold stylistic choices (crisp pixel hardware, risograph/woodblock print, painted storybook gouache, paper-cut diorama, tactile Blender clay/wood miniature, minimal geometric arcade) are actively encouraged whenever they are cohesive, playable, and grounded in visual taste rather than AI defaults.
+**Creative Freedom Rule:** Originality, visual taste, real playable depth, and unmistakable human art direction come first. Bold stylistic choices (crisp pixel hardware, risograph/woodblock print, painted storybook gouache, engraved archival ledger, paper-cut diorama, tactile Blender clay/wood miniature, minimal geometric arcade) are actively encouraged whenever they are dense, playable, and grounded in visual taste rather than AI defaults.

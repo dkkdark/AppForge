@@ -22,9 +22,19 @@ function present(s, dest, recommendation) {
     const files = s.publicViews[ballotLabel]
     const option = { number: i + 1, label }
     const viewIndices =
-      s.preview === 'fast'
-        ? { desktop: 0, controls: 1, mobile: 2, detail: 3 }
-        : { desktop: 0, mobile: 2, detail: 4, controls: 1 }
+      s.preview === 'fast' && s.game
+        ? {
+            desktop: 0,
+            play: 0,
+            controls: 1,
+            mobile: 2,
+            setup: 3,
+            outcome: 4,
+            cleanPlay: 5,
+          }
+        : s.preview === 'fast'
+          ? { desktop: 0, controls: 1, mobile: 2, detail: 3 }
+          : { desktop: 0, mobile: 2, detail: 4, controls: 1 }
     for (const [name, index] of Object.entries(viewIndices)) {
       if (!files[index]) continue
       const file = path.join(folder, label + '-' + name + '.png')
@@ -61,7 +71,9 @@ function present(s, dest, recommendation) {
           flag: 'wx',
         })
     }
-    if (s.game?.ui) {
+    if (s.preview === 'fast' && s.game) {
+      // Fast game mode already copied setup, play, outcome, cleanPlay, mobile, controls above
+    } else if (s.game?.ui) {
       for (const phase of ['setup', 'outcome']) {
         const file = path.join(folder, label + '-' + phase + '-after.png')
         const src = s.concepts[id].gameArt.interfaceProof[phase].after
@@ -69,7 +81,9 @@ function present(s, dest, recommendation) {
         option[phase + '_after'] = file
       }
     }
-    if (s.game?.previewFirst) {
+    if (s.preview === 'fast' && s.game) {
+      // Fast game mode exposes setup/play/outcome/cleanPlay directly via viewIndices
+    } else if (s.game?.previewFirst) {
       for (const key of require('./games').screens) {
         for (const size of ['mobile', 'desktop']) {
           const file = path.join(
@@ -169,7 +183,16 @@ function page(options, mobile, folder) {
       .map((key) => ({ key, title: 'Scene ' + key.slice(5) }))
     views.unshift(views.splice(1, 1)[0], ...extra)
   }
-  if (options.every((o) => o.play_mobile)) {
+  if (options.every((o) => o.setup && o.play && o.outcome && !o.play_mobile)) {
+    const fastGameViews = [
+      { key: 'setup', title: 'Setup' },
+      { key: 'play', title: 'Gameplay' },
+      { key: 'outcome', title: 'Outcome' },
+      { key: 'mobile', title: 'Mobile' },
+      { key: 'controls', title: 'Controls and details' },
+    ].filter((v) => options.every((o) => o[v.key]))
+    views.splice(0, views.length, ...fastGameViews)
+  } else if (options.every((o) => o.play_mobile)) {
     const screens = require('./games').screens
     const names = ['Setup', 'Gameplay', 'Outcome']
     const sizes = mobile ? ['mobile', 'desktop'] : ['desktop', 'mobile']

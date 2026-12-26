@@ -35,7 +35,7 @@ Resolve the installed plugin root two directories above this skill directory. Co
 5. On `complete`, export with `export RUN NEW_PRODUCT_DIR` and report runnable instructions, Element-by-Element Provenance Table, and evidence paths.
 
 ## Games
-For playable games, read `../game-studio/SKILL.md` and `../game-studio/visual-portfolio.md`, and use `options.game: true` with `"preview": "quick"`. Games follow the **exact same 10+ inspiration Visual Portfolio, >= 6 zoomed `elementCrops`, Side-by-Side `toolkit.png` visual transfer, non-system typography, and anti-AI-slop + creative freedom standard**, adapted natively to game art, sprites/3D, HUDs, tactile controls, and `setup`/`play`/`outcome` screens.
+For playable games, read `../game-studio/SKILL.md` and `../game-studio/visual-portfolio.md`, and use **Fast Game Studio** (`options.game: true` with default `"preview": "fast"` and `"rounds": 2` — NEVER set `"rounds": 0` and NEVER abandon `forge.js` before `choice`!). Games run the exact same crisp 4-step studio pipeline (`discover` with distinct `worldSeeds` -> `research` with 10+ inspiration Game Visual Portfolio & >= 6 zoomed `elementCrops` -> parallel `author-N` with dense playable `setup`/`play`/`outcome`/`cleanPlay`/`mobile`/Side-by-Side `toolkit` -> blind `jury` -> `choice` -> engine `build`), enforcing distinct display font families, distinct art mediums, genuine genre-appropriate game UI density (never empty 2-number presentation slides!), and anti-AI-slop + creative freedom.
 
 ## Language & documentation
 Write internal notes and technical documentation in English; preserve the user's language in conversation and product copy.

@@ -11,6 +11,7 @@ const spec = (s) =>
     ? {
         preview: 'fast',
         editablePreviews: s.editablePreviews,
+        game: s.game,
         labels: Object.keys(s.ballot || {}),
       }
     : s.editorial

@@ -558,6 +558,7 @@ function fastSchema(role, concept, editorial) {
     })
   }
   if (role === 'author') {
+    const isGame = Boolean(editorial?.game)
     return obj(
       {
         thesis: text,
@@ -588,6 +589,20 @@ function fastSchema(role, concept, editorial) {
           swapLabelTest: text,
           squintTest: text,
         }),
+        ...(isGame
+          ? {
+              gameCraft: obj({
+                artMedium: text,
+                playableHudDensity: text,
+                characterAndStateCraft: text,
+                worldToHudSeparation: text,
+                removedClutter: text,
+              }),
+              setup: text,
+              outcome: text,
+              cleanPlay: text,
+            }
+          : {}),
         screen: text,
         mobile: text,
         secondary: text,
@@ -597,7 +612,7 @@ function fastSchema(role, concept, editorial) {
         intentionalDefault: text,
         tools: list(tool),
       },
-      ['screenSvg', 'intentionalDefault'],
+      ['screenSvg', 'intentionalDefault', ...(isGame ? ['secondary'] : [])],
     )
   }
   if (role === 'jury' && concept) {

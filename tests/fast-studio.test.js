@@ -110,7 +110,8 @@ function drawPng(dir, name, { width = 480, height = 300, kind = 'studio', seed =
   return file
 }
 
-function realisticAuthorHtml(tag, extra = '') {
+function realisticAuthorHtml(tag, extra = '', displayFont = 'Onest') {
+  const fontUrl = `https://fonts.googleapis.com/css2?family=${encodeURIComponent(displayFont)}:wght@400;600;700&display=swap`
   const pad = Array.from(
     { length: 24 },
     (_, i) =>
@@ -121,13 +122,13 @@ function realisticAuthorHtml(tag, extra = '') {
     (_, i) =>
       `<article class="faq"><h3>Common question ${i + 1}</h3><p>Direct factual operational answer explaining timelines, quality inspection, cancellation policy, and accountability without filler.</p></article>`,
   ).join('\n')
-  return `<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>${tag}</title><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Onest:wght@400;600;700&display=swap"><style>:root{--ground:#ffffff;--surface:#f3f5fc;--ink:#0f172a;--primary:#1d4ed8;--accent:#ff7a00}body{margin:0;font-family:Onest,sans-serif;background:var(--ground);color:var(--ink);line-height:1.5}header,section,footer{max-width:1240px;margin:0 auto;padding:28px 32px}main{background:var(--surface)}nav{display:flex;gap:24px;align-items:center}button{background:var(--primary);color:var(--ground);border:0;border-radius:10px;padding:10px 18px;font-weight:600;cursor:pointer}.row{display:flex;justify-content:space-between;align-items:center;gap:20px;border-bottom:1px solid var(--surface);padding:14px 0;background:var(--ground)}.meta{display:flex;align-items:center;gap:14px;font-variant-numeric:tabular-nums}.faq{border-bottom:1px solid var(--surface);padding:14px 0}footer{display:grid;grid-template-columns:repeat(3,1fr);gap:24px;background:var(--ink);color:var(--ground)}</style></head><body><header><nav><a href="#hero">${tag}</a><a href="#catalog">Catalog</a><a href="#process">Method</a><a href="#faq">FAQ</a><a href="#contacts">Contacts</a><button type="button" id="openPlan">Your plan</button></nav></header><main><section id="hero"><h1>${tag}</h1><p>Complete interactive product built strictly from pixel-sampled colors and harvested layout geometry.</p><button type="button" id="cta1">Start scenario</button></section><section id="catalog"><h2>Interactive catalog and pricing</h2><input type="search" aria-label="Search" placeholder="Search items" /><div class="list">${pad}</div></section><section id="process"><h2>How the workflow and inspection operate</h2><p>Step-by-step operational explanation paired with transparent material notes and live schedule recalculation.</p></section><section id="faq"><h2>Policies, guarantees, and common questions</h2>${faqs}</section></main><footer id="contacts"><div><h3>${tag} Studio</h3><p>Main street 24, daily 09:00 to 21:00, direct support line +1 555 014 2890.</p></div><div><h3>Services</h3><p>Primary catalog, scheduled pickup, specialist inspection, and flexible rescheduling.</p></div><div><h3>Accountability</h3><p>Written inspection receipt before work begins, transparent pricing, and verified local persistence.</p></div></footer>${extra}</body></html>`
+  return `<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>${tag}</title><link rel="stylesheet" href="${fontUrl}"><style>:root{--ground:#ffffff;--surface:#f3f5fc;--ink:#0f172a;--primary:#1d4ed8;--accent:#ff7a00}body{margin:0;font-family:'${displayFont}',sans-serif;background:var(--ground);color:var(--ink);line-height:1.5}header,section,footer{max-width:1240px;margin:0 auto;padding:28px 32px}main{background:var(--surface)}nav{display:flex;gap:24px;align-items:center}button{background:var(--primary);color:var(--ground);border:0;border-radius:10px;padding:10px 18px;font-weight:600;cursor:pointer}.row{display:flex;justify-content:space-between;align-items:center;gap:20px;border-bottom:1px solid var(--surface);padding:14px 0;background:var(--ground)}.meta{display:flex;align-items:center;gap:14px;font-variant-numeric:tabular-nums}.faq{border-bottom:1px solid var(--surface);padding:14px 0}footer{display:grid;grid-template-columns:repeat(3,1fr);gap:24px;background:var(--ink);color:var(--ground)}</style></head><body><header><nav><a href="#hero">${tag}</a><a href="#catalog">Catalog</a><a href="#process">Method</a><a href="#faq">FAQ</a><a href="#contacts">Contacts</a><button type="button" id="openPlan">Your plan</button></nav></header><main><section id="hero"><h1>${tag}</h1><p>Complete interactive product built strictly from pixel-sampled colors and harvested layout geometry.</p><button type="button" id="cta1">Start scenario</button></section><section id="catalog"><h2>Interactive catalog and pricing</h2><input type="search" aria-label="Search" placeholder="Search items" /><div class="list">${pad}</div></section><section id="process"><h2>How the workflow and inspection operate</h2><p>Step-by-step operational explanation paired with transparent material notes and live schedule recalculation.</p></section><section id="faq"><h2>Policies, guarantees, and common questions</h2>${faqs}</section></main><footer id="contacts"><div><h3>${tag} Studio</h3><p>Main street 24, daily 09:00 to 21:00, direct support line +1 555 014 2890.</p></div><div><h3>Services</h3><p>Primary catalog, scheduled pickup, specialist inspection, and flexible rescheduling.</p></div><div><h3>Accountability</h3><p>Written inspection receipt before work begins, transparent pricing, and verified local persistence.</p></div></footer>${extra}</body></html>`
 }
 
-function makeAuthorFiles(dir, tag, kind) {
+function makeAuthorFiles(dir, tag, kind, displayFont = 'Onest') {
   const sub = path.join(dir, tag)
   fs.mkdirSync(path.join(sub, 'editable'), { recursive: true })
-  fs.writeFileSync(path.join(sub, 'editable', 'index.html'), realisticAuthorHtml(tag))
+  fs.writeFileSync(path.join(sub, 'editable', 'index.html'), realisticAuthorHtml(tag, '', displayFont))
   drawPng(sub, 'screen.png', { width: 480, height: 300, kind, seed: tag.length })
   drawPng(sub, 'mobile.png', { width: 220, height: 420, kind, seed: tag.length + 2 })
   drawPng(sub, 'secondary.png', { width: 480, height: 300, kind, seed: tag.length + 4 })
@@ -438,6 +439,7 @@ function authorPayload(
   archetype = 'full-bleed-immersion',
   groundMode = 'crisp-white',
   brandMarkStyle = 'pure-wordmark',
+  displayFont = 'Onest',
 ) {
   return {
     thesis: `${tag} uses an original contemporary spatial architecture with authentic brand typography.`,
@@ -459,7 +461,7 @@ function authorPayload(
       accent: '#ff7a00',
     },
     typography: {
-      display: 'Onest SemiBold -0.03em',
+      display: `${displayFont} SemiBold -0.03em`,
       body: 'Onest Regular 16px/1.45',
       scaleRule: 'Display 52px / Structural 20px / Meta 13px with tabular-nums',
     },
@@ -567,7 +569,7 @@ function authorPayload(
   }
 }
 
-test('fast studio mode is default for web products, while games keep quick mode', (t) => {
+test('fast studio mode is default for both web products and games, while explicit quick mode stays supported', (t) => {
   const dir = sandbox(t)
   const webRoot = path.join(dir, 'web-run')
   start(webRoot, 'Create a modern investment portfolio website')
@@ -575,7 +577,11 @@ test('fast studio mode is default for web products, while games keep quick mode'
 
   const gameRoot = path.join(dir, 'game-run')
   start(gameRoot, '3D mobile puzzle game')
-  assert.equal(load(gameRoot).preview, 'quick')
+  assert.equal(load(gameRoot).preview, 'fast')
+
+  const quickGameRoot = path.join(dir, 'quick-game-run')
+  start(quickGameRoot, '3D mobile puzzle game', { preview: 'quick' })
+  assert.equal(load(quickGameRoot).preview, 'quick')
 
   assert.throws(
     () => start(path.join(dir, 'bad'), 'site', { preview: 'invalid' }),
@@ -788,8 +794,8 @@ test('fast mode end-to-end: 1-pass authors, jury refinements forwarded without r
   assert.equal(packet(root, 'author-1').data.portfolio.elementCrops.length, 6)
 
   // 3. parallel 1-pass authors: rejects shallow HTML stubs, demo disclaimers, drifted CSS colors, and cartoon SVG mascots
-  const a1Dir = makeAuthorFiles(dir, 'a1', 'studio')
-  const a2Dir = makeAuthorFiles(dir, 'a2', 'dark-studio')
+  const a1Dir = makeAuthorFiles(dir, 'a1', 'studio', 'Onest')
+  const a2Dir = makeAuthorFiles(dir, 'a2', 'dark-studio', 'Literata')
   // Shallow stub HTML rejected
   fs.writeFileSync(
     path.join(a1Dir, 'editable', 'index.html'),
@@ -880,13 +886,19 @@ test('fast mode end-to-end: 1-pass authors, jury refinements forwarded without r
   submit(
     root,
     'author-1',
-    writeJson(a1Dir, 'response.json', authorPayload('Glass Studio', 'Optical Studio / Physical Refraction', 'full-bleed-immersion', 'crisp-white', 'pure-wordmark')),
+    writeJson(a1Dir, 'response.json', authorPayload('Glass Studio', 'Optical Studio / Physical Refraction', 'full-bleed-immersion', 'crisp-white', 'pure-wordmark', 'Onest')),
     'artist-1',
+  )
+  // Reusing the exact same display font family as author-1 is rejected
+  const sameFontA2 = authorPayload('Obsidian Rail', 'Spatial Dark-Studio / Luminous Obsidian', 'monumental-poster', 'deep-dark', 'oversized-masthead', 'Onest')
+  assert.throws(
+    () => submit(root, 'author-2', writeJson(a2Dir, 'same-font.json', sameFontA2), 'artist-2'),
+    /same display font family/,
   )
   st = submit(
     root,
     'author-2',
-    writeJson(a2Dir, 'response.json', authorPayload('Obsidian Rail', 'Spatial Dark-Studio / Luminous Obsidian', 'monumental-poster', 'deep-dark', 'oversized-masthead')),
+    writeJson(a2Dir, 'response.json', authorPayload('Obsidian Rail', 'Spatial Dark-Studio / Luminous Obsidian', 'monumental-poster', 'deep-dark', 'oversized-masthead', 'Literata')),
     'artist-2',
   )
   assert.equal(st.stage, 'jury')
@@ -1086,10 +1098,10 @@ test('fast mode caps pre-choice automatic retries to 1 round and supports design
   submit(root, 'discover', writeJson(dir, 'd.json', discoverPayload()), 'coord')
   submit(root, 'research', writeJson(dir, 'r.json', researchPayload(dir)), 'researcher')
 
-  const a1Dir = makeAuthorFiles(dir, 'd1', 'studio')
-  const a2Dir = makeAuthorFiles(dir, 'd2', 'dark-studio')
-  submit(root, 'author-1', writeJson(a1Dir, 'r.json', authorPayload('D1', 'Optical Studio', 'full-bleed-immersion', 'crisp-white', 'pure-wordmark')), 'artist-1')
-  submit(root, 'author-2', writeJson(a2Dir, 'r.json', authorPayload('D2', 'Spatial Dark-Studio', 'monumental-poster', 'deep-dark', 'oversized-masthead')), 'artist-2')
+  const a1Dir = makeAuthorFiles(dir, 'd1', 'studio', 'Onest')
+  const a2Dir = makeAuthorFiles(dir, 'd2', 'dark-studio', 'Literata')
+  submit(root, 'author-1', writeJson(a1Dir, 'r.json', authorPayload('D1', 'Optical Studio', 'full-bleed-immersion', 'crisp-white', 'pure-wordmark', 'Onest')), 'artist-1')
+  submit(root, 'author-2', writeJson(a2Dir, 'r.json', authorPayload('D2', 'Spatial Dark-Studio', 'monumental-poster', 'deep-dark', 'oversized-masthead', 'Literata')), 'artist-2')
 
   const failB = {
     choice: 'A',
@@ -1133,9 +1145,10 @@ test('fast mode caps pre-choice automatic retries to 1 round and supports design
   assert.equal(load(root).preChoiceRetries, 1)
 
   // Author repairs in the same slot (allowed to reuse same actor context!)
-  const repDir = makeAuthorFiles(dir, 'repaired', 'dark-studio')
-  drawPng(repDir, 'screen.png', { width: 480, height: 300, kind: 'dark-studio', seed: 19 })
   const isSlot1 = retrySlot === 'author-1'
+  const repFont = isSlot1 ? 'Onest' : 'Literata'
+  const repDir = makeAuthorFiles(dir, 'repaired', 'dark-studio', repFont)
+  drawPng(repDir, 'screen.png', { width: 480, height: 300, kind: 'dark-studio', seed: 19 })
   st = submit(
     root,
     retrySlot,
@@ -1148,6 +1161,7 @@ test('fast mode caps pre-choice automatic retries to 1 round and supports design
         isSlot1 ? 'full-bleed-immersion' : 'monumental-poster',
         isSlot1 ? 'crisp-white' : 'deep-dark',
         isSlot1 ? 'pure-wordmark' : 'oversized-masthead',
+        repFont,
       ),
     ),
     isSlot1 ? 'artist-1' : 'artist-2',

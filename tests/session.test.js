@@ -1760,7 +1760,7 @@ test('games require an engine, game stores keep their original workflow', (t) =>
   assert.equal(games.route('game store'), undefined)
   assert.equal(games.route('сделай мобильную игру 3d').mobile, true)
   assert.equal(games.route('iOS game in Unity').engine, 'Unity')
-  const { root, send } = setup(t, { game: true, mobile: true, engine: 'Godot' })
+  const { root, send } = setup(t, { game: true, mobile: true, engine: 'Godot', preview: 'quick' })
   assert.match(packet(root, 'discover').instructions, /game-studio/)
   assert.throws(() => send('discover', product), /engine target/)
   const d = structuredClone(product)
@@ -2109,7 +2109,7 @@ test('per-submission image cache never reuses pixels for changed files', (t) => 
   assert.equal(png(file) === first, false)
 })
 test('new game research assigns different design sources before concurrent studies', (t) => {
-  const { root, send, folder } = setup(t, { game: true })
+  const { root, send, folder } = setup(t, { game: true, preview: 'quick' })
   const d = structuredClone(product)
   d.targets[0].runtime = 'engine'
   d.targets[0].capabilities = ['engine:Godot']
@@ -2156,6 +2156,7 @@ test('fresh mobile game artists draw previews before any engine experiment', (t)
     game: true,
     mobile: true,
     engine: 'Godot',
+    preview: 'quick',
   })
   const s = load(root)
   s.discovery = product

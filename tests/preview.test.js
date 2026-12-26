@@ -133,7 +133,7 @@ test('3D evidence must refer to an assigned game, a modeled part and distinct co
 test('a joint ballot keeps every similarity layer and game first read, local defects reopen just one slot', (t) => {
   const dir = sandbox(t),
     root = path.join(dir, 'run')
-  start(root, '3D game')
+  start(root, '3D game', { preview: 'quick' })
   const s = load(root)
   assert.equal(s.preview, 'quick')
   assert.throws(

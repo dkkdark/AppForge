@@ -188,7 +188,7 @@ test('control intent stays blind and conflicting first reads block admission', (
 test('a blind miss sends only the affected option to a board repair, no engine work', (t) => {
   const dir = temp(t),
     root = path.join(dir, 'run')
-  start(root, 'mobile game')
+  start(root, 'mobile game', { preview: 'quick' })
   const s = load(root)
   const blind = path.join(root, 'blind')
   fs.mkdirSync(blind)

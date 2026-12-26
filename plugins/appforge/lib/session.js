@@ -49,7 +49,7 @@ function start(root, brief, options = {}) {
   const prescribed = Object.keys(options.lockedRules || {}).length > 0
   const {
     scope = 'product',
-    preview = game || prescribed ? 'quick' : 'fast',
+    preview = prescribed ? 'quick' : 'fast',
     directions = 2,
     rounds = 2,
     manual = scope === 'product' || (scope === 'design' && !!game),
@@ -233,6 +233,7 @@ function fastPacket(root, id, s) {
     Object.values(s.ballot).every((v) => v.startsWith('author-'))
   const schema = live(role, true, concept, false, null, editorial.spec(s))
   const context = { brief: s.brief, scope: s.scope, product: s.discovery }
+  if (s.game) context.game = s.game
   // Keep the common brief, but never leak another designer's direction to an author or jury.
   if (s.discovery && role !== 'research') {
     context.product = { ...s.discovery }
@@ -262,7 +263,9 @@ function fastPacket(root, id, s) {
     context.tools = s.resources
   } else if (role === 'jury') {
     context.candidates = s.publicViews
-    context.sequence = ['screen', 'toolkit', 'mobile', 'secondary']
+    context.sequence = s.game
+      ? ['screen (play)', 'toolkit', 'mobile', 'setup', 'outcome', 'cleanPlay']
+      : ['screen', 'toolkit', 'mobile', 'secondary']
     context.diagnostics = s.similarity
     context.inspection = s.inspection
     context.categoryDefault = s.field?.categoryDefault
@@ -291,7 +294,37 @@ function fastPacket(root, id, s) {
     context.inferredImprovement = s.field?.inferredImprovement
     context.editorial = s.discovery?.editorial
   }
-  const fastPrompt = {
+  const fastPrompt = s.game
+    ? {
+        discover:
+          '# Game Product Architect (Fast Game Studio)\nFIRST read skills/game-studio/SKILL.md and skills/game-studio/visual-portfolio.md. Define the game purpose, players, journeys, targets (declare runtime "engine" with capability engine:Godot or engine:Unity, plus touch when mobile), and appCompleteness for a real playable v1.0 game.\n' +
+          '- Propose at least ' +
+          s.directions +
+          ' GENUINELY DISTINCT game worlds in worldSeeds with DIFFERENT visual mediums (e.g., rich illustrated/painted stable HUD vs tactile pixel-art/diorama vs engraved vintage studbook/field-plate vs Blender 3D clay/wood miniature), DIFFERENT display typography families, and DIFFERENT spatial HUD architectures — NEVER two options sharing the same font pair or same top-bar layout! Return schema-valid JSON only.',
+        research:
+          '# Game Visual Portfolio, Zoomed Element Crops & Playfield Researcher\nFIRST read skills/game-studio/visual-portfolio.md and skills/game-studio/SKILL.md. Priority #1 is genuine visual taste, rich real-game UI density, and zero AI-slop!\n' +
+          '1. Harvest >= 10 Visually Clean Game & Craft Inspirations (portfolio/index.html + portfolio/portfolio.png): combine real indie game artist/pixel-artist/UI-designer social posts (X/Twitter via api.fxtwitter.com, ArtStation, Dribbble, Lospec, itch.io devlogs), curated game UI archives (gameuidatabase.com, interfaceingame.com, hudsandguis.com), actual shipped gameplay & menu captures (Steam, itch.io, App Store/Google Play — never store banners), AND >= 2 physical/non-game craft sources (illustrated books, engravings, woodblock/risograph, handheld hardware, ceramics).\n' +
+          '2. Mandatory Tight Zoomed Game Element Crops (portfolio/elements/*.png — >= 6 distinct crops from >= 4 inspirations!): crop zoomed swatches of real game craft (character/sprite silhouette, world ground & lighting, HUD/trait meters, primary tactile control, menu/choice/pedigree panel, game title type & numerals — NEVER reuse uncropped full screenshots!) with concrete visualDna.\n' +
+          '3. Pixel-Sampled Game Palette (4–16 hexes) & Real Loaded Game Fonts (never raw Arial/Georgia/Helvetica). Note distinct typography candidates so competing authors never share one display font. Return schema-valid JSON only.',
+        author:
+          '# Independent Game Art & UI Designer (Real Playable Density, Visual Taste First, Zero Lazy Slides)\nFIRST read skills/game-studio/visual-portfolio.md and VISUALLY OPEN data.portfolio.elementCrops before drawing!\n' +
+          '- ANTI-LAZINESS & REAL GAME DENSITY: Build dense, authentic, playable-feeling game screens (setup, screen [play], outcome, cleanPlay [HUD-off], mobile, toolkit) — NEVER empty 2-number presentation slides with 70% blank canvas! If you cropped rich game UI into elementCrops (trait meters, coat/gene swatches, pedigree trees, herd/roster strips, season/economy HUD, tactile buttons), actually BUILD that depth into setup, play, and outcome!\n' +
+          '- GENUINE ART DIRECTION & FONT DIVERGENCE: Own your assigned data.worldSeed visual medium, spatial HUD layout, and a distinct display font family (never default to identical Fraunces + DM Sans or tracked ALL-CAPS dash eyebrows like "— CHOOSE YOUR PAIR —" or generic 3-item web navbars!). Draw distinct anatomy/poses for every life stage or state (never scale down an adult sprite as a newborn!).\n' +
+          '- SIDE-BY-SIDE VISUAL TRANSFER toolkit.png: pair harvested game elementCrops beside your newly authored sprites/characters, meters, tactile controls (rest/active/disabled), and numerals. Anchor >= 50% of d.colors in portfolio.sampledColors while keeping creative room for 1–2 intentional tints/accents. Supply real editable sources (>= 5000 bytes non-data-URI code/art in editable/). Return schema-valid JSON only.',
+        jury:
+          '# Independent Blind Game Design Reviewer (Real Game Density, Visual Taste & Zero AI-Slop)\nFIRST read skills/game-studio/visual-portfolio.md and VISUALLY compare data.portfolio.elementCrops against ALL 6 views per candidate (screen [play], toolkit, mobile, setup, outcome, cleanPlay).\n' +
+          '- STRICT ANTI-LAZINESS GATE: REJECT empty landing-page slides with 70% blank void and 2 text numbers (e.g., "Speed 84, Stamina 72") when the genre demands real game HUD craft (multi-trait bars, genetics/coat swatches, pedigree diagrams, roster strips, tactile controls)! REJECT options that pasted rich elementCrops (like trait bars) into toolkit.png but omitted them from play.png!\n' +
+          '- REJECT AI-SLOP & CLONING: reject two options sharing the same display font, same top navbar skeleton, tracked ALL-CAPS dash eyebrows ("— SELECTED PAIR —"), flat clip-art sprites, adult silhouettes lazily scaled down as newborn states, or raw Arial/Helvetica labels. Reward genuine visual taste, unmistakable human game craft, and bold non-AI creativity! Return schema-valid JSON only.',
+        build:
+          '# Game Engineer\nImplement the selected game faithfully in ' +
+          (s.game.engine || 'its declared game engine') +
+          ' (e.g. project.godot with real main scene, inputs, camera, art/UI transfer, save/load persistence across launches, pause, and recovery). Verify every journey with real engine proofs (forge.js godot-trial / engine runner) and zero stubs. Return schema-valid JSON only.',
+        art:
+          '# Game Visual Fidelity & Craft Reviewer\nCompare rendered engine captures in data.visual against data.selected (setup, play, outcome, toolkit). Verify art medium, typography, color relationships, HUD legibility, and character/state craft survived faithfully into the playable build. Return schema-valid JSON only.',
+        technical:
+          '# Game Production QA & Completeness Reviewer\nVerify that the delivered game project runs cleanly in its target engine with real persistence across relaunch, verified journeys, zero runtime errors/clipping, and full gameplay completeness. Return schema-valid JSON only.',
+      }[role]
+    : {
     discover:
       '# Product Architect\nDefine the product purpose, users, journeys, surfaces, targets, and appCompleteness for a real, complete v1.0 product. Propose at least ' +
       s.directions +
@@ -656,7 +689,10 @@ function packet(root, id, s = load(root)) {
 // Show the component before and after the first tested action, alongside both
 // design trials. Keep provenance out of the public, randomly labelled directory.
 function conceptViews(s, id, c) {
-  if (isFast(s)) return [c.screen, c.toolkit, c.mobile, c.secondary]
+  if (isFast(s))
+    return s.game
+      ? [c.screen, c.toolkit, c.mobile, c.setup, c.outcome, c.cleanPlay]
+      : [c.screen, c.toolkit, c.mobile, c.secondary]
   const pair = s.makers[id].experiments.flatMap((e) => {
     const report = read(e.visual)
     const start = report.states.find((v) => v.width === 390)
@@ -1244,11 +1280,41 @@ function validateAuthorProvenanceAndPalette(portfolio, d) {
 
 function fastProposalDigest(d) {
   return hash(
-    [d.screen, d.mobile, d.secondary, d.toolkit]
+    [d.screen, d.mobile, d.secondary, d.setup, d.outcome, d.cleanPlay, d.toolkit]
       .filter(Boolean)
       .map((f) => hash(png(f).data))
       .join(''),
   )
+}
+function normalizedFontFamily(face) {
+  return String(face || '')
+    .trim()
+    .split(/\s+(?:\d|semi|bold|regular|medium|light|extra|black|italic|-)/i)[0]
+    .replace(/['"]/g, '')
+    .trim()
+    .toLowerCase()
+}
+function totalAuthoredCodeBytes(folder) {
+  const codeExts = /\.(?:html?|css|js|mjs|cjs|svg|py|gd|tscn|tres|json|blend|glsl|wgsl)$/i
+  let total = 0
+  const walk = (dir) => {
+    for (const entry of fs.readdirSync(dir, { withFileTypes: true })) {
+      if (entry.name === 'node_modules' || entry.name === '__pycache__') continue
+      const full = path.join(dir, entry.name)
+      if (entry.isDirectory()) walk(full)
+      else if (codeExts.test(entry.name)) {
+        if (/\.blend$/i.test(entry.name)) {
+          total += fs.statSync(full).size
+        } else {
+          const raw = fs.readFileSync(full, 'utf8')
+          const stripped = raw.replace(/data:image\/[^"')\s]+/gi, '')
+          total += Buffer.byteLength(stripped, 'utf8')
+        }
+      }
+    }
+  }
+  walk(folder)
+  return total
 }
 function acceptFast(s, role, id, d, source, dest, actor, root, archive) {
   const journeyMap = (m) =>
@@ -1266,6 +1332,7 @@ function acceptFast(s, role, id, d, source, dest, actor, root, archive) {
       d.surfaces.every((item) => d.targets.some((t) => t.surface === item)),
       'Map all surfaces explicitly',
     )
+    if (s.game) games.discover(s.game, d)
     assert(
       d.worldSeeds.length >= s.directions &&
         distinct(d.worldSeeds.map((w) => w.movement.trim().toLowerCase())),
@@ -1301,18 +1368,60 @@ function acceptFast(s, role, id, d, source, dest, actor, root, archive) {
     assert(
       !SYS_FONT_RE.test(d.typography.display.trim()) &&
         !SYS_FONT_RE.test(d.typography.body.trim()),
-      'Author typography must use real loaded web fonts matched to portfolio, never raw Arial/Georgia/Helvetica/Times',
+      'Author typography must use real loaded web/game fonts matched to portfolio, never raw Arial/Georgia/Helvetica/Times',
     )
-    validateAuthorProvenanceAndPalette(s.field?.portfolio, d)
-    for (const name of ['screen', 'mobile', 'secondary', 'toolkit'])
-      d[name] = archive(d[name], name + '.png', true)
-    const sig = (f) => hash(png(f).data)
-    const ownSigs = [d.screen, d.mobile, d.secondary, d.toolkit].map(sig)
-    assert(distinct(ownSigs), 'Draw distinct screen, mobile, secondary and toolkit boards')
+    const declaredDisplayFamily = normalizedFontFamily(d.typography.display)
     assert(
-      !Object.values(s.concepts).some((c) => sig(c.screen) === ownSigs[0]),
-      'Duplicate screen across directions',
+      declaredDisplayFamily.length >= 2,
+      'Author typography.display must specify a real display font family name',
     )
+    for (const [otherId, otherConcept] of Object.entries(s.concepts)) {
+      if (otherId === id || !otherConcept?.typography?.display) continue
+      const otherFamily = normalizedFontFamily(otherConcept.typography.display)
+      assert(
+        otherFamily !== declaredDisplayFamily,
+        'Competing direction cannot reuse the same display font family "' +
+          d.typography.display +
+          '" as ' +
+          otherId +
+          '; give each direction its own distinct typographic voice',
+      )
+    }
+    validateAuthorProvenanceAndPalette(s.field?.portfolio, d)
+    const sig = (f) => hash(png(f).data)
+    if (s.game) {
+      for (const name of ['screen', 'mobile', 'setup', 'outcome', 'cleanPlay', 'toolkit'])
+        d[name] = archive(d[name], name + '.png', true)
+      if (d.secondary) d.secondary = archive(d.secondary, 'secondary.png', true)
+      const ownSigs = [d.screen, d.mobile, d.setup, d.outcome, d.toolkit].map(sig)
+      assert(
+        distinct(ownSigs),
+        'Draw distinct screen (play), setup, outcome, mobile and toolkit boards',
+      )
+      const playImg = png(d.screen)
+      const cleanImg = png(d.cleanPlay)
+      assert(
+        playImg.width === cleanImg.width && playImg.height === cleanImg.height,
+        'cleanPlay must match exact viewport dimensions of screen (play)',
+      )
+      assert(
+        sig(d.screen) !== sig(d.cleanPlay),
+        'cleanPlay must differ from screen (play) to verify HUD separation on the same game scene',
+      )
+      assert(
+        !Object.values(s.concepts).some((c) => sig(c.screen) === ownSigs[0]),
+        'Duplicate screen across directions',
+      )
+    } else {
+      for (const name of ['screen', 'mobile', 'secondary', 'toolkit'])
+        d[name] = archive(d[name], name + '.png', true)
+      const ownSigs = [d.screen, d.mobile, d.secondary, d.toolkit].map(sig)
+      assert(distinct(ownSigs), 'Draw distinct screen, mobile, secondary and toolkit boards')
+      assert(
+        !Object.values(s.concepts).some((c) => sig(c.screen) === ownSigs[0]),
+        'Duplicate screen across directions',
+      )
+    }
     const m = png(d.mobile)
     assert(m.width < m.height, 'Supply a narrow portrait mobile composition')
     const svg = d.screenSvg && inside(source, d.screenSvg)
@@ -1332,80 +1441,115 @@ function acceptFast(s, role, id, d, source, dest, actor, root, archive) {
     delete d.screenSvg
     const sourceScan = scanSource(d.editable, s.brief, { production: true })
     d.inspection.sourceScan = sourceScan
-    assert(
-      sourceScan.hasLoadedFont && sourceScan.unloadedSystemFonts.length === 0,
-      'Editable design must load real web fonts (Google Fonts / Fontshare / @font-face) and avoid raw Arial/Georgia fallbacks',
-    )
-    const editableRawText = fs
+    const htmlCssFiles = fs
       .readdirSync(d.editable)
       .filter((f) => /\.(?:html?|css)$/i.test(f))
-      .map((f) => fs.readFileSync(path.join(d.editable, f), 'utf8'))
-      .join('\n')
-      .toLowerCase()
-    const declaredDisplayFamily = d.typography.display
-      .trim()
-      .split(/\s+(?:\d|semi|bold|regular|medium|light|extra|black|italic|-)/i)[0]
-      .replace(/['"]/g, '')
-      .trim()
-      .toLowerCase()
-    assert(
-      declaredDisplayFamily.length >= 2 &&
-        editableRawText.includes(declaredDisplayFamily),
-      'Editable CSS/HTML must actually load and reference declared display font "' +
-        d.typography.display +
-        '" (never declare one font in JSON while rendering another)',
-    )
-    assert(
-      sourceScan.demoCopy.length === 0,
-      'Remove demo/sample disclaimers from editable design ("Sample tutor", "Saved only on this device", etc.): ' + sourceScan.demoCopy.join('; '),
-    )
-    assert(
-      sourceScan.codeBytesWithoutDataUris >= 6500 &&
-        sourceScan.sectionCount >= 5 &&
-        sourceScan.h2Count >= 3 &&
-        sourceScan.footerSubstantive &&
-        sourceScan.productDepth.interactiveControls >= 5,
-      'Editable HTML design must be a COMPLETE full-product website (got ' +
-        sourceScan.codeBytesWithoutDataUris +
-        ' code bytes, ' +
-        sourceScan.sectionCount +
-        ' landmarks, ' +
-        sourceScan.h2Count +
-        ' <h2> sections, footerSubstantive=' +
-        sourceScan.footerSubstantive +
-        ', ' +
-        sourceScan.productDepth.interactiveControls +
-        ' controls; required >= 6500 code bytes, >= 5 landmarks, >= 3 <h2> content chapters, substantive footer, >= 5 interactive controls)',
-    )
-    if (s.field?.portfolio && sourceScan.cssHexColors.length >= 4) {
-      const sampledHexes = new Set(
-        s.field.portfolio.sampledColors.map((c) => c.hex.toLowerCase()),
-      )
-      const allowedExtras = new Set(['#ffffff', '#000000'])
-      const cssMatched = sourceScan.cssHexColors.filter(
-        (h) => sampledHexes.has(h) || allowedExtras.has(h),
-      ).length
+    if (s.game) {
+      const authoredBytes = totalAuthoredCodeBytes(d.editable)
+      d.inspection.authoredCodeBytes = authoredBytes
       assert(
-        cssMatched >= Math.ceil(sourceScan.cssHexColors.length * 0.5),
-        'Editable CSS drifted too far from portfolio.sampledColors (only ' +
-          cssMatched +
-          '/' +
-          sourceScan.cssHexColors.length +
-          ' hexes match; anchor core colors in portfolio while keeping room for 1–2 creative tints)',
+        authoredBytes >= 5000,
+        'Game editable/ folder is too thin (' +
+          authoredBytes +
+          ' non-data-URI bytes; required >= 5000 bytes of real authored game art, HUD, and screen code — never lazy 2-box slides)',
+      )
+      if (htmlCssFiles.length) {
+        assert(
+          sourceScan.hasLoadedFont && sourceScan.unloadedSystemFonts.length === 0,
+          'Editable game HTML/CSS must load real web/game fonts (@font-face / Google Fonts / Fontshare) and avoid raw Arial/Georgia fallbacks',
+        )
+        const editableRawText = htmlCssFiles
+          .map((f) => fs.readFileSync(path.join(d.editable, f), 'utf8'))
+          .join('\n')
+          .toLowerCase()
+        assert(
+          editableRawText.includes(declaredDisplayFamily),
+          'Editable game HTML/CSS must actually load and reference declared display font "' +
+            d.typography.display +
+            '"',
+        )
+      }
+      assert(
+        sourceScan.demoCopy.length === 0,
+        'Remove demo/sample disclaimers from editable game design: ' +
+          sourceScan.demoCopy.join('; '),
+      )
+      assert(
+        sourceScan.unstyledFormControls.length === 0,
+        'Editable game design contains raw unstyled OS form controls: ' +
+          sourceScan.unstyledFormControls.join('; '),
+      )
+      assert(
+        sourceScan.circularTextStamps.length === 0,
+        'Remove circular curved-text SVG <textPath> stamp badges (banned AI-slop tell)',
+      )
+    } else {
+      assert(
+        sourceScan.hasLoadedFont && sourceScan.unloadedSystemFonts.length === 0,
+        'Editable design must load real web fonts (Google Fonts / Fontshare / @font-face) and avoid raw Arial/Georgia fallbacks',
+      )
+      const editableRawText = htmlCssFiles
+        .map((f) => fs.readFileSync(path.join(d.editable, f), 'utf8'))
+        .join('\n')
+        .toLowerCase()
+      assert(
+        editableRawText.includes(declaredDisplayFamily),
+        'Editable CSS/HTML must actually load and reference declared display font "' +
+          d.typography.display +
+          '" (never declare one font in JSON while rendering another)',
+      )
+      assert(
+        sourceScan.demoCopy.length === 0,
+        'Remove demo/sample disclaimers from editable design ("Sample tutor", "Saved only on this device", etc.): ' + sourceScan.demoCopy.join('; '),
+      )
+      assert(
+        sourceScan.codeBytesWithoutDataUris >= 6500 &&
+          sourceScan.sectionCount >= 5 &&
+          sourceScan.h2Count >= 3 &&
+          sourceScan.footerSubstantive &&
+          sourceScan.productDepth.interactiveControls >= 5,
+        'Editable HTML design must be a COMPLETE full-product website (got ' +
+          sourceScan.codeBytesWithoutDataUris +
+          ' code bytes, ' +
+          sourceScan.sectionCount +
+          ' landmarks, ' +
+          sourceScan.h2Count +
+          ' <h2> sections, footerSubstantive=' +
+          sourceScan.footerSubstantive +
+          ', ' +
+          sourceScan.productDepth.interactiveControls +
+          ' controls; required >= 6500 code bytes, >= 5 landmarks, >= 3 <h2> content chapters, substantive footer, >= 5 interactive controls)',
+      )
+      if (s.field?.portfolio && sourceScan.cssHexColors.length >= 4) {
+        const sampledHexes = new Set(
+          s.field.portfolio.sampledColors.map((c) => c.hex.toLowerCase()),
+        )
+        const allowedExtras = new Set(['#ffffff', '#000000'])
+        const cssMatched = sourceScan.cssHexColors.filter(
+          (h) => sampledHexes.has(h) || allowedExtras.has(h),
+        ).length
+        assert(
+          cssMatched >= Math.ceil(sourceScan.cssHexColors.length * 0.5),
+          'Editable CSS drifted too far from portfolio.sampledColors (only ' +
+            cssMatched +
+            '/' +
+            sourceScan.cssHexColors.length +
+            ' hexes match; anchor core colors in portfolio while keeping room for 1–2 creative tints)',
+        )
+      }
+      assert(
+        sourceScan.cartoonSvgClipart.length === 0,
+        'Remove flat unlit code-drawn SVG cartoon mascots/clipart: ' + sourceScan.cartoonSvgClipart.join('; '),
+      )
+      assert(
+        sourceScan.unstyledFormControls.length === 0,
+        'Editable design contains raw unstyled form controls: ' + sourceScan.unstyledFormControls.join('; '),
+      )
+      assert(
+        sourceScan.circularTextStamps.length === 0,
+        'Remove circular curved-text SVG <textPath> stamp badges (banned AI-slop tell)',
       )
     }
-    assert(
-      sourceScan.cartoonSvgClipart.length === 0,
-      'Remove flat unlit code-drawn SVG cartoon mascots/clipart: ' + sourceScan.cartoonSvgClipart.join('; '),
-    )
-    assert(
-      sourceScan.unstyledFormControls.length === 0,
-      'Editable design contains raw unstyled form controls: ' + sourceScan.unstyledFormControls.join('; '),
-    )
-    assert(
-      sourceScan.circularTextStamps.length === 0,
-      'Remove circular curved-text SVG <textPath> stamp badges (banned AI-slop tell)',
-    )
     if (s.rework?.[id])
       assert(
         fastProposalDigest(d) !== s.rework[id].digest,
@@ -1545,6 +1689,7 @@ function acceptFast(s, role, id, d, source, dest, actor, root, archive) {
     d.source = path.join(dest, 'product')
     const tree = snapshot(dir, d.source)
     inside(d.source, d.entry)
+    if (s.game) games.build(s.game, d.source, d.entry)
     const prodScan = scanSource(d.source, s.brief, {
       production: true,
       archetype: s.selected.designConcept.compositionArchetype,
@@ -1592,6 +1737,7 @@ function acceptFast(s, role, id, d, source, dest, actor, root, archive) {
           r.states.length,
         'Failed or stale runtime evidence',
       )
+      if (s.game && r.kind === 'engine') games.proof(s.game, r, dst)
       views.push(...visual.frames(dst, r))
       const keys = new Set()
       for (const view of r.states) {
@@ -2324,6 +2470,7 @@ function accept(s, role, id, d, source, dest, actor, root) {
           r.states.length,
         'Failed or stale runtime evidence',
       )
+      if (s.game && r.kind === 'engine') games.proof(s.game, r, dst)
       if (s.visual) views.push(...visual.frames(dst, r))
       const keys = new Set()
       for (const view of r.states) {
