@@ -11,6 +11,8 @@ For modeled subjects read only the three-dimensional section of [observed techni
 
 Use [progression](progression.md) for product scope, range, the release test and independent replay when the assignment includes gameArc or progressionKeys.
 
+For explicit requests for several distinct finished products, follow [collection review](../aesthetic-studio/foundations/craft-loop.md#collection-review). Run craft-batch on the final renders in addition to the per-product tests.
+
 ## Design selection before any gameplay work
 Use editable artwork only. Avoid image generation for all previews and components. For 3D games set dimensions to 3, verify Blender with doctor and read [Editable Blender previews](blender.md). Model a component plate, then render the proposed views from the actual scene. Include the .blend file and camera list with each option. For 2D use original vector sources or layered drawings. Keep reference captures separate.
 For a fresh game prepare independent static previews only. No level code or gameplay experiments before selection. Show the player what happens before, during and after a meaningful interaction. Supply contentViews.setup, contentViews.play and contentViews.outcome, both sizes, plus a readable toolkit of usable elements and states. Choose an appropriate setting, interaction and consequence for the genre. Clean play is the same drawing with any HUD layer removed. Sketch space and possible inputs as hypotheses. Label the work as concepts in chat. Wait for the user to choose. The maker instructions below apply only after selection in product scope. Existing engine trial records in old runs remain valid.

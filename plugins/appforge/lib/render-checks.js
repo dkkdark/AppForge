@@ -25,6 +25,38 @@ function renderChecks() {
     return 0.2126 * r + 0.7152 * g + 0.0722 * b
   }
   const modal = document.querySelector('dialog:modal')
+  // A sibling image can sit between an ancestor's solid paint and the
+  // glyphs. Hit testing misses non-interactive and negative-z artwork.
+  const media = Array.from(
+    (modal || document.body).querySelectorAll('img,canvas,video,svg'),
+  )
+    .filter((node) =>
+      node.checkVisibility({ opacityProperty: true, visibilityProperty: true }),
+    )
+    .map((node) => ({ node, rect: node.getBoundingClientRect() }))
+  const range = document.createRange()
+  function crossesMedia(el, ground) {
+    if (!ground || el === ground || !media.length) return false
+    for (const text of el.childNodes) {
+      if (text.nodeType !== 3 || !text.textContent.trim()) continue
+      range.selectNodeContents(text)
+      for (const line of range.getClientRects()) {
+        if (
+          media.some(
+            ({ node, rect }) =>
+              line.left < rect.right &&
+              line.right > rect.left &&
+              line.top < rect.bottom &&
+              line.bottom > rect.top &&
+              ground.contains(node) &&
+              !node.contains(el),
+          )
+        )
+          return true
+      }
+    }
+    return false
+  }
   for (const el of (modal || document.body).querySelectorAll('*')) {
     if (
       !el.checkVisibility({ opacityProperty: true, visibilityProperty: true })
@@ -61,6 +93,7 @@ function renderChecks() {
     const size = parseFloat(s.fontSize)
     if (size < 12) flag('check-small-type', r, size)
     let back = null,
+      ground = null,
       uncertain = false
     for (let node = el; node; node = node.parentElement) {
       const current = getComputedStyle(node)
@@ -78,6 +111,7 @@ function renderChecks() {
           break
         }
         if (current.backgroundColor !== 'rgba(0, 0, 0, 0)') {
+          ground = node
           back = luminance(current.backgroundColor)
           if (back === null) {
             uncertain = true
@@ -91,6 +125,7 @@ function renderChecks() {
       uncertain ||
       ink === null ||
       back === null ||
+      crossesMedia(el, ground) ||
       s.textShadow !== 'none' ||
       s.webkitTextFillColor !== s.color ||
       el instanceof SVGElement

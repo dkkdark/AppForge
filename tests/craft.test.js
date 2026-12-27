@@ -119,3 +119,94 @@ test('uniformly dense but unaligned art needs review, aligned recolors and phone
     }),
   )
 })
+
+test('overlapping poster media needs manual review even behind transparent text or with pointer events off', async (t) => {
+  const browser = await launch()
+  t.after(() => browser.close())
+  const page = await browser.newPage()
+  await page.setContent(`
+    <style>
+    body {background: white; color: black; isolation: isolate; margin:0}
+    canvas {position:absolute; left:15px; top:0; pointer-events:none; z-index:-1}
+    p {margin:0; font-size:24px}
+    </style>
+    <canvas width="170" height="135"></canvas>
+    <p>Transparent heading</p>
+    <p style="background:white">Solid caption</p>
+    <p style="padding-left:240px">Beside image</p>
+    <p style="margin-top:100px">Below image</p>`)
+  const result = await page.evaluate(renderChecks)
+  assert.equal(result.unresolved, 1)
+  assert.equal(result.solidPairs, 3)
+})
+
+test('collection review blocks identical frames, rejected work and changed jury pixels', (t) => {
+  const { audit } = require('../plugins/appforge/lib/craft-batch')
+  const im = png(t, (im) => paint(im))
+  const root = path.dirname(im)
+  const write = (name, value) =>
+    fs.writeFileSync(path.join(root, name), JSON.stringify(value))
+  for (const view of ['screen', 'mobile', 'secondary'])
+    fs.copyFileSync(im, path.join(root, view + '.png'))
+  write('response.json', {
+    screen: 'board.png',
+    mobile: 'board.png',
+    secondary: 'board.png',
+    contrastPairs: pairs,
+    colors: { ink: '#0f172a', ground: '#ffffff' },
+  })
+  const ballot = { verdict: 'accept', craftReview: review() }
+  write('review.json', ballot)
+  const sourceIds = Array.from(
+    { length: 10 },
+    (_, i) => 'insp-' + String(i + 1).padStart(2, '0'),
+  )
+  write('batch.json', {
+    items: ['a', 'b'].map((id) => ({
+      id,
+      kind: 'web',
+      response: 'response.json',
+      review: 'review.json',
+      sourceIds,
+    })),
+  })
+  const run = () => audit(path.join(root, 'batch.json'))
+  const result = run()
+  assert.equal(result.passed, false)
+  assert(result.comparisons[0].repair)
+  write('review.json', { ...ballot, verdict: 'revise' })
+  assert(run().products[0].repairs.length)
+  fs.copyFileSync(
+    png(t, (im) => paint(im, true)),
+    path.join(root, 'mobile.png'),
+  )
+  assert.throws(run, /changed since review/)
+})
+
+test('weak cross-medium similarity requires a separate two-viewport decision and cannot waive direct clones', () => {
+  const { classify } = require('../plugins/appforge/lib/craft-batch')
+  const pair = {
+    investigate: true,
+    structureOverlap: 0.806,
+    edgeOverlap: 0.59,
+    narrow: { structureOverlap: 0.859, edgeOverlap: 0.661 },
+  }
+  const review = {
+    screen: 'different dominant areas',
+    mobile: 'different sequence',
+    verdict: 'distinct',
+  }
+  assert.equal(classify(pair), 'review')
+  assert.throws(
+    () => classify(pair, { ...review, mobile: '' }),
+    /both viewports/,
+  )
+  assert.equal(classify(pair, review), 'distinct')
+  assert.equal(classify(pair, { ...review, verdict: 'repair' }), 'repair')
+  for (const view of [pair, pair.narrow]) {
+    const before = view.edgeOverlap
+    view.edgeOverlap = 0.94
+    assert.equal(classify(pair, review), 'repair')
+    view.edgeOverlap = before
+  }
+})

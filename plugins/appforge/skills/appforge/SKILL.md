@@ -6,6 +6,8 @@ description: Flexible, anti-slop end-to-end product design and engineering workf
 
 Read the [render and repair checklist](../aesthetic-studio/foundations/craft-loop.md) before starting. Use its criteria on all modes, with the actual packet schema governing submitted fields.
 
+For explicit requests for several distinct finished products, follow [collection review](../aesthetic-studio/foundations/craft-loop.md#collection-review). Run craft-batch on the final renders in addition to the per-product tests.
+
 ## Mandatory review loop for new fast sessions
 - Decide whether the web surface is a workspace or a publication. Assign each investigation its own lead capture, display family and color relationship during research. Verify the planned fonts exist for the required script. Record gaps honestly.
 - Run `node ABSOLUTE_PLUGIN_ROOT/forge.js craft-check response.json` before each author submission. For trusted local web designs also run `craft-web DIR [entry]`. Inspect its unresolved regions, states, typography and affordances manually.
