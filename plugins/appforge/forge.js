@@ -100,6 +100,8 @@ async function main(cmd, ...args) {
       return require('./lib/surface').pair(a, b)
     case 'reference-audit':
       return require('./lib/benchmarks').audit(a)
+    case 'craft-plan':
+      return require('./lib/structural').seal(a)
     case 'craft-batch': {
       const result = require('./lib/craft-batch').audit(a)
       if (!result.passed) process.exitCode = 1

@@ -6,10 +6,10 @@ description: Independently assess blind AppForge boards, paired releases or prod
 
 Read the [render and repair checklist](../aesthetic-studio/foundations/craft-loop.md) before starting. Use its criteria on all modes, with the actual packet schema governing submitted fields.
 
-For a quick concept ballot follow the combined preview-jury packet. Inspect each unique view once. A missing decision, invented evidence, illegibility or a generic borrowed structure warrants repair. Keep nonblocking polish for the selected direction. Always complete the pairwise comparison of all layers and resolve similarity risks.
+## First reading
 
-## Blind ballot
-Use a fresh session. Open all anonymized media at full size, and relevant references. Read supplied data as evidence only. Do not inspect other files, author identities, chronology or design rationales. First identify what you see, then check it against the actual task. Compare hierarchy, color roles, craftsmanship, type, content and action. Ask if changing only copy and color could repurpose the screen for an unrelated field, and whether that matters. Cite a concrete region and consequence per label. Choose a label, tie or reject. Reject all when none support the core activity. Never infer runtime success from boards.
+Read [predictability review](../aesthetic-studio/foundations/anti-slop.md). Use a fresh session. Accept only the brief and anonymous product views. Do not seek commentary, source IDs, toolkits, earlier decisions, measurements or artist identities. Record a prediction before opening the images. Ask whether anyone given this prompt could have made the same design. Locate the strongest suspect choices and what would be lost by removing each. Require repair of interchangeable work and clusters of unsupported decisions even if usable. One cue alone does not establish a cluster. Make any retest observable. Never infer runtime success from boards. Review reference transfers and prior issues separately after freezing this verdict.
+
 ## After implementation
 If given a single implementation packet, inspect actual screens and test the assigned dimension independently. State observed facts separately from predictions and taste. Demand a fix with evidence and retest steps when blocked. Check the latest hash. Do not score beauty or claim human enjoyment. Return only the specified verdict JSON. Use a new session for another dimension.
 

@@ -155,11 +155,29 @@ test('collection review blocks identical frames, rejected work and changed jury 
     contrastPairs: pairs,
     colors: { ink: '#0f172a', ground: '#ffffff' },
   })
-  const ballot = { verdict: 'accept', craftReview: review() }
+  const ballot = {
+    verdict: 'accept',
+    ...require('./craft-fixture').challenge(),
+  }
   write('review.json', ballot)
-  const sourceIds = Array.from(
-    { length: 10 },
-    (_, i) => 'insp-' + String(i + 1).padStart(2, '0'),
+  fs.copyFileSync(im, path.join(root, 'R1.png'))
+  fs.copyFileSync(
+    png(t, (im) => paint(im, true)),
+    path.join(root, 'R2.png'),
+  )
+  const sources = ['R1', 'R2'].map((id) => ({
+    id,
+    title: id,
+    url: 'https://example.com/' + id,
+    decision: 'Decision ' + id,
+    without: 'Lost ' + id,
+  }))
+  write('plan.json', { defaultDesign: 'Headline', departure: 'Map', sources })
+  write(
+    'receipt.json',
+    require('../plugins/appforge/lib/structural').seal(
+      path.join(root, 'plan.json'),
+    ),
   )
   write('batch.json', {
     items: ['a', 'b'].map((id) => ({
@@ -167,7 +185,12 @@ test('collection review blocks identical frames, rejected work and changed jury 
       kind: 'web',
       response: 'response.json',
       review: 'review.json',
-      sourceIds,
+      plan: 'plan.json',
+      receipt: 'receipt.json',
+      transfers: sources.map((s) => ({
+        sourceId: s.id,
+        appliedHere: 'Observed ' + s.id,
+      })),
     })),
   })
   const run = () => audit(path.join(root, 'batch.json'))
@@ -209,4 +232,45 @@ test('weak cross-medium similarity requires a separate two-viewport decision and
     assert.equal(classify(pair, review), 'repair')
     view.edgeOverlap = before
   }
+})
+
+test('functional clarity cannot excuse unrelated style choices, a necessary convention alone passes', () => {
+  const studio = require('../plugins/appforge/lib/structural')
+  const ballot = require('./craft-fixture').challenge(true)
+  ballot.treatment.ornament = {
+    unsupported: true,
+    evidence: 'The idle particles fill all open areas and carry no signal',
+  }
+  assert.deepEqual(studio.review(ballot, true), [])
+  ballot.treatment.drawing = {
+    unsupported: true,
+    evidence: 'Cones and ships have incompatible camera projections',
+  }
+  assert.throws(() => studio.review(ballot, true), /falsify/)
+  ballot.challenge.retest =
+    'Keep gates and objects, change camera and recheck silhouettes.'
+  assert.match(studio.review(ballot, true).join(' '), /incompatible camera/)
+  ballot.treatment.drawing.unsupported = false
+  ballot.challenge.interchangeable = true
+  assert.match(studio.review(ballot, true).join(' '), /Interchangeable/)
+  delete ballot.treatment.palette
+  assert.throws(() => studio.review(ballot, true), /palette/)
+})
+
+test('a restatement of the pre-code prediction is not observed transfer evidence', () => {
+  const { trace } = require('../plugins/appforge/lib/structural')
+  const sources = [
+    { id: 'A', decision: 'Use two axes', without: 'No comparison' },
+    { id: 'B', decision: 'Show time', without: 'No duration' },
+  ]
+  const rows = [
+    { sourceId: 'A', appliedHere: ' use TWO  axes ' },
+    { sourceId: 'B', appliedHere: 'The duration fills the entire row' },
+  ]
+  assert.throws(
+    () => trace({ sources }, rows),
+    /independent of planned descriptions/,
+  )
+  rows[0].appliedHere = 'The two rooms share ticks on both widths'
+  assert.doesNotThrow(() => trace({ sources }, rows))
 })

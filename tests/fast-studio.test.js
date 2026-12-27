@@ -716,7 +716,7 @@ test('scanSource stays free of arbitrary style bans and flags only objective pro
   assert(scan.stubs.length >= 2)
 })
 
-test('fast mode end-to-end: 1-pass authors, jury refinements forwarded without redraw, direct build and immediate completion', async (t) => {
+test('saved craft v1 fast mode end-to-end: 1-pass authors, jury refinements forwarded without redraw, direct build and immediate completion', async (t) => {
   const dir = sandbox(t)
   const root = path.join(dir, 'run')
   const writeJson = (folder, name, obj) => {
@@ -726,6 +726,7 @@ test('fast mode end-to-end: 1-pass authors, jury refinements forwarded without r
   }
 
   start(root, 'Investment portfolio stress-test landing page', { rounds: 2 })
+  writeJson(root,'session.json',{...load(root),craftLoop:1})
   assert.equal(load(root).stage, 'discover')
 
   // 1. discover rejects identical movements across worldSeeds
@@ -1105,7 +1106,7 @@ test('fast mode retries unresolved craft defects and exports only after fresh ap
   const root = path.join(dir, 'design-run')
   const writeJson = (folder, name, obj) => {
     const file = path.join(folder, name)
-    fs.writeFileSync(file, JSON.stringify(obj, null, 2))
+    fs.writeFileSync(file, JSON.stringify(craftFixture.focused(obj), null, 2))
     return file
   }
 
@@ -1128,7 +1129,7 @@ test('fast mode retries unresolved craft defects and exports only after fresh ap
     admission: {
       A: {
         firstRead: 'Clear',
-        craftReview: craftFixture.review(false),
+        ...craftFixture.challenge(),
         craftCohesion: true,
         craftEvidence: 'Unified',
         antiSlopPassed: true,
@@ -1141,7 +1142,7 @@ test('fast mode retries unresolved craft defects and exports only after fresh ap
       },
       B: {
         firstRead: 'Cloned wireframe with icon+text stamping',
-        craftReview: craftFixture.review(false),
+        ...craftFixture.challenge(),
         craftCohesion: false,
         craftEvidence: 'Same split-hero grid as A with generic tiny icon stamped onto rows',
         antiSlopPassed: true,
@@ -1185,7 +1186,7 @@ test('fast mode retries unresolved craft defects and exports only after fresh ap
     isSlot1 ? 'artist-1' : 'artist-2',
   )
   assert.equal(st.stage, 'jury')
-  assert(packet(root, 'jury').data.priorDefects)
+  assert.deepEqual(Object.keys(packet(root,'jury').data).sort(),['brief','candidates','sequence'])
 
   // A positive overall vote cannot override a specific failed check.
   const second = structuredClone(failB)

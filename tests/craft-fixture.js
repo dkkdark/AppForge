@@ -37,3 +37,78 @@ const pairs = ['screen', 'mobile'].flatMap((view) =>
   })),
 )
 module.exports = { paint, review, pairs }
+
+function challenge(game = false) {
+  const fields = review(game)
+  delete fields.references
+  return {
+    craftReview: fields,
+    treatment: Object.fromEntries(
+      require('../plugins/appforge/lib/structural').areas.map((k) => [
+        k,
+        { evidence: 'Treatment ' + k, unsupported: false },
+      ]),
+    ),
+    challenge: {
+      prediction:
+        'A headline occupies an isolated strip above repeated choices.',
+      difference:
+        'Changing the source changes the whole comparison, including the target.',
+      interchangeable: false,
+      signals: [
+        {
+          location: 'left',
+          cue: 'Printed scale',
+          effect: 'Enables comparison of adjacent values',
+          justified: true,
+        },
+        {
+          location: 'top',
+          cue: 'Accent on selected row',
+          effect: 'Keeps current selection identifiable on scroll',
+          justified: true,
+        },
+      ],
+    },
+  }
+}
+function focused(payload, game = false) {
+  if (payload.portfolio) {
+    const { index, screenshot, inspirations } = payload.portfolio
+    const sources = inspirations
+      .slice(0, 2)
+      .map((s, i) => ({
+        id: s.id,
+        title: s.id,
+        image: s.image,
+        url: s.source,
+        decision: i
+          ? 'Synchronize two views along the same baseline'
+          : 'Move the active selection inside the working area',
+        without: i
+          ? 'The user must remember differences'
+          : 'The controls would be detached from their effect',
+      }))
+    payload.portfolio = { index, screenshot, sources }
+    payload.departure =
+      'Make changes visible in place across two parallel tracks'
+    delete payload.references
+    payload.investigations.forEach((v, i) => {
+      v.leadSourceId = sources[i].id
+      v.typeReason = 'Align changing quantities in a narrow space'
+    })
+  }
+  if (payload.compositionProvenance) {
+    delete payload.elementProvenance
+    payload.compositionProvenance = payload.compositionProvenance
+      .slice(0, 2)
+      .map(({ screen, appliedHere }, i) => ({
+        screen,
+        appliedHere,
+        sourceId: (game ? 'g0' : 'insp-0') + (i + 1),
+      }))
+  }
+  return payload
+}
+module.exports.focused = focused
+module.exports.challenge = challenge

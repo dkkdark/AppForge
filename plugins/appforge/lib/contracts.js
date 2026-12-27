@@ -436,6 +436,10 @@ const provenanceElement = obj({
   appliedInCode: text,
   rationale: text,
 })
+const structuralPortfolio = obj({
+          index:text, screenshot:text,
+          sources: {...list(obj({id:text,title:text,url:text,image:text,decision:text,without:text}),2),maxItems:3},
+        })
 const portfolioSchema = obj({
   index: text,
   screenshot: text,
@@ -480,8 +484,16 @@ function fastSchema(role, concept, editorial) {
   const labels = editorial?.labels || []
   const craft = require('./craft')
   const point = {type:'integer', minimum:0}
+  const focused = editorial?.craft >= 2
   const reviewFields = editorial?.craft ? {
-    craftReview: each(craft.axes(editorial.game), obj({
+    ...(focused ? {
+      treatment: each(require('./structural').areas,obj({evidence:text,unsupported:{type:'boolean'}})),
+      challenge: obj({
+      prediction: text, difference: text, interchangeable: {type:'boolean'},
+      signals:list(obj({location:text,cue:text,effect:text,justified:{type:'boolean'}}),2),
+      retest: text,
+    },['retest'])} : {}),
+    craftReview: each((focused ? require('./structural') : craft).axes(editorial.game), obj({
       status: one('keep','repair'),
       evidence: {...text,minLength:28},
     })),
@@ -545,6 +557,10 @@ function fastSchema(role, concept, editorial) {
         journey: text,
         test: text,
       }),
+      ...(focused ? {
+        departure: text,
+        portfolio: structuralPortfolio,
+      } : {
       portfolio: portfolioSchema,
       references: list(
         obj(
@@ -562,12 +578,14 @@ function fastSchema(role, concept, editorial) {
         ),
         2,
       ),
+      }),
       investigations: list(
         obj({ question: text, angle: text, avoid: text,
           ...(editorial?.craft ? {
             displayFamily: text,
             colorRelationship: { ...text, minLength: 25 },
             leadSourceId: text,
+            ...(focused ? {typeReason: text} : {}),
           } : {}),
         }),
         2,
@@ -600,8 +618,10 @@ function fastSchema(role, concept, editorial) {
           { display: text, body: text, mono: text, scaleRule: text },
           ['mono'],
         ),
-        compositionProvenance: list(provenanceScreen, 3),
-        elementProvenance: list(provenanceElement, 5),
+        ...(focused ? {compositionProvenance:{...list(obj({screen:text,sourceId:text,appliedHere:text}),2),maxItems:3}} : {
+          compositionProvenance: list(provenanceScreen, 3),
+          elementProvenance: list(provenanceElement, 5),
+        }),
         ...(editorial?.craft ? {
           contrastPairs: {...list(obj({
             view: one('screen','mobile',...(isGame ? ['setup','outcome'] : ['secondary'])),
@@ -777,9 +797,9 @@ function live(
     const pair = (def) => obj({ setup: def, outcome: def })
     if (ui && role === 'editor') add({ interfaceGoals: pair(text) })
     if (editorial.game?.portfolio && role === 'research')
-      add({ portfolio: portfolioSchema })
+      add(editorial.game.structural ? {portfolio:structuralPortfolio,categoryDefault:text,departure:text} : { portfolio: portfolioSchema })
     if (editorial.game?.portfolio && role === 'author')
-      add({
+      add(editorial.game.structural ? {compositionProvenance:{...list(obj({screen:text,sourceId:text,appliedHere:text}),2),maxItems:3}} : {
         compositionProvenance: list(provenanceScreen, 3),
         elementProvenance: list(provenanceElement, 5),
       })

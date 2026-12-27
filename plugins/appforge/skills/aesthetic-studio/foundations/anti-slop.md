@@ -1,31 +1,20 @@
-# Foundations: Anti-AI Slop & Non-Copy Synthesis (`impeccable.style/slop`)
+# Predictability review
 
-Embedded anti-AI design discipline grounded in **Impeccable** (`https://impeccable.style/slop/`) balanced with a strict **Non-Copy Originality Gate**.
+Before viewing references or screens, write the most likely answer anyone could give to the same brief. Predict the arrangement, palette, font and imagery, habitual controls and stock wording. Then inspect anonymous screens. Ask which visible decision required understanding the work, who benefits and how. A readable, working product can still need redesign. The question is whether the work is interchangeable, never whether a machine made it.
 
-## 1. The Middle Path: Neither LLM Cliché Nor Reference Clone
-- **Never copy a reference's recognizable layout or signature move:** references in `portfolio/` are for building taste across separate dimensions (color from Post A, type attitude from Post B, control craft from Site C). If a viewer looks at your finished page and immediately recognizes a specific reference website's hero/header/gimmick, **the design failed and must be re-composed originally**.
-- **Never fall back on base LLM visual priors:** synthesize an original visual language born from the product's own physical world and the multi-author portfolio.
+## Inspect linked choices
 
-## 2. Subtle Modern AI-Slop Patterns to Examine
-Even when an interface avoids neon gradients, models repeatedly lean on recognizable "designed-by-AI" ornaments. Compare the following risks with the task and observed source evidence. Require a repair for a concrete harm, misleading claim or interchangeable composition. Preserve justified conventions. See [the full checklist](craft-loop.md).
-- **Flat unlit code-drawn SVG cartoon mascots / clipart** (e.g., blob characters with cartoon eyes, mouths, limbs, headphones, or speech bubbles drawn in inline/external `.svg` files) — use verified authentic photography or crisp functional UI instead.
-- **Post-hoc fake provenance citations** (designing from base LLM habits — like pastel Duolingo rainbows or rounded travel-postcard stubs — and then randomly attaching `#01`–`#12` IDs that do not actually contain those colors or components).
-- **Fake live-status pill with a colored dot or fake live telemetry** above headlines simulating real-time state where none exists (e.g., `● Oven hot · fresh batch every 20 min`, `● Accepting orders now`, or a decorative ticking `Local time 12:19:07` clock).
-- **Circular stamp badge with curved or spinning SVG text** (`<textPath>`) pasted onto the corner of a photograph or hero block.
-- **Decorative arrows inside CTA buttons or card corners** (`Book now →`, `Schedule repair ↗`, `All services →`).
-- **Color-highlighted last words inside a headline** (`<h1>Main headline — <span class="accent">last words</span></h1>`) or multi-color split display headings. Keep display headlines in a single cohesive ink color.
-- **Three-column "advantages / values" strip tucked directly under hero buttons** (e.g., 3 identical mini-blurbs used as hero filler).
-- **Rows of 3–4 identical bordered cards each topped with a thin line-art circle SVG icon** (use hairline tables, real photography, or asymmetric grids instead).
-- **Tiny generic geometric logo icon stamped left of the brand wordmark** when a crisp typographic wordmark is stronger and more authentic.
-- **Decorative colored dots next to categories, filters, or labels** that encode no genuine semantic state (random colored dots before filter tab names).
-- **Section headings wrapped in thin 1px rectangular boxes** (`border: 1px solid ink`) that look like an accidentally left-on wireframe border.
-- **The Dark-Charcoal + Warm Brass + Serif** (`#141414` + `#e8b882` + `Georgia`), **Cream + Near-Black + Bronze + Thin Serif**, or **Dark-Green Sidebar + Cream** formulas used as reflexive shortcuts for "premium".
-- **Raw system fallback fonts** (`Arial`, `Georgia`, `Helvetica`, `Times New Roman`) with no loaded webfont stylesheet.
-- **Era-3 hard-shadow offset sticker buttons** (`2px solid` dark outline + zero-blur solid offset `box-shadow: 0 3px 0 #ink`) slapped onto pill buttons without genuine portfolio justification.
-- **Tracked ALL-CAPS micro-eyebrow kickers** (`11px` uppercase with wide `letter-spacing >= 0.08em`, e.g. `CUSTOM JIGSAW`) stamped above `<h1>` — as well as leading-dash or middle-dot eyebrows (`——— WATCH WORKSHOP`, `FACTORY PROTOCOL · LONDON`), **mechanical `01–04` numbered hairline rows**, and **decorative monospace in ordinary prices & captions** (use proportional `tabular-nums` in the primary typeface instead).
+- Color and material. Predict the palette from the subject alone. Check which actions, decoration, selected and disabled states share one loud accent. Remove all glows, gradients, grain, paper texture and soft shadows in imagination. Which state or depth cue disappears? Does the active target still win? Inspect local contrast over the least favorable photo and compare in grayscale.
+- Typography. Cover the subject nouns. Is the choice a literal theme cue or an unexamined safe sans? Compare two settings of the hardest actual line, numeral, language or control. Look for an isolated colored or italic word, tracked capitals, kickers, miniature metadata and decorative numbering, arrows, dots, dashes or slashes. Check the report, launcher and empty state too.
+- Structure. Mask words, branding and hue. Compare mass, axes and first action on desktop and phone. Look for the headline plus image plus button formula, interchangeable cards, strips, corner panels, equal-weight blocks and rhythms that never change. State one consequential departure, e.g. representing duration by physical extent to expose overlaps. Calm repetition in a comparison table may be essential.
+- Drawing. Look for generic primitives in place of observed contours, stock topic symbols, centered subjects inside mirrored curtains, cliffs or foliage, gratuitous particles in negative space, repeated assets with identical silhouettes and lighting, backgrounds as detailed as targets. Check the same object's scale and viewing angle across the scene, consistency of technique, anatomy, pixel grid and navigational symbols. A plausible-looking object with the wrong function is a defect. Compare play with the HUD hidden. Ensure the player can pick an action without reading a tutorial.
+- Content and controls. Identify the exact purpose of the title, help, counters, progress, round controls and repeated labels. Remove explanatory padding and decorative punctuation. Ask whether two plausible actions can be told apart without color. Check errors and changed states.
+- Process. After the blind verdict is frozen, compare the pre-code prediction with the screen. Remove each reference mentally. A viable source changes the layout, scale relationship, navigation, projection or physical interaction. Reject hindsight credit for ordinary facts such as listing the start time. Verify each claim on a second state or device.
 
-## 3. Core `impeccable.style/slop/` Tells to Reject
-- Reflexive default LLM split heroes (`left H1 + lead + 2 buttons | right photo/card`) chosen by model habit instead of deriving Screen 1's spatial composition from harvested examples and `foundations/composition-and-grids.md` — as well as centered hero + glowing stat + floating pill badge + faux macOS window.
-- Unjustified purple-to-blue gradient washes, neon glows, decorative gradient text (`background-clip: text`), card-in-card nesting, lazy `2px–4px` colored side-tab borders, unjustified glassmorphism, stock rounded-square icon tiles above headings, and default `border-radius: 999px` pills pasted everywhere.
-- Unstyled browser-default form controls (raw OS `<input type="checkbox">` ticks or default `<input type="number">` up/down spinner arrows).
-- Crude 3D props, fake 2D canvas textures, or mismatched museum/stock photography pretending to be a real local workshop or business.
+## Second pass with the function held constant
+
+Make a separate visual pass. Preserve the subject, data, functionality and actions. Replace only the particular rendering. Needing a counter does not justify its tracked capitals, badge, index punctuation or placement. A game's need for a night setting does not justify bloom on every object. Evaluate six areas independently in treatment. Use palette, type, composition, drawing, ornament and interface. For each supply evidence with a location and what the quieter substitution loses, and boolean unsupported. Separate an expressive benefit specific to this work from generic atmosphere. If absent, say what was inspected. Do not count the same observation twice. Include an observable challenge.retest for any cluster.
+
+## Decide
+
+Record the strongest suspect choices even on a good screen. For each, locate the region, describe the observed cue and the effect of removing it on a specific task. Mark justified only with positive evidence. Preference and source resemblance alone do not count. Group independent observations, never double-count two symptoms of one choice. One conventional cue is not grounds for rejection. If multiple unrelated choices survive only as topic decoration, or the whole solution can be relabeled unchanged, require a structural repair and give a falsifiable retest. Accessibility, accuracy and broken flows also block independently. Never force gratuitous eccentricity to clear the check.

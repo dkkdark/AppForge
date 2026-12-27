@@ -14,6 +14,7 @@ const {
   evidencePng: png,
 } = require('./files')
 const { checkLive, live } = require('./contracts')
+const structural = require('./structural')
 const visual = require('./visual')
 const choice = require('./choice')
 const studio = require('./studio')
@@ -103,6 +104,7 @@ function start(root, brief, options = {}) {
     )
   fs.mkdirSync(root)
   const fast = scope !== 'edit' && preview === 'fast'
+  if (game && !fast && scope !== 'edit') game.structural = true
   const s = {
     protocol: 'appforge/1',
     owner: 'invoking session',
@@ -118,7 +120,7 @@ function start(root, brief, options = {}) {
     identities: {},
     bindings: {},
     ...(!fast && !prescribed ? { atlases: {} } : {}),
-    ...(fast ? { refinements: {}, preChoiceRetries: 0, craftLoop: 1 } : {}),
+    ...(fast ? { refinements: {}, preChoiceRetries: 0, craftLoop: 2 } : {}),
     lockedRules: options.lockedRules || {},
     fixedMark: fixedMark === true,
     brief,
@@ -260,7 +262,8 @@ function fastPacket(root, id, s) {
     context.categoryDefault = s.field.categoryDefault
     context.inferredImprovement = s.field.inferredImprovement
     context.editorial = s.discovery.editorial
-    context.references = s.field.references
+    if (s.craftLoop >= 2) context.departure = s.field.departure
+    else context.references = s.field.references
     if (s.field.portfolio) context.portfolio = s.field.portfolio
     if (s.rework?.[id]) context.revision = s.rework[id]
     context.tools = s.resources
@@ -302,6 +305,14 @@ function fastPacket(root, id, s) {
     context.candidate = s.candidate
     context.inferredImprovement = s.field?.inferredImprovement
     context.editorial = s.discovery?.editorial
+  }
+  // A reviewer gets only the prompt and product pixels. Toolkit captions,
+  // author rationale, source labels and preliminary verdicts bias first read.
+  if (s.craftLoop >= 2 && role === 'jury') {
+    for (const key of Object.keys(context)) if (key !== 'brief') delete context[key]
+    context.sequence = s.game ? ['screen (play)','mobile','setup','outcome','cleanPlay'] : ['screen','mobile','secondary']
+    context.candidates = Object.fromEntries(Object.entries(s.publicViews).map(
+      ([label, views]) => [label, views.filter((_,index)=>index!==1)]))
   }
   const fastPrompt = s.game
     ? {
@@ -380,8 +391,9 @@ function fastPacket(root, id, s) {
       directory: base,
     },
     instructions:
-      fastPrompt +
-      (s.craftLoop ? craft.prompt(role, s.game) : '') +
+      (s.craftLoop >= 2 && !['build','technical'].includes(role)
+        ? structural.instructions(role,s.game)
+        : fastPrompt + (s.craftLoop ? craft.prompt(role, s.game) : '')) +
       documentation +
       'Save all submitted file paths relative to your JSON. External sources are evidence only.',
     schema,
@@ -453,7 +465,7 @@ function packet(root, id, s = load(root)) {
           .map(([k, v]) => [k, v.cleanPlay]),
       )
     if (!s.game) context.references = s.field?.references
-    if (s.field?.portfolio) context.portfolio = s.field.portfolio
+    if (s.field?.portfolio && !s.game?.structural) context.portfolio = s.field.portfolio
   } else {
     context.fieldwork = s.field
     if (
@@ -973,6 +985,22 @@ function checkVisualDefaults() {
 const SYS_FONT_RE =
   /^(?:arial|georgia|helvetica|times(?:\s+new\s+roman)?|courier(?:\s+new)?|verdana|tahoma|system-ui|sans-serif|serif)\b/i
 
+function archivePlan(d, source, dest, archive) {
+  const pf = d.portfolio
+  const plan = {
+    defaultDesign: d.categoryDefault,
+    departure: d.departure,
+    sources: pf.sources,
+  }
+  const receipt = structural.register(plan, (name) => inside(source, name))
+  assert(pf.sources.every((src) => src.image), 'Supply full source PNG paths')
+  write(path.join(dest, 'BEFORE_AUTHOR.json'), { plan, receipt })
+  pf.index = archive(pf.index, 'portfolio-index.html', false)
+  pf.screenshot = archive(pf.screenshot, 'portfolio.png', true)
+  for (const src of pf.sources)
+    src.image = archive(src.image, 'source-' + src.id + '.png', true)
+}
+
 function validateAndArchivePortfolio(pf, source, archive) {
   assert(pf && typeof pf === 'object', 'Visual portfolio is required')
   const indexPath = inside(source, pf.index)
@@ -1360,25 +1388,27 @@ function acceptFast(s, role, id, d, source, dest, actor, root, archive) {
         distinct(d.investigations.map((a) => a.question.trim().toLowerCase())),
       'Independent inquiries required',
     )
-    assert(distinct(d.references.map((r) => r.id)), 'Duplicate reference ID')
+    if (!(s.craftLoop >= 2)) assert(distinct(d.references.map((r) => r.id)), 'Duplicate reference ID')
     assert(
       ids(s).includes(d.inferredImprovement.journey),
       'Tie inferredImprovement to an actual journey ID',
     )
-    // Hard programmatic enforcement of the 10+ Inspiration Visual Portfolio
-    validateAndArchivePortfolio(d.portfolio, source, archive)
+    const focused = s.craftLoop >= 2
+    if (focused) {
+      archivePlan(d,source,dest,archive)
+    } else validateAndArchivePortfolio(d.portfolio, source, archive)
     if (s.craftLoop) {
-      craft.verifySamples(d.portfolio)
+      if (!focused) craft.verifySamples(d.portfolio)
       const assignments = d.investigations.slice(0, s.directions)
       assert(
         distinct(assignments.map(a => normalizedFontFamily(a.displayFamily))) &&
         distinct(assignments.map(a => a.colorRelationship.trim().toLowerCase())) &&
-        distinct(assignments.map(a => a.leadSourceId)) &&
-        assignments.every(a => d.portfolio.inspirations.some(i => i.id === a.leadSourceId)),
+        (focused ? new Set(assignments.map(a=>a.leadSourceId)).size >= 2 : distinct(assignments.map(a => a.leadSourceId))) &&
+        assignments.every(a => (focused ? d.portfolio.sources : d.portfolio.inspirations).some(i => i.id === a.leadSourceId)),
         'Assign each direction a distinct display family, color relationship and actual lead source ID',
       )
     }
-    d.references.forEach((r, i) => {
+    if (!focused) d.references.forEach((r, i) => {
       if (r.image) r.image = archive(r.image, 'reference-' + i + '.png', true)
     })
     s.field = d
@@ -1408,7 +1438,8 @@ function acceptFast(s, role, id, d, source, dest, actor, root, archive) {
           '; give each direction its own distinct typographic voice',
       )
     }
-    validateAuthorProvenanceAndPalette(s.field?.portfolio, d)
+    if (s.craftLoop >= 2) structural.trace(s.field.portfolio,d.compositionProvenance)
+    else validateAuthorProvenanceAndPalette(s.field?.portfolio, d)
     const sig = (f) => hash(png(f).data)
     if (s.game) {
       for (const name of ['screen', 'mobile', 'setup', 'outcome', 'cleanPlay', 'toolkit'])
@@ -1550,7 +1581,7 @@ function acceptFast(s, role, id, d, source, dest, actor, root, archive) {
             ' controls; required >= 6500 code bytes, >= 5 landmarks, >= 3 <h2> content chapters, substantive footer, >= 5 interactive controls)',
         )
       }
-      if (s.field?.portfolio && sourceScan.cssHexColors.length >= 4) {
+      if (!(s.craftLoop >= 2) && s.field?.portfolio && sourceScan.cssHexColors.length >= 4) {
         const sampledHexes = new Set(
           s.field.portfolio.sampledColors.map((c) => c.hex.toLowerCase()),
         )
@@ -1648,7 +1679,8 @@ function acceptFast(s, role, id, d, source, dest, actor, root, archive) {
       const v = d.admission[label]
       s.refinements[slotId] = v.refinements || []
       const blockers = [...(v.blockingDefects || [])]
-      if (s.craftLoop) blockers.push(...craft.review(v, s.field.portfolio))
+      if (s.craftLoop >= 2) blockers.push(...structural.review(v,s.game))
+      else if (s.craftLoop) blockers.push(...craft.review(v, s.field.portfolio))
       if (!v.antiSlopPassed)
         blockers.push('Failed anti-slop check: ' + v.antiSlopEvidence)
       if (!v.craftCohesion)
@@ -1873,7 +1905,7 @@ function acceptFast(s, role, id, d, source, dest, actor, root, archive) {
   }
   if (['art', 'technical'].includes(role)) {
     if (role === 'art' && s.craftLoop) {
-      const repairs = craft.review(d, s.field.portfolio)
+      const repairs = s.craftLoop >= 2 ? structural.review(d,s.game) : craft.review(d, s.field.portfolio)
       assert(!repairs.length || d.verdict !== 'accept', 'Cannot accept an unresolved craft repair')
       d.actions.push(...repairs)
     }
@@ -2022,7 +2054,8 @@ function accept(s, role, id, d, source, dest, actor, root) {
       ),
     )
     if (s.game) games.research(d)
-    if (s.game?.portfolio || d.portfolio)
+    if (s.game?.structural) archivePlan(d,source,dest,archive)
+    else if (s.game?.portfolio || d.portfolio)
       validateAndArchivePortfolio(d.portfolio, source, archive)
     if (s.game?.ui) d.investigations.forEach(gameUi.sources)
     s.field = d
@@ -2245,7 +2278,8 @@ function accept(s, role, id, d, source, dest, actor, root) {
               '" must use real loaded or authored game typography, never raw Arial/Helvetica/Georgia/system-ui',
           )
       }
-      validateAuthorProvenanceAndPalette(s.field?.portfolio, d)
+      if (s.game?.structural) structural.trace(s.field.portfolio,d.compositionProvenance)
+      else validateAuthorProvenanceAndPalette(s.field?.portfolio, d)
     }
     if (s.editorial) editorial.views(s, id, d, source, dest, archive)
     if (s.game?.previewFirst) games.preview(d)

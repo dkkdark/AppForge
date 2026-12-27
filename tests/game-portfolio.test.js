@@ -361,7 +361,7 @@ function makeFastGameAuthor(folder, tag, displayFont, seedBase) {
   }
 }
 
-test('fast game studio end-to-end: 4 crisp stages, 10+ portfolio + 6 crops, anti-laziness & font divergence gates, blind jury, and choice gallery', (t) => {
+test('fast game studio end-to-end: two major references, withheld rationale, anti-laziness & font divergence gates, blind jury, and choice gallery', (t) => {
   const dir = temp(t)
   const root = path.join(dir, 'run')
   const folder = path.join(dir, 'work')
@@ -436,7 +436,7 @@ test('fast game studio end-to-end: 4 crisp stages, 10+ portfolio + 6 crops, anti
     ],
   })
 
-  // 2. Research enforces 10+ portfolio + 6 tight zoomed elementCrops -> goes STRAIGHT to parallel authors (no editor death march!)
+  // Inspectable structural references are locked before drawing.
   const rPkt = packet(root, 'research')
   assert.match(rPkt.instructions, /skills\/game-studio\/visual-portfolio\.md/)
   const portfolio = buildGamePortfolio(folder)
@@ -460,11 +460,13 @@ test('fast game studio end-to-end: 4 crisp stages, 10+ portfolio + 6 crops, anti
     gaps: ['Motion timing deferred to Godot build'],
   }
 
-  // Uncropped full-page reuse in elementCrops rejected
-  const uncroppedBad = structuredClone(researchData)
-  uncroppedBad.portfolio.elementCrops[0].cropImage = uncroppedBad.portfolio.inspirations[0].image
-  assert.throws(() => send('research', uncroppedBad), /uncropped full-page/)
-
+  craftFixture.focused(researchData,true)
+  const repeated=structuredClone(researchData)
+  repeated.portfolio.sources[1].image=repeated.portfolio.sources[0].image
+  assert.throws(()=>send('research', repeated),/Duplicate source pixels/)
+  const tooMany=structuredClone(researchData)
+  tooMany.portfolio.sources.push(...tooMany.portfolio.sources)
+  assert.throws(()=>send('research',tooMany),/more than 3/)
   const afterResearch = send('research', researchData)
   assert.equal(afterResearch.stage, 'author')
   assert.deepEqual(afterResearch.pending, ['author-1', 'author-2'])
@@ -475,6 +477,8 @@ test('fast game studio end-to-end: 4 crisp stages, 10+ portfolio + 6 crops, anti
   const a1Payload = makeFastGameAuthor(a1Dir, 'Meadow Pixel Ranch', 'Silkscreen', 10)
   const a2Payload = makeFastGameAuthor(a2Dir, 'Copperplate Studbook', 'Fraunces', 30)
 
+  craftFixture.focused(a1Payload,true)
+  craftFixture.focused(a2Payload,true)
   // Lazy thin editable code (< 5000 bytes) rejected
   const origHtml = fs.readFileSync(path.join(a1Dir, 'editable', 'index.html'), 'utf8')
   fs.writeFileSync(path.join(a1Dir, 'editable', 'index.html'), '<html><body><h1>Lazy 2-line slide</h1><p>Speed 84</p></body></html>')
@@ -498,12 +502,11 @@ test('fast game studio end-to-end: 4 crisp stages, 10+ portfolio + 6 crops, anti
   const afterAuthors = send('author-2', a2Payload, a2Dir, 'artist-2')
   assert.equal(afterAuthors.stage, 'jury')
 
-  // 4. Blind jury receives all 6 game views + portfolio elementCrops
+  // No toolkit or notes reach first review.
   const jPkt = packet(root, 'jury')
-  assert.deepEqual(jPkt.data.sequence, ['screen (play)', 'toolkit', 'mobile', 'setup', 'outcome', 'cleanPlay'])
-  assert.equal(jPkt.data.portfolio.elementCrops.length, 6)
-  assert.match(jPkt.instructions, /STRICT ANTI-LAZINESS GATE/)
-
+  assert.deepEqual(jPkt.data.sequence,['screen (play)','mobile','setup','outcome','cleanPlay'])
+  assert.deepEqual(Object.keys(jPkt.data).sort(),['brief','candidates','sequence'])
+  assert.equal(jPkt.data.candidates.A.length,5)
   const afterJury = send('jury', {
     choice: 'A',
     distinctPremises: true,
@@ -514,7 +517,7 @@ test('fast game studio end-to-end: 4 crisp stages, 10+ portfolio + 6 crops, anti
     admission: {
       A: {
         firstRead: 'Dense pixel-art paddock with 5-notch trait bars and coat allele odds',
-        craftReview: craftFixture.review(true),
+        ...craftFixture.challenge(true),
         craftCohesion: true,
         craftEvidence: 'Cropped trait meters and chamfered timber trigger visibly transfer into play and setup',
         antiSlopPassed: true,
@@ -527,7 +530,7 @@ test('fast game studio end-to-end: 4 crisp stages, 10+ portfolio + 6 crops, anti
       },
       B: {
         firstRead: 'Engraved equestrian ledger pairing 3-generation pedigree with coat probability swatches',
-        craftReview: craftFixture.review(true),
+        ...craftFixture.challenge(true),
         craftCohesion: true,
         craftEvidence: 'Archival typography and ruled catalog columns directly echo RDR2 crop without copying',
         antiSlopPassed: true,

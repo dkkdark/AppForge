@@ -4,10 +4,11 @@ const fs = require('node:fs')
 const path = require('node:path')
 const { assert, inside, hash, read, withImages, png } = require('./files')
 const craft = require('./craft')
+const direction = require('./structural')
 const { contrastFast, sameWireframe } = require('./studio')
 
 function evaluate(item, root) {
-  const { id, kind, response, review, sourceIds } = item
+  const { id, kind, response, review } = item
   assert(['web', 'game'].includes(kind), 'Expected web or game')
   const board = inside(root, response),
     ballot = inside(root, review)
@@ -15,15 +16,13 @@ function evaluate(item, root) {
     verdict = read(ballot)
   const resolve = (file) => inside(path.dirname(board), file)
   const report = craft.check(data, resolve)
+  const planFile = inside(root, item.plan)
+  const receipt = read(inside(root, item.receipt))
   assert(
-    Array.isArray(sourceIds) &&
-      sourceIds.every(
-        (x) => typeof x === 'string' && x.trim() === x && x.length,
-      ) &&
-      new Set(sourceIds).size === sourceIds.length &&
-      sourceIds.length >= 10,
-    'List at least ten unique source IDs',
+    direction.seal(planFile).digest === receipt.digest,
+    'Source plan changed since capture',
   )
+  direction.trace(read(planFile), item.transfers)
   const game = kind === 'game'
   const views = [
     'screen',
@@ -41,18 +40,7 @@ function evaluate(item, root) {
     )
     images[name] = file
   }
-  for (const axis of craft.axes(game)) {
-    const row = verdict.craftReview?.[axis]
-    assert(
-      ['keep', 'repair'].includes(row?.status) &&
-        typeof row.evidence === 'string' &&
-        row.evidence.trim(),
-      'Missing assessment for ' + id + ' / ' + axis,
-    )
-  }
-  const repairs = craft.review(verdict, {
-    inspirations: sourceIds.map((id) => ({ id })),
-  })
+  const repairs = direction.review(verdict, game)
   if (verdict.verdict !== 'accept') repairs.push('Needs acceptance')
   if (!report.passed) repairs.push('Repair local contrast')
   return {

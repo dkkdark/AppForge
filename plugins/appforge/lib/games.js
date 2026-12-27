@@ -328,6 +328,9 @@ function prompt(game, role) {
     (game.mobile ? 'Compose for a phone first. ' : '') +
     (role === 'discover'
       ? 'Declare runtime engine and capabilities engine:NAME plus touch when mobile.'
+      : game.structural && ['research','aesthetic','identity','author','jury','critic'].includes(role)
+        ? (role==='jury'||role==='critic' ? 'Assess predictability using the anonymous screens alone.' :
+          'Use skills/game-studio/visual-portfolio.md. Record categoryDefault and departure before drawing. Use two or three portfolio.sources and trace each major effect once. Keep gameplay channel studies separate.')
       : role === 'research'
         ? 'FIRST read skills/game-studio/visual-portfolio.md. Build a rich Game Visual Portfolio (portfolio/index.html + portfolio/portfolio.png) with >= 10 real visually inspected game/artist/craft inspirations (indie game artist X/Twitter posts via api.fxtwitter.com, ArtStation, GameUI Database, Interface in Game, Lospec, itch.io devlogs, physical craft outside games, PLUS Steam, itch.io, and App Store/Google Play game captures) AND >= 6 tight zoomed game elementCrops (portfolio/elements/*.png from >= 4 sources: character/sprite, world ground, HUD meter, primary control, menu panel, title typography — never uncropped full screenshots!), pixel-sampled hex palette, real game fonts (never raw Arial/Helvetica), and compositionProvenance + elementProvenance tables. Also for EACH investigation include at least one actual game URL from store.steampowered.com/app/, a developer.itch.io game and apps.apple.com or play.google.com. region uses x,y,w,h.'
         : ['aesthetic', 'identity'].includes(role)
