@@ -4,6 +4,8 @@ description: Design and verify original games in an installed engine, including 
 ---
 # Game studio
 
+Read the [render and repair checklist](../aesthetic-studio/foundations/craft-loop.md) before starting. Use its criteria on all modes, with the actual packet schema governing submitted fields.
+
 For modeled subjects read only the three-dimensional section of [observed techniques](../aesthetic-studio/practice.md). Select a practice after looking at real games and physical materials. Distinguish objects by construction before adding decoration.
 
 

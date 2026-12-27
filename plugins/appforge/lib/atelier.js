@@ -34,22 +34,30 @@ function sample(file, region) {
       for (let k = 0; k < 3; k++) b.sum[k] += data[n + k]
     }
   assert(total, 'Region contains no opaque pixels')
-  return [...bins.values()]
-    .sort((a, b) => b.count - a.count)
-    .slice(0, 12)
-    .map(({ sum, count }) => {
-      const hex =
-        '#' +
-        sum
-          .map((v) =>
-            Math.round(v / count)
-              .toString(16)
-              .padStart(2, '0'),
-          )
-          .join('')
-      const { oklch } = colors({ sample: hex }).sample
-      return { hex, area: count / total, oklch }
-    })
+  // The bin centroid may be absent from the source. Pick the closest
+  // observed pixel so the palette can be reproduced and verified exactly.
+  const top = new Map([...bins.entries()]
+    .sort((a, b) => b[1].count - a[1].count).slice(0, 12))
+  for (let j = y; j < y + h; j += stride)
+    for (let i = x; i < x + w; i += stride) {
+      const n = 4 * (width * j + i)
+      if (data[n + 3] < 255) continue
+      const bin = top.get((data[n] >> 4) * 256 +
+        (data[n + 1] >> 4) * 16 + (data[n + 2] >> 4))
+      if (!bin || bin.distance === 0) continue
+      let distance = 0
+      for (let k = 0; k < 3; k++)
+        distance += (data[n + k] - bin.sum[k] / bin.count) ** 2
+      if (distance < (bin.distance ?? Infinity)) {
+        bin.distance = distance
+        bin.n = n
+      }
+    }
+  return [...top.values()].map(({ n, count }) => {
+    const hex = '#' + data.subarray(n, n + 3).toString('hex')
+    const { oklch } = colors({ sample: hex }).sample
+    return { hex, area: count / total, oklch }
+  })
 }
 function measure(el) {
   const s = getComputedStyle(el),

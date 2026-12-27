@@ -2,12 +2,13 @@
 
 ## Fast studio pipeline & anti-slop craft in 1.14
 
-New non-game runs default to `preview: "fast"`, collapsing redundant pre-choice and post-choice handoffs while raising visual craft:
-- **Pre-choice (`discover` -> `research` -> parallel `author-1..N` -> `jury`)**: `discover` generates distinct contemporary `worldSeeds` and compact `editorial` decisions, `research` identifies `categoryDefault` and 1 `inferredImprovement` without a 6-frame scraping wall, and each `author-N` produces 4 crisp boards (`screen`, `mobile`, `secondary`, `toolkit`) plus editable source in ONE pass.
-- **Bounded jury gate**: `jury` separates `blockingDefects` (anti-slop failure, weak material continuity, broken task, or clone) from `refinements` (non-blocking polish forwarded to `build`). Automatic pre-choice repairs are capped at **1 round max** (`preChoiceRetries < 1`) and may reuse the affected author's context.
-- **Post-choice (`choose` -> `build` -> parallel `art` + `technical`)**: Design-only runs move straight to `design-ready`; product runs skip throwaway `maker`, `craft`, and `plan` labs and build directly from the chosen editable source, then verify via Playwright `probe` and 2 parallel reviewers (`art` + `technical`). Passing both completes immediately without a forced `edit` round.
-- **Multi-era anti-slop inspection**: `inspect-board` now reports `slopScore` across cream+dark-rail shells, generic dark-sidebar shells, purple-glow dark slates, serif-on-cream stacks, and flat-clipart dominance, paired with `skills/aesthetic-studio/modern-craft.md` and 12 searchable studio techniques in `lib/knowledge.json`.
-- **Legacy compatibility**: Games default to `preview: "quick"` and existing `quick`/`full` runs retain their full contracts.
+New web and game sessions use fast previews by default. Existing journals retain their packet contracts. The [checklist](../plugins/appforge/skills/aesthetic-studio/foundations/craft-loop.md) explains the visual inspection and its limits.
+
+1. Discovery separates task workspaces from publications. Research assigns distinct lead sources, color relationships and localized display families before independent authors draw. Sampled colors must occur in their cited PNG. `sample` returns the nearest observed pixel to each cluster centroid.
+2. Authors submit four web views or six game views. `craft-check response.json` verifies declared pairs and their presence in screenshot regions. `craft-web DIR [entry]` opens trusted local web code offline in Chromium at 320, 390, 768 and 1440 CSS pixels. It reports possible text contrast issues, small targets, tiny text and unresolved composites. Investigate these even when the mechanical run passes. Keep `probe` for interactive assertions and versioned trial receipts.
+3. New fast sessions record `CRAFT_CHECK.json` and `CRAFT_REVIEW.json` in the journal. A blind jury reviews each axis, checks the sources and resolves similarities. The coordinator redelivers affected slots with their prior views. A fresh jury gets reshuffled labels. Repairs can repeat up to `rounds` times independently of implementation revisions. Exhaustion with an unresolved defect blocks delivery. Refinements accompany the chosen build.
+4. Design scope ends with the reviewed selection. Product scope proceeds to build and independent technical and art reviews. `inspect-board` reports limited visual measurements. Its clean status alone never constitutes design approval.
+
 
 ## Independent product decisions in 1.13
 

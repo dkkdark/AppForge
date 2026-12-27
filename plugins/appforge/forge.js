@@ -100,6 +100,14 @@ async function main(cmd, ...args) {
       return require('./lib/surface').pair(a, b)
     case 'reference-audit':
       return require('./lib/benchmarks').audit(a)
+    case 'craft-web':
+      return require('./lib/render-checks').web(a,b)
+    case 'craft-check': {
+      const result = require('./lib/craft').check(read(a), file =>
+        require('./lib/files').inside(path.dirname(a), file))
+      if (!result.passed) process.exitCode = 1
+      return result
+    }
     case 'inspect-board':
       return require('./lib/inspect').inspect(a, b)
     case 'sample':

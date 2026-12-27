@@ -4,6 +4,15 @@ description: Flexible, anti-slop end-to-end product design and engineering workf
 ---
 # AppForge coordinator
 
+Read the [render and repair checklist](../aesthetic-studio/foundations/craft-loop.md) before starting. Use its criteria on all modes, with the actual packet schema governing submitted fields.
+
+## Mandatory review loop for new fast sessions
+- Decide whether the web surface is a workspace or a publication. Assign each investigation its own lead capture, display family and color relationship during research. Verify the planned fonts exist for the required script. Record gaps honestly.
+- Run `node ABSOLUTE_PLUGIN_ROOT/forge.js craft-check response.json` before each author submission. For trusted local web designs also run `craft-web DIR [entry]`. Inspect its unresolved regions, states, typography and affordances manually.
+- Read `next RUN` after every submission. A jury repair sends only affected directions back to their authors. Pass the correction, compare the affected views and rerun an independent blind jury. Repeat until clean. Forward minor polish to the build. When blocked, inspect the cause, correct it and start a fresh run with better evidence or a different premise. Never approve by exhaustion.
+- When improving this skill itself, save the first failure, identify the prompt or code that encouraged it and add a counterexample. Rerun a fixed prompt and another domain. Verify the bad case fails and a legitimate use of the same style still passes. Recheck narrow screens and the implemented result. Do not silently rewrite the plugin during ordinary product work.
+
+
 ## Core philosophy
 AppForge imposes **no preset styles and no fixed year-bound templates**, while enforcing strict **hands-on studio craft (`../aesthetic-studio/playbook.md`), anti-AI slop, non-copy originality, factual domain copy, and screen-by-screen + element-by-element provenance** (`https://impeccable.style/slop/`, see `../aesthetic-studio/foundations/anti-slop.md`, `composition-and-grids.md`, and `domain-truth-and-copy.md`). Every design is built through four steps:
 1. **10+ Inspiration Visual Portfolio with Social Post Images (`portfolio/`)** (`../aesthetic-studio/research/visual-portfolio.md`, `style-research.md`) — harvest **at least 10 real captured inspirations (`#01`–`#10+`)**, explicitly including **actual images extracted from real designer posts on X/Twitter** and visual social feeds alongside curated galleries (`Layers`, `Godly`, `Siteinspire`, `Minimal Gallery`, `Curated.design`, `Fonts In Use`, `Typewolf`, `Navbar Gallery`, `Footer.design`, `Cosmos`, `Are.na`, `Savee`) and live domain sites. Pixel-sample exact colors and match real fonts directly from the harvested items.

@@ -571,7 +571,7 @@ function scanSource(dir, brief = '', { production = false } = {}) {
       brief || '',
     )
   const demoPattern =
-    /\b(concept\s+(?:shop|store|site|app|only)|illustrative\s+(?:assortment|prices|example|catalog|only)|(?:assortments?\s+and\s+)?prices\s+are\s+illustrative|for\s+demonstration|demo\s+only|prototype\s+only|lorem\s+ipsum|coming\s+soon|placeholder\s+(?:text|data|content)|mock\s+data|sample\s+(?:only|tutor|lesson|profile|plan|times?|booking|order|menu|data|items?|catalog)|saved\s+(?:only\s+)?on\s+this\s+(?:device|browser)|on\s+this\s+browser\s+only|no\s+reservation\s+is\s+made|does\s+not\s+reserve|don['’]t\s+reserve|not\s+a\s+real\s+(?:shop|store|product))\b/gi
+    /\b(concept\s+(?:shop|store|site|app|only)|illustrative\s+(?:assortment|prices|example|catalog|only)|(?:assortments?\s+and\s+)?prices\s+are\s+illustrative|for\s+demonstration|demo\s+only|prototype\s+only|lorem\s+ipsum|coming\s+soon|placeholder\s+(?:text|data|content)|mock\s+data|sample\s+(?:only|tutor|lesson|profile|plan|times?|booking|order|menu|data|items?|catalog)|saved\s+only\s+on\s+this\s+(?:device|browser)|on\s+this\s+browser\s+only|no\s+reservation\s+is\s+made|does\s+not\s+reserve|don['’]t\s+reserve|not\s+a\s+real\s+(?:shop|store|product))\b/gi
   for (const file of files) {
     const raw = fs.readFileSync(file, 'utf8')
     if (

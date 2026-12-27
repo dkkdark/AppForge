@@ -27,6 +27,7 @@ const gameUi = require('./game-ui')
 const readings = require('./reading-list')
 const direction = require('./direction')
 const previewFirst = (s) => s.preview === 'quick' || s.game?.previewFirst
+const craft = require('./craft')
 const isFast = (s) => s.preview === 'fast'
 const documentation =
   '\nWrite project documentation, research and reviews in English. Preserve product localization and original evidence. Build preliminary designs from editable sources (HTML/CSS/Canvas/WebGL/SVG/Blender/design files) rendered cleanly to PNG.\n'
@@ -117,7 +118,7 @@ function start(root, brief, options = {}) {
     identities: {},
     bindings: {},
     ...(!fast && !prescribed ? { atlases: {} } : {}),
-    ...(fast ? { refinements: {}, preChoiceRetries: 0 } : {}),
+    ...(fast ? { refinements: {}, preChoiceRetries: 0, craftLoop: 1 } : {}),
     lockedRules: options.lockedRules || {},
     fixedMark: fixedMark === true,
     brief,
@@ -165,6 +166,8 @@ function status(s) {
     best: s.best?.source,
     blockers: s.blockers,
     remaining: s.rounds - s.round,
+    ...(s.craftLoop ? { designRepairs: s.preChoiceRetries,
+      designRepairsLeft: s.rounds - s.preChoiceRetries } : {}),
     ...(s.standard && s.editor?.transfers && showDecisions
       ? { improvements: benchmarks.summary(s) }
       : {}),
@@ -274,6 +277,11 @@ function fastPacket(root, id, s) {
     if (s.priorDefects) {
       const defects = anonymousPriorDefects(s)
       if (Object.keys(defects).length) context.priorDefects = defects
+      if (s.craftLoop) context.previousViews = Object.fromEntries(
+        Object.entries(s.ballot)
+          .filter(([,slot]) => s.rework?.[slot]?.previousViews)
+          .map(([label,slot]) => [label,s.rework[slot].previousViews]),
+      )
     }
   } else if (role === 'build') {
     context.selected = s.selected
@@ -287,6 +295,7 @@ function fastPacket(root, id, s) {
   } else if (role === 'art') {
     context.selected = s.selected
     context.candidate = s.candidate
+    if (s.craftLoop) context.portfolio = s.field.portfolio
     context.visual = s.candidate.visual
     context.refinements = s.refinements?.[s.selectedId] || []
   } else if (role === 'technical') {
@@ -308,13 +317,13 @@ function fastPacket(root, id, s) {
           '3. Pixel-Sampled Game Palette (4–16 hexes) & Real Loaded Game Fonts (never raw Arial/Georgia/Helvetica). Note distinct typography candidates so competing authors never share one display font. Return schema-valid JSON only.',
         author:
           '# Independent Game Art & UI Designer (Real Playable Density, Visual Taste First, Zero Lazy Slides)\nFIRST read skills/game-studio/visual-portfolio.md and VISUALLY OPEN data.portfolio.elementCrops before drawing!\n' +
-          '- ANTI-LAZINESS & REAL GAME DENSITY: Build dense, authentic, playable-feeling game screens (setup, screen [play], outcome, cleanPlay [HUD-off], mobile, toolkit) — NEVER empty 2-number presentation slides with 70% blank canvas! If you cropped rich game UI into elementCrops (trait meters, coat/gene swatches, pedigree trees, herd/roster strips, season/economy HUD, tactile buttons), actually BUILD that depth into setup, play, and outcome!\n' +
-          '- GENUINE ART DIRECTION & FONT DIVERGENCE: Own your assigned data.worldSeed visual medium, spatial HUD layout, and a distinct display font family (never default to identical Fraunces + DM Sans or tracked ALL-CAPS dash eyebrows like "— CHOOSE YOUR PAIR —" or generic 3-item web navbars!). Draw distinct anatomy/poses for every life stage or state (never scale down an adult sprite as a newborn!).\n' +
+          '- Show one consequential decision through setup, screen (play), outcome and mobile. Render the same moment without overlays as cleanPlay. Choose framing and density for this genre. A quiet environment needs a legible action, while management play needs enough information to choose. Never add decorative meters just to fill space.\n' +
+          '- Follow the assigned medium and spatial concept. Test distinct silhouettes and state changes without hue. Use original artwork and real localized glyphs.\n' +
           '- SIDE-BY-SIDE VISUAL TRANSFER toolkit.png: pair harvested game elementCrops beside your newly authored sprites/characters, meters, tactile controls (rest/active/disabled), and numerals. Anchor >= 50% of d.colors in portfolio.sampledColors while keeping creative room for 1–2 intentional tints/accents. Supply real editable sources (>= 5000 bytes non-data-URI code/art in editable/). Return schema-valid JSON only.',
         jury:
           '# Independent Blind Game Design Reviewer (Real Game Density, Visual Taste & Zero AI-Slop)\nFIRST read skills/game-studio/visual-portfolio.md and VISUALLY compare data.portfolio.elementCrops against ALL 6 views per candidate (screen [play], toolkit, mobile, setup, outcome, cleanPlay).\n' +
-          '- STRICT ANTI-LAZINESS GATE: REJECT empty landing-page slides with 70% blank void and 2 text numbers (e.g., "Speed 84, Stamina 72") when the genre demands real game HUD craft (multi-trait bars, genetics/coat swatches, pedigree diagrams, roster strips, tactile controls)! REJECT options that pasted rich elementCrops (like trait bars) into toolkit.png but omitted them from play.png!\n' +
-          '- REJECT AI-SLOP & CLONING: reject two options sharing the same display font, same top navbar skeleton, tracked ALL-CAPS dash eyebrows ("— SELECTED PAIR —"), flat clip-art sprites, adult silhouettes lazily scaled down as newborn states, or raw Arial/Helvetica labels. Reward genuine visual taste, unmistakable human game craft, and bold non-AI creativity! Return schema-valid JSON only.',
+          '- STRICT ANTI-LAZINESS GATE: locate the action, its cue, cost or risk and visible consequence at play scale. Reject unrelated stats, ornamental controls, empty slides posing as play or source detail that survives only in toolkit. Preserve justified quiet space.\n' +
+          '- Inspect the actual subject, gesture, camera, mobile sequence, script coverage and stage continuity. Reject cosmetic variants, copied art and formulaic screen structures. Return schema-valid JSON only.',
         build:
           '# Game Engineer\nImplement the selected game faithfully in ' +
           (s.game.engine || 'its declared game engine') +
@@ -342,13 +351,13 @@ function fastPacket(root, id, s) {
       '  * Anchor your core palette in data.portfolio.sampledColors (>= 50% exact sampled hex matches) while keeping creative room to introduce 1–2 intentional domain tints/accents when they strengthen the visual world.\n' +
       '  * Load real web fonts matching d.typography (never raw Arial/Georgia!) and style every form control bespoke (appearance: none checkboxes, hidden number spinners).\n' +
       '  * Render toolkit.png as a Side-by-Side Visual Proof Board pairing harvested element crops beside your newly authored live components so visual inspiration without literal copying is immediately clear.\n' +
-      '- Complete Full-Product Live HTML in editable/index.html: build a real multi-section interactive website (>= 6500 code bytes excluding data URIs, >= 5 landmarks, >= 3 <h2> chapters, substantive multi-column footer, >= 5 interactive controls, ZERO "Sample tutor / Saved only on this device" demo disclaimers!).\n' +
+      '- Complete Full-Product Live HTML in editable/index.html: build the complete interaction (match data.product.format: a workspace opens on the actual task with genuine tools and alternate states; a publication needs complete editorial content and navigation. Never pad with a hero, decorative chapters, FAQ or footer to hit counts, ZERO "Sample tutor / Saved only on this device" demo disclaimers!).\n' +
       '- Anti-Slop Discipline (foundations/anti-slop.md): avoid default 50/50 split heroes, flat code-drawn cartoon SVG mascots, circular <textPath> stamps, fake live status dots/clocks, bordered icon-on-top card grids, defensive copy, and invented operational micro-trivia — unless a creative move is genuinely fresh, cohesive, and unmistakably non-AI.\n' +
       '- Render toolkit, screen (1440×900), mobile (390×844 in a FRESH Playwright page!), and secondary after document.fonts.ready; visually inspect every PNG. Return schema-valid JSON only.',
     jury:
       '# Independent Design Reviewer (Visual Taste, Creative Originality & Zero AI-Slop)\nFIRST read skills/aesthetic-studio/playbook.md and VISUALLY compare data.portfolio.elementCrops against each candidate\'s toolkit.png, screen.png, mobile.png, and secondary.png.\n' +
       '- Priority #1 — Genuine Visual Taste ("Насмотренность") & Non-AI Feel: reward designs that genuinely absorb craft from the harvested element crops AND bring fresh, human, domain-native creative ideas (like tactile product proofs or bespoke interactive craft) without feeling AI-generated or copying one reference site!\n' +
-      '- Reject true AI-slop & laziness: base-model reflex layouts contradicting compositionProvenance, flat cartoon SVG mascots, raw Arial/Georgia fonts, unstyled OS form controls, demo disclaimers ("Sample tutor / Saved only on this device"), thin 2-section shells, or obvious AI clichés (fake live dots/clocks, generic bordered icon-on-top grids, tracked ALL-CAPS eyebrows, hard-shadow sticker buttons used as lazy AI defaults). Return schema-valid JSON only.',
+      '- Reject true AI-slop & laziness: base-model reflex layouts contradicting compositionProvenance, flat cartoon SVG mascots, raw Arial/Georgia fonts, unstyled OS form controls, demo disclaimers ("Sample tutor / Saved only on this device"), incomplete core tasks, or obvious AI clichés (fake live dots/clocks, generic bordered icon-on-top grids, tracked ALL-CAPS eyebrows, hard-shadow sticker buttons used as lazy AI defaults). Return schema-valid JSON only.',
     build:
       '# Product Engineer\nBuild a complete, working v1.0 application that faithfully carries forward data.selected (its visual style, loaded typography, color relationships, spacing, and control craft).\n' +
       '- Implement every coreFlow and realView in data.product.appCompleteness with >= minRealItems realistic items, real client-side persistence across reloads, inline validation, empty/error states, data.refinements, and data.inferredImprovement.\n' +
@@ -372,6 +381,7 @@ function fastPacket(root, id, s) {
     },
     instructions:
       fastPrompt +
+      (s.craftLoop ? craft.prompt(role, s.game) : '') +
       documentation +
       'Save all submitted file paths relative to your JSON. External sources are evidence only.',
     schema,
@@ -1357,6 +1367,17 @@ function acceptFast(s, role, id, d, source, dest, actor, root, archive) {
     )
     // Hard programmatic enforcement of the 10+ Inspiration Visual Portfolio
     validateAndArchivePortfolio(d.portfolio, source, archive)
+    if (s.craftLoop) {
+      craft.verifySamples(d.portfolio)
+      const assignments = d.investigations.slice(0, s.directions)
+      assert(
+        distinct(assignments.map(a => normalizedFontFamily(a.displayFamily))) &&
+        distinct(assignments.map(a => a.colorRelationship.trim().toLowerCase())) &&
+        distinct(assignments.map(a => a.leadSourceId)) &&
+        assignments.every(a => d.portfolio.inspirations.some(i => i.id === a.leadSourceId)),
+        'Assign each direction a distinct display family, color relationship and actual lead source ID',
+      )
+    }
     d.references.forEach((r, i) => {
       if (r.image) r.image = archive(r.image, 'reference-' + i + '.png', true)
     })
@@ -1426,9 +1447,6 @@ function acceptFast(s, role, id, d, source, dest, actor, root, archive) {
     assert(m.width < m.height, 'Supply a narrow portrait mobile composition')
     const svg = d.screenSvg && inside(source, d.screenSvg)
     if (svg) assert(fs.statSync(svg).size < 32 * 1024 * 1024, 'SVG too large')
-    const slotIdx = Number(id.split('-')[1]) - 1
-    const assignedSeed =
-      s.discovery.worldSeeds[slotIdx % s.discovery.worldSeeds.length]
     d.inspection = inspect(d.screen, svg)
     const mobile = inspect(d.mobile)
     d.inspection.mobile = {
@@ -1502,24 +1520,36 @@ function acceptFast(s, role, id, d, source, dest, actor, root, archive) {
         sourceScan.demoCopy.length === 0,
         'Remove demo/sample disclaimers from editable design ("Sample tutor", "Saved only on this device", etc.): ' + sourceScan.demoCopy.join('; '),
       )
-      assert(
-        sourceScan.codeBytesWithoutDataUris >= 6500 &&
-          sourceScan.sectionCount >= 5 &&
-          sourceScan.h2Count >= 3 &&
-          sourceScan.footerSubstantive &&
-          sourceScan.productDepth.interactiveControls >= 5,
-        'Editable HTML design must be a COMPLETE full-product website (got ' +
-          sourceScan.codeBytesWithoutDataUris +
-          ' code bytes, ' +
-          sourceScan.sectionCount +
-          ' landmarks, ' +
-          sourceScan.h2Count +
-          ' <h2> sections, footerSubstantive=' +
-          sourceScan.footerSubstantive +
-          ', ' +
-          sourceScan.productDepth.interactiveControls +
-          ' controls; required >= 6500 code bytes, >= 5 landmarks, >= 3 <h2> content chapters, substantive footer, >= 5 interactive controls)',
-      )
+      if (s.craftLoop) {
+        const workspace = s.discovery.format === 'workspace'
+        const controls = sourceScan.productDepth.interactiveControls
+        const media = sourceScan.mediaSignals
+        assert(
+          workspace
+            ? controls > 0 || media?.hasCanvas || media?.hasRichSvg
+            : sourceScan.sectionCount >= 2 && sourceScan.h2Count >= 1,
+          'Supply a COMPLETE full-product website with task-specific tools or structured content',
+        )
+      } else {
+        assert(
+          sourceScan.codeBytesWithoutDataUris >= 6500 &&
+            sourceScan.sectionCount >= 5 &&
+            sourceScan.h2Count >= 3 &&
+            sourceScan.footerSubstantive &&
+            sourceScan.productDepth.interactiveControls >= 5,
+          'Editable HTML design must be a COMPLETE full-product website (got ' +
+            sourceScan.codeBytesWithoutDataUris +
+            ' code bytes, ' +
+            sourceScan.sectionCount +
+            ' landmarks, ' +
+            sourceScan.h2Count +
+            ' <h2> sections, footerSubstantive=' +
+            sourceScan.footerSubstantive +
+            ', ' +
+            sourceScan.productDepth.interactiveControls +
+            ' controls; required >= 6500 code bytes, >= 5 landmarks, >= 3 <h2> content chapters, substantive footer, >= 5 interactive controls)',
+        )
+      }
       if (s.field?.portfolio && sourceScan.cssHexColors.length >= 4) {
         const sampledHexes = new Set(
           s.field.portfolio.sampledColors.map((c) => c.hex.toLowerCase()),
@@ -1550,6 +1580,28 @@ function acceptFast(s, role, id, d, source, dest, actor, root, archive) {
         'Remove circular curved-text SVG <textPath> stamp badges (banned AI-slop tell)',
       )
     }
+    const assignment = s.field?.investigations[Number(id.split('-')[1])-1]
+    if (s.craftLoop && assignment?.displayFamily)
+      assert(declaredDisplayFamily === normalizedFontFamily(assignment.displayFamily),
+        'Use the display family assigned in your investigation, ' + assignment.displayFamily)
+    if (s.craftLoop) {
+      const pairs = craft.check(d)
+      assert(pairs.passed, 'Repair contrastPairs: ' +
+        JSON.stringify(pairs.results.filter(row => row.issues.length)))
+      d.inspection.contrast = pairs.results
+      d.inspection.palettePixels = {
+        screen: craft.palette(d.screen,d.colors),
+        mobile: craft.palette(d.mobile,d.colors),
+      }
+      write(path.join(dest,'CRAFT_CHECK.json'), {
+        contrast: pairs.results, palettePixels: d.inspection.palettePixels,
+      })
+    }
+    if (s.craftLoop && s.rework?.[id]?.repairMobile)
+      assert(
+        sig(d.mobile) !== s.rework[id].repairMobile,
+        'Mobile repair requires a changed mobile rendering',
+      )
     if (s.rework?.[id])
       assert(
         fastProposalDigest(d) !== s.rework[id].digest,
@@ -1596,6 +1648,7 @@ function acceptFast(s, role, id, d, source, dest, actor, root, archive) {
       const v = d.admission[label]
       s.refinements[slotId] = v.refinements || []
       const blockers = [...(v.blockingDefects || [])]
+      if (s.craftLoop) blockers.push(...craft.review(v, s.field.portfolio))
       if (!v.antiSlopPassed)
         blockers.push('Failed anti-slop check: ' + v.antiSlopEvidence)
       if (!v.craftCohesion)
@@ -1641,13 +1694,28 @@ function acceptFast(s, role, id, d, source, dest, actor, root, archive) {
       else failed.push([s.ballot[redraw], redraw, correction])
       warnings[s.ballot[redraw]] = prior ? prior[2] : correction
     }
-    // Hard cap: at most 1 automatic pre-choice repair round to eliminate infinite nitpick loops.
-    if (failed.length && (s.preChoiceRetries || 0) < 1 && s.round < s.rounds) {
+    if (s.craftLoop) {
+      assert(d.choice !== 'reject' || failed.length, 'Identify why the ballot was rejected')
+      write(path.join(dest,'CRAFT_REVIEW.json'), {
+        round: s.preChoiceRetries, admission: d.admission, diversity: d.layoutDiversityEvidence,
+        repairs: failed.map(([,label,action])=>({label,action})),
+      })
+    }
+    // A design repair must not consume the later engineering review budget.
+    const canRepair = s.craftLoop
+      ? s.preChoiceRetries < s.rounds
+      : (s.preChoiceRetries || 0) < 1 && s.round < s.rounds
+    if (failed.length && canRepair) {
       s.preChoiceRetries = (s.preChoiceRetries || 0) + 1
-      s.round++
+      if (!s.craftLoop) s.round++
       s.rework = {}
-      const tasks = failed.map(([slotId, , msg]) => {
+      const tasks = failed.map(([slotId, label, msg]) => {
         s.rework[slotId] = {
+          ...(s.craftLoop ? {
+            previousViews: s.publicViews[label],
+            ...(d.admission[label].craftReview.mobile.status === 'repair'
+              ? { repairMobile: hash(png(s.concepts[slotId].mobile).data) } : {}),
+          } : {}),
           correction: msg,
           inspection: s.concepts[slotId].inspection,
           previous: s.concepts[slotId].screen,
@@ -1664,7 +1732,7 @@ function acceptFast(s, role, id, d, source, dest, actor, root, archive) {
       s.priorDefects = anonymousPriorDefects(s)
       return next(s, 'author', tasks)
     }
-    if ((!s.manual && similarPairs.length) ||
+    if ((s.craftLoop && failed.length) || (!s.manual && similarPairs.length) ||
         (d.choice === 'reject' && failed.length === labels.length)) {
       s.blockers = failed.map(([, label, msg]) => label + ': ' + msg)
       return next(s, 'blocked', [])
@@ -1764,7 +1832,7 @@ function acceptFast(s, role, id, d, source, dest, actor, root, archive) {
     )
     const allowItalic = /\bitalic\b|курсив/i.test(s.brief || '')
     assert(
-      allowItalic ||
+      s.craftLoop || allowItalic ||
         !views.some((v) =>
           (v.signals || []).some((sig) => sig.name === 'display-italic'),
         ),
@@ -1796,12 +1864,19 @@ function acceptFast(s, role, id, d, source, dest, actor, root, archive) {
     s.candidate = {
       ...d,
       captures,
-      visual: { views, slop: views[0]?.file ? inspect(views[0].file).slopScore : null },
+      visual: { views, ...(s.craftLoop
+        ? { reviewRequired: true }
+        : { slop: views[0]?.file ? inspect(views[0].file).slopScore : null }) },
     }
     s.reviews = {}
     return next(s, 'review', ['art', 'technical'])
   }
   if (['art', 'technical'].includes(role)) {
+    if (role === 'art' && s.craftLoop) {
+      const repairs = craft.review(d, s.field.portfolio)
+      assert(!repairs.length || d.verdict !== 'accept', 'Cannot accept an unresolved craft repair')
+      d.actions.push(...repairs)
+    }
     if (role === 'art' && d.verdict === 'accept')
       assert(
         d.fidelity && d.antiSlopPassed && d.craftCohesion,

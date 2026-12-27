@@ -10,6 +10,7 @@ const spec = (s) =>
   s.preview === 'fast'
     ? {
         preview: 'fast',
+        craft: s.craftLoop,
         editablePreviews: s.editablePreviews,
         game: s.game,
         labels: Object.keys(s.ballot || {}),

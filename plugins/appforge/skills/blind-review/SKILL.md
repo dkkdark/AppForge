@@ -4,6 +4,8 @@ description: Independently assess blind AppForge boards, paired releases or prod
 ---
 # Review · 1
 
+Read the [render and repair checklist](../aesthetic-studio/foundations/craft-loop.md) before starting. Use its criteria on all modes, with the actual packet schema governing submitted fields.
+
 For a quick concept ballot follow the combined preview-jury packet. Inspect each unique view once. A missing decision, invented evidence, illegibility or a generic borrowed structure warrants repair. Keep nonblocking polish for the selected direction. Always complete the pairwise comparison of all layers and resolve similarity risks.
 
 ## Blind ballot

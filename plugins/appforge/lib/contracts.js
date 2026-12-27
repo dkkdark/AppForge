@@ -478,6 +478,14 @@ function fastSchema(role, concept, editorial) {
   const each = (keys, spec) =>
     obj(Object.fromEntries(keys.map((k) => [k, spec])))
   const labels = editorial?.labels || []
+  const craft = require('./craft')
+  const point = {type:'integer', minimum:0}
+  const reviewFields = editorial?.craft ? {
+    craftReview: each(craft.axes(editorial.game), obj({
+      status: one('keep','repair'),
+      evidence: {...text,minLength:28},
+    })),
+  } : {}
   const archetypeEnum = text
   const groundEnum = text
   const brandMarkEnum = text
@@ -521,6 +529,10 @@ function fastSchema(role, concept, editorial) {
         }),
       ),
     })
+    if (editorial?.craft && !editorial.game) {
+      base.properties.format = one('workspace','publication')
+      base.required.push('format')
+    }
     base.required.push('worldSeeds', 'appCompleteness', 'editorial')
     return base
   }
@@ -551,7 +563,13 @@ function fastSchema(role, concept, editorial) {
         2,
       ),
       investigations: list(
-        obj({ question: text, angle: text, avoid: text }),
+        obj({ question: text, angle: text, avoid: text,
+          ...(editorial?.craft ? {
+            displayFamily: text,
+            colorRelationship: { ...text, minLength: 25 },
+            leadSourceId: text,
+          } : {}),
+        }),
         2,
       ),
       gaps: free,
@@ -584,6 +602,14 @@ function fastSchema(role, concept, editorial) {
         ),
         compositionProvenance: list(provenanceScreen, 3),
         elementProvenance: list(provenanceElement, 5),
+        ...(editorial?.craft ? {
+          contrastPairs: {...list(obj({
+            view: one('screen','mobile',...(isGame ? ['setup','outcome'] : ['secondary'])),
+            label: text, kind: one('text','large','graphic'),
+            foreground: text, background: text,
+            region: {...list(point,4),maxItems:4},
+          }),4),maxItems:32},
+        } : {}),
         antiSlopCheck: obj({
           avoidedCliche: text,
           swapLabelTest: text,
@@ -627,6 +653,7 @@ function fastSchema(role, concept, editorial) {
         labels,
         obj({
           firstRead: text,
+          ...reviewFields,
           craftCohesion: { type: 'boolean' },
           craftEvidence: text,
           antiSlopPassed: { type: 'boolean' },
@@ -659,6 +686,7 @@ function fastSchema(role, concept, editorial) {
   }
   if (role === 'art') {
     return obj({
+      ...reviewFields,
       verdict,
       fidelity: { type: 'boolean' },
       antiSlopPassed: { type: 'boolean' },

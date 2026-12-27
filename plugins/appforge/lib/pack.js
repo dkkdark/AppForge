@@ -35,6 +35,8 @@ function slim(p) {
   if (d.product)
     d.product = pick(d.product, [
       'purpose',
+      'format',
+      'appCompleteness',
       'audience',
       'constraints',
       'journeys',

@@ -1,3 +1,4 @@
+const craftFixture = require('./craft-fixture')
 const test = require('node:test')
 const assert = require('node:assert/strict')
 const fs = require('node:fs')
@@ -106,6 +107,7 @@ function drawPng(dir, name, { width = 480, height = 300, kind = 'studio', seed =
     }
   }
   const file = path.join(dir, name)
+  craftFixture.paint(im, false)
   fs.writeFileSync(file, PNG.sync.write(im))
   return file
 }
@@ -138,6 +140,7 @@ function makeAuthorFiles(dir, tag, kind, displayFont = 'Onest') {
 
 function discoverPayload() {
   return {
+    format: 'publication',
     domains: [['finance', 'portfolio-advisory']],
     productTypes: ['interactive advisory site'],
     intentions: ['stress-test risk', 'book consultation'],
@@ -420,11 +423,15 @@ function researchPayload(dir) {
     investigations: [
       {
         question: 'How can refractive glass plates unify brand mark, hero, CTA, and 5% risk chart?',
+        displayFamily: 'Onest', leadSourceId: 'insp-01',
+        colorRelationship: 'Use diluted blue over white with orange for loss.',
         angle: 'Optical studio sculpture on open alabaster ground',
         avoid: 'Bordered cards or generic flat rectangles',
       },
       {
         question: 'How can a calibrated dark-studio risk instrument convey immediate calm authority?',
+        displayFamily: 'Literata', leadSourceId: 'insp-02',
+        colorRelationship: 'Use white reversed out of dark stock with brass edges.',
         angle: 'Spatial obsidian rail with tabular numeric readouts',
         avoid: 'Purple neon glow or SaaS sidebar chrome',
       },
@@ -453,6 +460,7 @@ function authorPayload(
       distinctiveDetail: 'Interactive 20-unit optical risk bar updating live on Screen 1',
     },
     signatureInteraction: 'Click scenario toggle to dim the amber crypto pane and update loss total.',
+    contrastPairs: craftFixture.pairs,
     colors: {
       ground: '#ffffff',
       surface: '#f3f5fc',
@@ -780,6 +788,10 @@ test('fast mode end-to-end: 1-pass authors, jury refinements forwarded without r
     () => submit(root, 'research', writeJson(dir, 'uncropped-elem.json', uncroppedElem), 'researcher'),
     /reuses an uncropped full-page inspiration/,
   )
+  const shared = researchPayload(dir)
+  shared.investigations[1].displayFamily = 'Onest (800)'
+  assert.throws(() => submit(root, 'research', writeJson(dir,'shared.json',shared), 'researcher'),
+    /distinct display family/)
   st = submit(root, 'research', writeJson(dir, 'research.json', researchPayload(dir)), 'researcher')
   assert.equal(st.stage, 'author')
   assert.deepEqual(st.pending, ['author-1', 'author-2'])
@@ -916,6 +928,7 @@ test('fast mode end-to-end: 1-pass authors, jury refinements forwarded without r
     admission: {
       A: {
         firstRead: 'Sculptural glass portfolio centerpiece with pure stylized wordmark',
+        craftReview: craftFixture.review(false),
         craftCohesion: true,
         craftEvidence: 'Refractive glass optics, pure wordmark, and tabular risk strip feel genuinely studio-crafted',
         antiSlopPassed: true,
@@ -928,6 +941,7 @@ test('fast mode end-to-end: 1-pass authors, jury refinements forwarded without r
       },
       B: {
         firstRead: 'Monumental full-width obsidian masthead with calibrated risk rail',
+        craftReview: craftFixture.review(false),
         craftCohesion: true,
         craftEvidence: 'Architectural grid, corner nav, and precision rail avoid generic split-hero chrome',
         antiSlopPassed: true,
@@ -1062,6 +1076,7 @@ button{padding:12px 20px;background:#1d4ed8;color:#fff;border:0;font-size:16px;c
       verdict: 'accept',
       fidelity: true,
       antiSlopPassed: true,
+      craftReview: craftFixture.review(),
       craftCohesion: true,
       findings: [{ region: 'hero', observation: 'Clean luminous ground with pure wordmark', consequence: 'Matches chosen direction' }],
       actions: [],
@@ -1085,7 +1100,7 @@ button{padding:12px 20px;background:#1d4ed8;color:#fff;border:0;font-size:16px;c
   assert.equal(st.stage, 'complete')
 })
 
-test('fast mode caps pre-choice automatic retries to 1 round and supports design-only export', (t) => {
+test('fast mode retries unresolved craft defects and exports only after fresh approval', (t) => {
   const dir = sandbox(t)
   const root = path.join(dir, 'design-run')
   const writeJson = (folder, name, obj) => {
@@ -1113,6 +1128,7 @@ test('fast mode caps pre-choice automatic retries to 1 round and supports design
     admission: {
       A: {
         firstRead: 'Clear',
+        craftReview: craftFixture.review(false),
         craftCohesion: true,
         craftEvidence: 'Unified',
         antiSlopPassed: true,
@@ -1125,6 +1141,7 @@ test('fast mode caps pre-choice automatic retries to 1 round and supports design
       },
       B: {
         firstRead: 'Cloned wireframe with icon+text stamping',
+        craftReview: craftFixture.review(false),
         craftCohesion: false,
         craftEvidence: 'Same split-hero grid as A with generic tiny icon stamped onto rows',
         antiSlopPassed: true,
@@ -1147,8 +1164,9 @@ test('fast mode caps pre-choice automatic retries to 1 round and supports design
   // Author repairs in the same slot (allowed to reuse same actor context!)
   const isSlot1 = retrySlot === 'author-1'
   const repFont = isSlot1 ? 'Onest' : 'Literata'
-  const repDir = makeAuthorFiles(dir, 'repaired', 'dark-studio', repFont)
-  drawPng(repDir, 'screen.png', { width: 480, height: 300, kind: 'dark-studio', seed: 19 })
+  const repairKind = isSlot1 ? 'studio' : 'dark-studio'
+  const repDir = makeAuthorFiles(dir, 'repaired', repairKind, repFont)
+  drawPng(repDir, 'screen.png', { width: 480, height: 300, kind: repairKind, seed: 1 })
   st = submit(
     root,
     retrySlot,
@@ -1169,9 +1187,41 @@ test('fast mode caps pre-choice automatic retries to 1 round and supports design
   assert.equal(st.stage, 'jury')
   assert(packet(root, 'jury').data.priorDefects)
 
-  // Even if jury-2 STILL flags a defect, the 1-retry cap prevents infinite loops and advances to choice with a warning!
-  st = submit(root, 'jury', writeJson(dir, 'j2.json', failB), 'jury-2')
-  assert.equal(st.stage, 'choice')
+  // A positive overall vote cannot override a specific failed check.
+  const second = structuredClone(failB)
+  second.layoutDiversityPassed = true
+  second.admission.B = structuredClone(second.admission.A)
+  second.admission.B.craftReview.mobile = {
+    status: 'repair', evidence: 'The price disappears below the phone action bar. Move it up.'
+  }
+  const noBudget = path.join(dir,'exhausted')
+  fs.cpSync(root,noBudget,{recursive:true})
+  const exhausted = load(noBudget)
+  exhausted.rounds = 1
+  writeJson(noBudget,'session.json',exhausted)
+  const blocked = submit(noBudget,'jury',writeJson(dir,'blocked.json',second),'jury-2')
+  assert.equal(blocked.stage,'blocked')
+  assert.match(blocked.blockers.join(' '), /price disappears/)
+  assert.equal(blocked.gallery,undefined)
+  st = submit(root, 'jury', writeJson(dir, 'j2.json', second), 'jury-2')
+  assert.equal(st.stage, 'author')
+  assert.equal(st.designRepairs, 2)
+  assert.equal(st.remaining, 4)
+  const slot = st.pending[0]
+  const revision = packet(root,slot).data.revision
+  assert.match(revision.correction, /price disappears/)
+  assert.equal(revision.previousViews.length,4)
+  assert(revision.repairMobile)
+  const font = slot === 'author-1' ? 'Onest' : 'Literata'
+  const again = makeAuthorFiles(dir,'again',slot==='author-1'?'studio':'dark-studio',font)
+  drawPng(again,'mobile.png',{width:220,height:420,kind:slot==='author-1'?'studio':'dark-studio',seed:0})
+  const response = authorPayload('Corrected', 'Repair', 'workspace', 'light', 'type', font)
+  st = submit(root,slot,writeJson(again,'r.json',response),'artist-'+slot.slice(-1))
+  assert.equal(st.stage, 'jury')
+  const pass = structuredClone(second)
+  pass.admission.B.craftReview.mobile = craftFixture.review().mobile
+  st = submit(root,'jury',writeJson(dir,'j3.json',pass),'jury-3')
+  assert.equal(st.stage,'choice')
 
   // Choosing in design scope goes directly to design-ready and exports cleanly
   st = submit(root, 'select', 'A')

@@ -1,3 +1,4 @@
+const craftFixture = require('./craft-fixture')
 const test = require('node:test')
 const assert = require('node:assert/strict')
 const fs = require('node:fs')
@@ -26,6 +27,7 @@ function drawPng(file, { width = 460, height = 280, bg = 0xf4efe6ff, fg = 0x1e2a
     }
   }
   fs.mkdirSync(path.dirname(file), { recursive: true })
+  craftFixture.paint(im, true)
   fs.writeFileSync(file, PNG.sync.write(im))
   return file
 }
@@ -211,6 +213,7 @@ function drawDistinctGamePng(file, { width = 640, height = 360, variant = 'pastu
     }
   }
   fs.mkdirSync(path.dirname(file), { recursive: true })
+  craftFixture.paint(im, true)
   fs.writeFileSync(file, PNG.sync.write(im))
   return file
 }
@@ -262,6 +265,7 @@ function makeFastGameAuthor(folder, tag, displayFont, seedBase) {
       visualMedium: seedBase === 10 ? 'Crisp layered pixel-art pasture sim' : 'Engraved botanical studbook plate',
     },
     signatureInteraction: 'Select parents from herd strip to preview live coat-allele swatches and 5-trait projections.',
+    contrastPairs: craftFixture.pairs,
     colors: {
       ground: '#f5ecdf',
       ink: '#1d2538',
@@ -450,8 +454,8 @@ test('fast game studio end-to-end: 4 crisp stages, 10+ portfolio + 6 crops, anti
       { id: 'r2', title: 'Interface in Game RDR2', source: 'https://interfaceingame.com/games/red-dead-redemption-2/', discipline: 'archival catalog', observation: 'Facing catalog pages with heavy numerals', avoid: 'Weapon clutter', opportunity: 'Adapt facing spread for pedigree & genetics' },
     ],
     investigations: [
-      { question: 'How to show 5-trait comparisons without obscuring horse coats?', angle: 'Timber edge HUD vs engraved ledger columns', avoid: 'Empty 2-line slide' },
-      { question: 'How to make foal inheritance immediately readable on birth?', angle: 'Distinct foal anatomy beside dam with trait deltas', avoid: 'Scaled-down adult vector' },
+      { displayFamily: 'Silkscreen', leadSourceId: 'g02', colorRelationship: 'Pale ink over broad dark timber bands', question: 'How to show 5-trait comparisons without obscuring horse coats?', angle: 'Timber edge HUD vs engraved ledger columns', avoid: 'Empty 2-line slide' },
+      { displayFamily: 'Fraunces', leadSourceId: 'g05', colorRelationship: 'Ochre and copper separating generations on paper', question: 'How to make foal inheritance immediately readable on birth?', angle: 'Distinct foal anatomy beside dam with trait deltas', avoid: 'Scaled-down adult vector' },
     ],
     gaps: ['Motion timing deferred to Godot build'],
   }
@@ -510,6 +514,7 @@ test('fast game studio end-to-end: 4 crisp stages, 10+ portfolio + 6 crops, anti
     admission: {
       A: {
         firstRead: 'Dense pixel-art paddock with 5-notch trait bars and coat allele odds',
+        craftReview: craftFixture.review(true),
         craftCohesion: true,
         craftEvidence: 'Cropped trait meters and chamfered timber trigger visibly transfer into play and setup',
         antiSlopPassed: true,
@@ -522,6 +527,7 @@ test('fast game studio end-to-end: 4 crisp stages, 10+ portfolio + 6 crops, anti
       },
       B: {
         firstRead: 'Engraved equestrian ledger pairing 3-generation pedigree with coat probability swatches',
+        craftReview: craftFixture.review(true),
         craftCohesion: true,
         craftEvidence: 'Archival typography and ruled catalog columns directly echo RDR2 crop without copying',
         antiSlopPassed: true,

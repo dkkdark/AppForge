@@ -6,8 +6,8 @@ Embedded anti-AI design discipline grounded in **Impeccable** (`https://impeccab
 - **Never copy a reference's recognizable layout or signature move:** references in `portfolio/` are for building taste across separate dimensions (color from Post A, type attitude from Post B, control craft from Site C). If a viewer looks at your finished page and immediately recognizes a specific reference website's hero/header/gimmick, **the design failed and must be re-composed originally**.
 - **Never fall back on base LLM visual priors:** synthesize an original visual language born from the product's own physical world and the multi-author portfolio.
 
-## 2. Subtle Modern AI-Slop Visual Tells to Reject Immediately
-Even when an interface avoids neon gradients, models repeatedly lean on recognizable "designed-by-AI" ornaments. Reject EVERY ONE of these:
+## 2. Subtle Modern AI-Slop Patterns to Examine
+Even when an interface avoids neon gradients, models repeatedly lean on recognizable "designed-by-AI" ornaments. Compare the following risks with the task and observed source evidence. Require a repair for a concrete harm, misleading claim or interchangeable composition. Preserve justified conventions. See [the full checklist](craft-loop.md).
 - **Flat unlit code-drawn SVG cartoon mascots / clipart** (e.g., blob characters with cartoon eyes, mouths, limbs, headphones, or speech bubbles drawn in inline/external `.svg` files) — use verified authentic photography or crisp functional UI instead.
 - **Post-hoc fake provenance citations** (designing from base LLM habits — like pastel Duolingo rainbows or rounded travel-postcard stubs — and then randomly attaching `#01`–`#12` IDs that do not actually contain those colors or components).
 - **Fake live-status pill with a colored dot or fake live telemetry** above headlines simulating real-time state where none exists (e.g., `● Oven hot · fresh batch every 20 min`, `● Accepting orders now`, or a decorative ticking `Local time 12:19:07` clock).

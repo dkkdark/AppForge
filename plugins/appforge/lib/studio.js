@@ -284,6 +284,10 @@ function frameStructure(first, second) {
   const right = edges(second, noiseFloor, true)
   const edgeOverlap = left.reduce((v, n, i) => v + Math.min(n, right[i]), 0)
   const edgeCosine = cosine(left, right)
+  // Two rich images distribute edges almost everywhere. Subtract the uniform
+  // component to measure whether the peaks actually line up across cells.
+  const centered = bins => bins.map(v => v - 1 / bins.length)
+  const edgeAlignment = cosine(centered(left), centered(right))
   const rowCorr = cosine(rowProfile(left), rowProfile(right))
   const colCorr = cosine(colProfile(left), colProfile(right))
   const structureOverlap = 0.5 * edgeCosine + 0.3 * rowCorr + 0.2 * colCorr
@@ -291,12 +295,22 @@ function frameStructure(first, second) {
     ...similarity(signature(first), signature(second)),
     edgeOverlap: +edgeOverlap.toFixed(3),
     edgeCosine,
+    edgeAlignment,
     structureOverlap: +structureOverlap.toFixed(3),
   }
 }
 
 // A uniform background alone can look very similar. Require edge evidence too.
 function sameWireframe(row) {
+  // Retain direct edge matches and corroborated inverse layouts. If both
+  // density maps are effectively uncorrelated, leave coarse similarity for
+  // the jury to resolve. Legacy reports have no alignment measurement.
+  if (row.narrow?.edgeOverlap >= 0.8 && row.narrow?.edgeAlignment >= 0.8)
+    return true
+  if (row.edgeAlignment < 0.2 && row.narrow?.edgeAlignment < 0.2 &&
+      row.edgeOverlap < 0.8 && row.narrow.edgeOverlap < 0.8 &&
+      !row.surface?.clustered && row.polarityInvariantLayout < 0.88)
+    return false
   return (
     row.surface?.clustered ||
     row.edgeOverlap >= 0.8 ||
