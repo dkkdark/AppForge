@@ -11,9 +11,117 @@ function distinctText(values, what) {
   )
 }
 
+// Validate independence of the proposals as written. Only a viewer can judge
+// whether their representations actually differ.
+function proposals(rows, count) {
+  assert(
+    Array.isArray(rows) && rows.length === count && count > 0,
+    'Supply exactly one representation per direction',
+  )
+  for (const row of rows)
+    distinctText(
+      [
+        row.observation,
+        row.form,
+        row.tradeoff,
+        row.changedCondition,
+        row.consequence,
+      ],
+      'the observed constraint, form, cost, counterfactual and its consequence',
+    )
+  distinctText(
+    rows.map((row) => row.form),
+    'competing forms',
+  )
+}
+// Compare the sketches before spending an author round on a palette swap.
+// Only duplicate drawings are conclusive here. Density alone can be misleading.
+function roughs(items, resolve, sources = []) {
+  const { contrastFast, sameWireframe } = require('./studio')
+  const seen = new Set(sources.map((s) => hash(png(resolve(s.image)).data)))
+  assert(
+    Array.isArray(items) && items.length >= 2 && items.length <= 6,
+    'Compare two to six proposals',
+  )
+  const views = items.map(({ screen, mobile }) => {
+    const pair = [resolve(screen), null, resolve(mobile)]
+    for (const i of [0, 2]) {
+      const im = png(pair[i])
+      const digest = hash(im.data)
+      assert(
+        !seen.has(digest),
+        'Draw independent roughs, without recycling a source or another frame',
+      )
+      seen.add(digest)
+      if (i === 2)
+        assert(im.width < im.height, 'Draw the narrow rough in portrait')
+    }
+    return pair
+  })
+  const results = []
+  for (let i = 0; i < views.length; i++)
+    for (let j = i + 1; j < views.length; j++) {
+      const pair = contrastFast(views[i], views[j])
+      results.push({
+        left: i + 1,
+        right: j + 1,
+        screen: pair.structureOverlap,
+        mobile: pair.narrow.structureOverlap,
+        inspect: pair.investigate || sameWireframe(pair),
+      })
+    }
+  return results
+}
+function compareFile(file) {
+  return require('./files').withImages(() =>
+    roughs(read(file), (name) => inside(path.dirname(file), name)),
+  )
+}
+function witness(record, prediction) {
+  distinctText(
+    [prediction, record?.screen, record?.changedState, record?.mobile],
+    'prediction and independent observations on entry, change and phone',
+  )
+}
+function reading(record) {
+  const r = record.reading
+  assert(
+    ['supported', 'portable', 'contradicted'].includes(r?.verdict),
+    'Reconstruct the task from the anonymous screens',
+  )
+  distinctText(
+    [r.relation, r.visibleChoice, r.changedState, r.nearMiss, r.retest],
+    'blind reconstruction and retest',
+  )
+  if (r.verdict === 'supported') return []
+  return [
+    [
+      r.verdict === 'portable'
+        ? 'Portable composition'
+        : 'Evidence contradicts the premise',
+      r.visibleChoice,
+      r.changedState,
+      r.nearMiss,
+      r.retest,
+    ].join('\n'),
+  ]
+}
+
 // Only the source register is shared with authors. No critique is shown to the jury.
 function register(plan, resolve) {
   const { sources, defaultDesign, departure } = plan
+  const subject = plan.version === 3
+  assert(
+    plan.version == null || plan.version === 2 || subject,
+    'Unknown plan version',
+  )
+  if (subject) {
+    proposals(plan.directions, plan.directions?.length)
+    distinctText(
+      plan.directions.flatMap((d) => [d.form, d.prediction]),
+      'forms and changed-state predictions',
+    )
+  }
   assert(
     Array.isArray(sources) && [2, 3].includes(sources.length),
     'Choose two or three structural sources',
@@ -21,7 +129,7 @@ function register(plan, resolve) {
   distinctText(
     [
       defaultDesign,
-      departure,
+      subject ? plan.restrainedDefault : departure,
       ...sources.flatMap((s) => [s.decision, s.without]),
     ],
     'default, departure, decisions and removal effects',
@@ -92,8 +200,25 @@ function unresolved(visual) {
     .filter(([, v]) => v.unsupported)
     .map(([k, v]) => k + ' — ' + v.evidence)
 }
-function review(record, game) {
+function review(record, game, version = 2) {
   const rows = axes(game).map((axis) => [axis, record.craftReview?.[axis]])
+  if (version >= 3) {
+    for (const [axis, r] of rows)
+      assert(
+        ['repair', 'keep'].includes(r?.status),
+        'Missing assessment for ' + axis,
+      )
+    distinctText(
+      rows.map(([, r]) => r.evidence),
+      'screen evidence',
+    )
+    return [
+      ...reading(record),
+      ...rows
+        .filter(([, r]) => r.status === 'repair')
+        .map(([axis, r]) => axis + ' — ' + r.evidence),
+    ]
+  }
   const c = record.challenge
   assert(
     typeof c?.interchangeable === 'boolean' &&
@@ -138,10 +263,35 @@ function review(record, game) {
   }
   return failures
 }
-function instructions(role, game) {
+function instructions(role, game, version = 2) {
   const start =
     'Read skills/aesthetic-studio/foundations/craft-loop.md and skills/aesthetic-studio/foundations/anti-slop.md. ' +
     (game ? 'Read skills/game-studio/visual-portfolio.md. ' : '')
+  const delivery =
+    'one compositionProvenance row per ID, with a visible location and consequence. Test colors in context and verify the actual loaded type and script. Make a separate toolkit of original controls and state changes. Render screen 1440x900 and mobile 390x844 from editable sources. ' +
+    (game
+      ? 'Also render setup, outcome and the same play moment without HUD. Preserve one camera and drawing system. '
+      : 'Implement the complete core interaction in editable/index.html. Render a real secondary state. Run craft-web on trusted local code. ') +
+    'Measure two local contrastPairs per width including ordinary text and a second control or state with PNG regions. Run craft-check before submitting.'
+  if (version >= 3) {
+    const guide = 'Read skills/aesthetic-studio/foundations/subject.md first. '
+    const task = {
+      discover:
+        'What is specific to this task and what large decision follows? Inspect real content before visual examples. Fix one concrete sharedCase for all authors, including identical starting values, assumptions and changed input. In worldSeeds supply exactly one proposal per direction. Vary what a person can see, compare, feel or do. Name the observation, form, sacrifice and one changed condition that would undo that decision. Keep styling open. ' +
+        (game
+          ? 'Declare engine runtime with engine:Godot or engine:Unity and touch for mobile.'
+          : 'Declare format workspace or publication.'),
+      research:
+        'Compare the ordinary and restrained defaults. Preserve the order of worldSeeds. Supply a rough for each investigation with two original PNG paths screen and portrait mobile. Run craft-roughs before submission, compare first gestures and visible consequences. If two converge, change the unit or reverse the starting decision. For each investigation, use angle for its own representation and prediction for a visible test on different content or state. Choose two or three inspected full PNG sources to resolve real uncertainties, using at least two lead IDs across the directions. Include the comparison HTML and screenshot. Test type for actual copy. Palettes and type may coincide.',
+      author:
+        'Make the assigned relation visible. Use data.product.sharedCase for the changed state, including the same assumptions and inputs for all authors. Reopen the premise on a failed reading. Report actual observations in antiSlopCheck on the primary, changed and phone views. ' +
+        'Inspect the full images in data.portfolio.sources and give ' +
+        delivery,
+      jury: 'Use only the brief and anonymous views. Reconstruct the relation before judging polish. Inspect a real change and the phone. Flag inconsistent scenarios, do not rank incompatible demonstrations. Try the nearest similar task with one condition changed. Use reading.verdict supported, portable or contradicted per subject.md. A clean generic alternate must face the same scrutiny as a decorated one. Record a falsifiable retest. Use the craftReview axes to diagnose defects. Do not count minor preferences as a failure.',
+      art: 'Repeat the reading on actual captures including a changed state. Check the planned prediction and preservation of the central decision through implementation. Record contradictions even if polished.',
+    }
+    return guide + start + task[role] + ' '
+  }
   return (
     start +
     {
@@ -153,17 +303,19 @@ function instructions(role, game) {
       research:
         'Before any drawing record categoryDefault and departure. Use exactly two or three inspected full PNG sources in portfolio.sources with image paths, title, URL, decision and without. Transfer a different major relationship per source. Describe how the layout or interaction would change without it. Supply the HTML and screenshot as a compact comparison. Assign one investigation per direction, with task-specific displayFamily, typeReason, leadSourceId and colorRelationship. ',
       author:
-        'Inspect the full images in data.portfolio.sources. Apply the precommitted departure and give one compositionProvenance row per ID, with a visible location and consequence. Test colors in context and verify the actual loaded type and script. Make a separate toolkit of original controls and state changes. Render screen 1440x900 and mobile 390x844 from editable sources. ' +
-        (game
-          ? 'Also render setup, outcome and the same play moment without HUD. Preserve one camera and drawing system. '
-          : 'Implement the complete core interaction in editable/index.html. Render a real secondary state. Run craft-web on trusted local code. ') +
-        'Measure two local contrastPairs per width including ordinary text and a second control or state with PNG regions. Run craft-check before submitting.',
+        'Inspect the full images in data.portfolio.sources. Apply the precommitted departure and give ' +
+        delivery,
       jury: 'Predict an ordinary solution from the brief before opening the images. Review only the anonymous views. Could anyone produce this from the same prompt? Look for a cluster even when every label is legible. Keep each function intact and substitute another rendering. Fill treatment for all six areas independently of functional value. Fill challenge, test at least two signals and give concrete effects, differentiate necessary conventions from decoration. Mark interchangeable structures or multiple unsupported choices for repair. Assess each craftReview axis using visible evidence. Do not infer usability from static boards.',
       art: 'Compare implemented views to the selected screens. Independently challenge predictability and unsupported signals again. Verify transfer of the major decisions against the sources after recording that first impression. Check collateral regressions.',
     }[role]
   )
 }
 module.exports = {
+  roughs,
+  compareFile,
+  proposals,
+  witness,
+  reading,
   register,
   seal,
   trace,

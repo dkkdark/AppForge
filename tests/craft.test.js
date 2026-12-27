@@ -274,3 +274,67 @@ test('a restatement of the pre-code prediction is not observed transfer evidence
   rows[0].appliedHere = 'The two rooms share ticks on both widths'
   assert.doesNotThrow(() => trace({ sources }, rows))
 })
+
+test('v3 rejects an interchangeable restrained solution despite perfect local checks', () => {
+  const studio = require('../plugins/appforge/lib/structural')
+  const { subjectReview } = require('./craft-fixture')
+  const record = subjectReview()
+  assert.deepEqual(studio.review(record, false, 3), [])
+  record.reading.verdict = 'portable'
+  assert.match(studio.review(record, false, 3)[0], /Portable composition/)
+  record.reading.verdict = 'contradicted'
+  assert.match(studio.review(record, false, 3)[0], /contradicts/)
+  record.reading.changedState = record.reading.relation
+  assert.throws(() => studio.review(record, false, 3), /blind reconstruction/)
+  assert.throws(
+    () =>
+      studio.witness({ screen: 'X', changedState: ' Y ', mobile: 'Z' }, 'y'),
+    /prediction/,
+  )
+})
+test('competing ideas and actual roughs are independent before authoring', (t) => {
+  const studio = require('../plugins/appforge/lib/structural')
+  const rows = require('./craft-fixture').directions()
+  studio.proposals(rows, 2)
+  rows[1].form = rows[0].form
+  assert.throws(() => studio.proposals(rows, 2), /competing forms/)
+  const f = png(t, (im) => paint(im))
+  assert.throws(
+    () =>
+      studio.roughs(
+        [
+          { screen: f, mobile: f },
+          { screen: f, mobile: f },
+        ],
+        (x) => x,
+      ),
+    /independent roughs/,
+  )
+  assert.throws(
+    () =>
+      studio.roughs(
+        [
+          { screen: f, mobile: f },
+          { screen: f, mobile: f },
+        ],
+        (x) => x,
+        [{ image: f }],
+      ),
+    /recycling a source/,
+  )
+})
+test('saved v2 packets retain their previous author and reviewer contracts', () => {
+  const { live } = require('../plugins/appforge/lib/contracts')
+  const spec = (role, craft) =>
+    live(role, true, true, false, null, {
+      preview: 'fast',
+      craft,
+      labels: ['A'],
+    }).properties
+  assert(spec('discover', 2).worldSeeds.items.properties.movement)
+  assert(spec('research', 2).departure)
+  assert(spec('jury', 2).admission.properties.A.properties.treatment)
+  assert(!spec('research', 3).departure)
+  assert(!spec('discover', 3).worldSeeds.items.properties.movement)
+  assert(spec('jury', 3).admission.properties.A.properties.reading)
+})

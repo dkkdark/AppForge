@@ -100,6 +100,8 @@ async function main(cmd, ...args) {
       return require('./lib/surface').pair(a, b)
     case 'reference-audit':
       return require('./lib/benchmarks').audit(a)
+    case 'craft-roughs':
+      return require('./lib/structural').compareFile(a)
     case 'craft-plan':
       return require('./lib/structural').seal(a)
     case 'craft-batch': {

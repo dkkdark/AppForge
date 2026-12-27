@@ -4,7 +4,7 @@ description: Design and verify original games in an installed engine, including 
 ---
 # Game studio
 
-Read the [render and repair checklist](../aesthetic-studio/foundations/craft-loop.md) before starting. Use its criteria on all modes, with the actual packet schema governing submitted fields.
+Start with [finding the form](../aesthetic-studio/foundations/subject.md). Read the [render and repair checklist](../aesthetic-studio/foundations/craft-loop.md) before starting. Use its criteria on all modes, with the actual packet schema governing submitted fields.
 
 For modeled subjects read only the three-dimensional section of [observed techniques](../aesthetic-studio/practice.md). Select a practice after looking at real games and physical materials. Distinguish objects by construction before adding decoration.
 
@@ -23,8 +23,9 @@ Use the host model, existing permissions and the coordinator's independent roles
 ## Fieldwork before drawing
 Use [game research](visual-portfolio.md) before drawing. Inspect two or three full works and explain their effect on the projection, material system, spatial layout or player decision. Record the likely default and the departure before authoring. Review game grammar and rights independently.
 
-## Economy of words (Without Empty Slides!)
-Keep wording sharp and domain-true — remove filler tutorial prose, redundant titles, and promotional fluff — **WITHOUT stripping away real playable game UI density!** A simulation, breeding, strategy, or RPG screen must still present real playable depth (multi-trait bars, genetic/coat odds, pedigree diagrams, herd/unit rosters, economy/calendar HUD, tactile state buttons) rather than an empty 2-line slide. Read the actual strings aloud. Use specific short verbs, clear quantities, meaningful labels where needed. Keep accessible names and legible touch targets. Prefer motion, shape, bars, swatches, state and sound to narration. Include the price and effect near an upgrade and show fair recovery after a loss. Reject menus with no meaningful decision AND reject empty sparse presentation slides with 70% blank void.
+## Read the consequence
+
+Look at a play frame and its consequence without labels. Track the body, carried object, contact points and environment. At arrival, a character still reaching for an absent object is evidence of a reused pose. If danger comes from the environment, check whether a state change is readable in that environment. Ask what could be left quiet. Preserve all information needed for a real choice, including the cost and recovery. Fit the density to that choice.
 
 ## Boards and review
 For phones design the portrait composition first. Use mobile for the phone and screen for a wide tablet. Draw a second real moment on secondary. Include phone and tablet versions of the duel and outcome through editorial items. For landscape-only projects use a portrait study of reachability as well as native landscape evidence. Keep thumbs clear of characters, tells and score. Inspect safe areas and text at actual size. Verify each planned transfer on the rendered scenes. In gameArt give concrete rules, what you deleted and all visible labels. Reviewers inspect the mobile composition, silhouettes, gestures and readable state changes before decoration. Judge the full scene and the isolated elements. Check each label for a job. In jury gameFit supply a specific visual finding per field. Rework a shared template, disconnected assets or a mere change of hue.

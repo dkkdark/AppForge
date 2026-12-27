@@ -485,8 +485,18 @@ function fastSchema(role, concept, editorial) {
   const craft = require('./craft')
   const point = {type:'integer', minimum:0}
   const focused = editorial?.craft >= 2
+  const subject = editorial?.craft >= 3
   const reviewFields = editorial?.craft ? {
-    ...(focused ? {
+    ...(subject ? {
+      reading: obj({
+        relation: text,
+        visibleChoice: text,
+        changedState: text,
+        nearMiss: text,
+        verdict: one('supported', 'portable', 'contradicted'),
+        retest: text,
+      }),
+    } : focused ? {
       treatment: each(require('./structural').areas,obj({evidence:text,unsupported:{type:'boolean'}})),
       challenge: obj({
       prediction: text, difference: text, interchangeable: {type:'boolean'},
@@ -505,7 +515,13 @@ function fastSchema(role, concept, editorial) {
     const base = structuredClone(schemas.discover)
     Object.assign(base.properties, {
       worldSeeds: list(
-        obj({
+        subject ? obj({
+          observation: text,
+          form: text,
+          tradeoff: text,
+          changedCondition: text,
+          consequence: text,
+        }) : obj({
           name: text,
           movement: text,
           compositionArchetype: archetypeEnum,
@@ -541,6 +557,10 @@ function fastSchema(role, concept, editorial) {
         }),
       ),
     })
+    if (subject) {
+      base.properties.sharedCase = text
+      base.required.push('sharedCase')
+    }
     if (editorial?.craft && !editorial.game) {
       base.properties.format = one('workspace','publication')
       base.required.push('format')
@@ -558,7 +578,7 @@ function fastSchema(role, concept, editorial) {
         test: text,
       }),
       ...(focused ? {
-        departure: text,
+        ...(subject ? {restrainedDefault: text} : {departure: text}),
         portfolio: structuralPortfolio,
       } : {
       portfolio: portfolioSchema,
@@ -586,6 +606,7 @@ function fastSchema(role, concept, editorial) {
             colorRelationship: { ...text, minLength: 25 },
             leadSourceId: text,
             ...(focused ? {typeReason: text} : {}),
+            ...(subject ? {prediction: text, rough: obj({screen:text, mobile:text})} : {}),
           } : {}),
         }),
         2,
@@ -630,7 +651,7 @@ function fastSchema(role, concept, editorial) {
             region: {...list(point,4),maxItems:4},
           }),4),maxItems:32},
         } : {}),
-        antiSlopCheck: obj({
+        antiSlopCheck: subject ? obj({screen:text, changedState:text, mobile:text}) : obj({
           avoidedCliche: text,
           swapLabelTest: text,
           squintTest: text,

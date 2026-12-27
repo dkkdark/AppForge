@@ -22,7 +22,12 @@ function evaluate(item, root) {
     direction.seal(planFile).digest === receipt.digest,
     'Source plan changed since capture',
   )
-  direction.trace(read(planFile), item.transfers)
+  const plan = read(planFile)
+  if (plan.version === 3) {
+    assert(plan.directions.length === 1, 'Submit one selected direction per product')
+    direction.witness(data.antiSlopCheck, plan.directions[0].prediction)
+  }
+  direction.trace(plan, item.transfers)
   const game = kind === 'game'
   const views = [
     'screen',
@@ -40,7 +45,7 @@ function evaluate(item, root) {
     )
     images[name] = file
   }
-  const repairs = direction.review(verdict, game)
+  const repairs = direction.review(verdict, game, plan.version)
   if (verdict.verdict !== 'accept') repairs.push('Needs acceptance')
   if (!report.passed) repairs.push('Repair local contrast')
   return {

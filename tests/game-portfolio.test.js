@@ -361,7 +361,7 @@ function makeFastGameAuthor(folder, tag, displayFont, seedBase) {
   }
 }
 
-test('fast game studio end-to-end: two major references, withheld rationale, anti-laziness & font divergence gates, blind jury, and choice gallery', (t) => {
+test('fast game studio end-to-end: two major references, withheld rationale, independent roughs and declared font checks, blind jury, and choice gallery', (t) => {
   const dir = temp(t)
   const root = path.join(dir, 'run')
   const folder = path.join(dir, 'work')
@@ -399,31 +399,10 @@ test('fast game studio end-to-end: two major references, withheld rationale, ant
     unknowns: ['Preferred art medium'],
     specializations: [{ need: 'Readable coat genetics', investigate: 'Allele chips + live foal forecast', test: 'Hide labels and check coat contrast' }],
     targets: [{ surface: 'desktop and mobile stable', runtime: 'engine', capabilities: ['engine:Godot', 'pointer'], unavailable: [] }],
+    sharedCase: 'Pair the two starters and compare the resulting foal',
     worldSeeds: [
-      {
-        name: 'Pixel Pasture Timber Sim',
-        movement: 'Crisp Pixel-Art Pasture Diorama',
-        compositionArchetype: 'pasture-hud-stage',
-        groundMode: 'sunlit-paddock',
-        brandMarkStyle: 'carved-stable-emblem',
-        material: 'Pixel-dithered timber frames and brass clasps',
-        ground: 'Sunlit meadow with high-contrast horizon',
-        signatureObject: 'Paired parent paddock with 5-notch trait meters',
-        antiSlopAvoid: 'No empty 2-line slide or tracked serif eyebrows',
-        visualMedium: 'Crisp 16-bit pixel art',
-      },
-      {
-        name: 'Engraved Copperplate Studbook',
-        movement: 'Archival Equestrian Field Ledger',
-        compositionArchetype: 'engraved-studbook-ledger',
-        groundMode: 'dark-oxblood-folio',
-        brandMarkStyle: 'condensed-archival-masthead',
-        material: 'Tactile stitched parchment pages and stamped wax badges',
-        ground: 'Dark mahogany desk beneath open studbook spread',
-        signatureObject: 'Ruled 3-generation pedigree tree with hand-tinted coat swatches',
-        antiSlopAvoid: 'No empty beige void or adult horse reused as foal',
-        visualMedium: 'Engraved botanical & equestrian plate illustration',
-      },
+      { observation:'Which parent carries each trait', form:'Align two pedigrees around the foal',tradeoff:'Less pasture',changedCondition:'No inherited traits',consequence:'Drop the pedigree'},
+      { observation:'Coat color changes at maturity', form:'Follow a foal growing through seasons',tradeoff:'Only one parent in focus',changedCondition:'Adults only',consequence:'Drop seasonal ghosting'},
     ],
     appCompleteness: {
       coreFlows: ['select-parents', 'inspect-genetics-forecast', 'register-foal-and-advance-season'],
@@ -460,6 +439,10 @@ test('fast game studio end-to-end: two major references, withheld rationale, ant
     gaps: ['Motion timing deferred to Godot build'],
   }
 
+  for (const i of [0,1]) {
+    drawPng(path.join(folder, 'draft-'+i+'.png'), {width:300, seed:i})
+    drawPng(path.join(folder, 'phone-'+i+'.png'), {width:165,height:300, seed:i})
+  }
   craftFixture.focused(researchData,true)
   const repeated=structuredClone(researchData)
   repeated.portfolio.sources[1].image=repeated.portfolio.sources[0].image
@@ -471,7 +454,7 @@ test('fast game studio end-to-end: two major references, withheld rationale, ant
   assert.equal(afterResearch.stage, 'author')
   assert.deepEqual(afterResearch.pending, ['author-1', 'author-2'])
 
-  // 3. Parallel authors: enforce >= 5000 bytes editable game code, distinct cleanPlay, AND distinct display font across options
+  // 3. Parallel authors: enforce >= 5000 bytes editable game code, distinct cleanPlay, AND accurate font declaration
   const a1Dir = path.join(folder, 'author1')
   const a2Dir = path.join(folder, 'author2')
   const a1Payload = makeFastGameAuthor(a1Dir, 'Meadow Pixel Ranch', 'Silkscreen', 10)
@@ -493,10 +476,10 @@ test('fast game studio end-to-end: two major references, withheld rationale, ant
   // Valid author-1 passes
   send('author-1', a1Payload, a1Dir, 'artist-1')
 
-  // Option 2 reusing Option 1's display font ('Silkscreen') rejected!
+  // Reject declaring a font the HTML does not load.
   const clonedFontA2 = structuredClone(a2Payload)
   clonedFontA2.typography.display = 'Silkscreen 700'
-  assert.throws(() => send('author-2', clonedFontA2, a2Dir, 'artist-2'), /same display font family/)
+  assert.throws(() => send('author-2', clonedFontA2, a2Dir, 'artist-2'), /declared display font|assigned in your investigation/)
 
   // Valid author-2 with distinct display font ('Fraunces') passes -> straight to blind jury!
   const afterAuthors = send('author-2', a2Payload, a2Dir, 'artist-2')
@@ -505,7 +488,7 @@ test('fast game studio end-to-end: two major references, withheld rationale, ant
   // No toolkit or notes reach first review.
   const jPkt = packet(root, 'jury')
   assert.deepEqual(jPkt.data.sequence,['screen (play)','mobile','setup','outcome','cleanPlay'])
-  assert.deepEqual(Object.keys(jPkt.data).sort(),['brief','candidates','sequence'])
+  assert.deepEqual(Object.keys(jPkt.data).sort(),['brief','candidates','sequence','sharedCase'])
   assert.equal(jPkt.data.candidates.A.length,5)
   const afterJury = send('jury', {
     choice: 'A',
@@ -517,7 +500,7 @@ test('fast game studio end-to-end: two major references, withheld rationale, ant
     admission: {
       A: {
         firstRead: 'Dense pixel-art paddock with 5-notch trait bars and coat allele odds',
-        ...craftFixture.challenge(true),
+        ...craftFixture.subjectReview(true),
         craftCohesion: true,
         craftEvidence: 'Cropped trait meters and chamfered timber trigger visibly transfer into play and setup',
         antiSlopPassed: true,
@@ -530,7 +513,7 @@ test('fast game studio end-to-end: two major references, withheld rationale, ant
       },
       B: {
         firstRead: 'Engraved equestrian ledger pairing 3-generation pedigree with coat probability swatches',
-        ...craftFixture.challenge(true),
+        ...craftFixture.subjectReview(true),
         craftCohesion: true,
         craftEvidence: 'Archival typography and ruled catalog columns directly echo RDR2 crop without copying',
         antiSlopPassed: true,

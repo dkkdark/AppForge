@@ -1111,13 +1111,27 @@ test('fast mode retries unresolved craft defects and exports only after fresh ap
   }
 
   start(root, 'Editorial design only', { scope: 'design', manual: true, rounds: 4 })
+  for (const [seed, kind] of ['studio','dark-studio'].entries()) {
+    drawPng(dir,'draft-'+seed+'.png',{width:320,height:190,kind,seed})
+    drawPng(dir,'phone-'+seed+'.png',{width:160,height:320,kind,seed})
+  }
+  assert.equal(load(root).craftLoop,3)
+  assert.match(packet(root,'discover').instructions,/specific to this task/)
   submit(root, 'discover', writeJson(dir, 'd.json', discoverPayload()), 'coord')
   submit(root, 'research', writeJson(dir, 'r.json', researchPayload(dir)), 'researcher')
+  const own = packet(root,'author-1').data
+  assert.equal(own.layoutBlueprint,undefined)
+  assert.equal(own.departure,undefined)
+  assert.notEqual(own.worldSeed.form,packet(root,'author-2').data.worldSeed.form)
+  assert(own.inquiry.prediction)
+  assert(fs.existsSync(own.inquiry.rough.mobile))
+  assert.equal(own.product.sharedCase,packet(root,'author-2').data.product.sharedCase)
+  assert(!JSON.stringify(own).includes(craftFixture.directions()[1].form))
 
   const a1Dir = makeAuthorFiles(dir, 'd1', 'studio', 'Onest')
-  const a2Dir = makeAuthorFiles(dir, 'd2', 'dark-studio', 'Literata')
+  const a2Dir = makeAuthorFiles(dir, 'd2', 'dark-studio', 'Onest')
   submit(root, 'author-1', writeJson(a1Dir, 'r.json', authorPayload('D1', 'Optical Studio', 'full-bleed-immersion', 'crisp-white', 'pure-wordmark', 'Onest')), 'artist-1')
-  submit(root, 'author-2', writeJson(a2Dir, 'r.json', authorPayload('D2', 'Spatial Dark-Studio', 'monumental-poster', 'deep-dark', 'oversized-masthead', 'Literata')), 'artist-2')
+  submit(root, 'author-2', writeJson(a2Dir, 'r.json', authorPayload('D2', 'Spatial Dark-Studio', 'monumental-poster', 'deep-dark', 'oversized-masthead', 'Onest')), 'artist-2')
 
   const failB = {
     choice: 'A',
@@ -1129,7 +1143,7 @@ test('fast mode retries unresolved craft defects and exports only after fresh ap
     admission: {
       A: {
         firstRead: 'Clear',
-        ...craftFixture.challenge(),
+        ...craftFixture.subjectReview(),
         craftCohesion: true,
         craftEvidence: 'Unified',
         antiSlopPassed: true,
@@ -1142,7 +1156,7 @@ test('fast mode retries unresolved craft defects and exports only after fresh ap
       },
       B: {
         firstRead: 'Cloned wireframe with icon+text stamping',
-        ...craftFixture.challenge(),
+        ...craftFixture.subjectReview(),
         craftCohesion: false,
         craftEvidence: 'Same split-hero grid as A with generic tiny icon stamped onto rows',
         antiSlopPassed: true,
@@ -1164,7 +1178,7 @@ test('fast mode retries unresolved craft defects and exports only after fresh ap
 
   // Author repairs in the same slot (allowed to reuse same actor context!)
   const isSlot1 = retrySlot === 'author-1'
-  const repFont = isSlot1 ? 'Onest' : 'Literata'
+  const repFont = 'Onest'
   const repairKind = isSlot1 ? 'studio' : 'dark-studio'
   const repDir = makeAuthorFiles(dir, 'repaired', repairKind, repFont)
   drawPng(repDir, 'screen.png', { width: 480, height: 300, kind: repairKind, seed: 1 })
@@ -1186,7 +1200,7 @@ test('fast mode retries unresolved craft defects and exports only after fresh ap
     isSlot1 ? 'artist-1' : 'artist-2',
   )
   assert.equal(st.stage, 'jury')
-  assert.deepEqual(Object.keys(packet(root,'jury').data).sort(),['brief','candidates','sequence'])
+  assert.deepEqual(Object.keys(packet(root,'jury').data).sort(),['brief','candidates','sequence','sharedCase'])
 
   // A positive overall vote cannot override a specific failed check.
   const second = structuredClone(failB)
@@ -1213,7 +1227,7 @@ test('fast mode retries unresolved craft defects and exports only after fresh ap
   assert.match(revision.correction, /price disappears/)
   assert.equal(revision.previousViews.length,4)
   assert(revision.repairMobile)
-  const font = slot === 'author-1' ? 'Onest' : 'Literata'
+  const font = 'Onest'
   const again = makeAuthorFiles(dir,'again',slot==='author-1'?'studio':'dark-studio',font)
   drawPng(again,'mobile.png',{width:220,height:420,kind:slot==='author-1'?'studio':'dark-studio',seed:0})
   const response = authorPayload('Corrected', 'Repair', 'workspace', 'light', 'type', font)

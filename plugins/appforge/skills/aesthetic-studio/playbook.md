@@ -1,6 +1,6 @@
 # Studio playbook
 
-Before code write the predictable solution, its likely failure for this task and the structural departure. Follow [structural research](research/visual-portfolio.md). Select two or three sources for their large decisions. Preserve the plan for later comparison. Use actual font specimens, script coverage and role relationships. Sample colors if useful and measure the final design in context.
+Start with [the actual material](foundations/subject.md). Compare competing representations before selecting an aesthetic. Follow [structural research](research/visual-portfolio.md). Select two or three sources for their large decisions. Preserve the plan for later comparison. Use actual font specimens, script coverage and role relationships. Sample colors if useful and measure the final design in context.
 
 ## Where appropriate, curate verified photography (`portfolio/media/`)
 
@@ -16,7 +16,7 @@ Follow [the review loop](foundations/craft-loop.md) and [recurring risks](founda
 - **Workspace** — Present the object and its controls immediately. Verify the primary action, changed state, feedback and recovery with real data. A single canvas can be complete. Check power-user shortcuts and mobile alternatives when relevant.
 - **Publication** — Establish a reading sequence with descriptive headings, recognizable sections and a meaningful destination. Include navigation, policy, trust and contact information only when useful and verified.
 - **Both** — Use real assets where they help. Avoid filler, fake activity, generic benefit strips or byte-count padding. Inspect selectable controls under keyboard, pointer and touch input. Show accurate privacy, storage and transaction limits. Keep prices and totals internally consistent.
-- For each investigation choose an independent lead source, a verified display family and a distinct relationship between ground, ink and accents. Do this before authors see the shared portfolio. Use sampled colors as anchors, include intended changes for legibility and check actual foreground/background roles after rendering.
+- For each investigation choose an independent lead source, an appropriate type treatment and a ground, ink and accent relationship. The same type or color may serve two genuinely different proposals. Test the actual script and adjacent colors in context.
 
 ## Render Cleanly & Visually QA Every Single PNG
 

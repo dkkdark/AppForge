@@ -120,7 +120,7 @@ function start(root, brief, options = {}) {
     identities: {},
     bindings: {},
     ...(!fast && !prescribed ? { atlases: {} } : {}),
-    ...(fast ? { refinements: {}, preChoiceRetries: 0, craftLoop: 2 } : {}),
+    ...(fast ? { refinements: {}, preChoiceRetries: 0, craftLoop: 3 } : {}),
     lockedRules: options.lockedRules || {},
     fixedMark: fixedMark === true,
     brief,
@@ -254,15 +254,17 @@ function fastPacket(root, id, s) {
     const index = Number(id.split('-')[1]) - 1
     context.worldSeed =
       s.discovery.worldSeeds[index % s.discovery.worldSeeds.length]
-    context.layoutBlueprint =
-      archetypeBlueprints[context.worldSeed.compositionArchetype] || ''
+    if (!(s.craftLoop >= 3)) {
+      context.layoutBlueprint = archetypeBlueprints[context.worldSeed.compositionArchetype] || ''
+    }
     context.inquiry =
       s.inquiry ||
       s.field.investigations[index % s.field.investigations.length]
     context.categoryDefault = s.field.categoryDefault
     context.inferredImprovement = s.field.inferredImprovement
     context.editorial = s.discovery.editorial
-    if (s.craftLoop >= 2) context.departure = s.field.departure
+    if (s.craftLoop >= 3) context.restrainedDefault = s.field.restrainedDefault
+    else if (s.craftLoop >= 2) context.departure = s.field.departure
     else context.references = s.field.references
     if (s.field.portfolio) context.portfolio = s.field.portfolio
     if (s.rework?.[id]) context.revision = s.rework[id]
@@ -310,6 +312,7 @@ function fastPacket(root, id, s) {
   // author rationale, source labels and preliminary verdicts bias first read.
   if (s.craftLoop >= 2 && role === 'jury') {
     for (const key of Object.keys(context)) if (key !== 'brief') delete context[key]
+    if (s.craftLoop >= 3) context.sharedCase = s.discovery.sharedCase
     context.sequence = s.game ? ['screen (play)','mobile','setup','outcome','cleanPlay'] : ['screen','mobile','secondary']
     context.candidates = Object.fromEntries(Object.entries(s.publicViews).map(
       ([label, views]) => [label, views.filter((_,index)=>index!==1)]))
@@ -392,7 +395,7 @@ function fastPacket(root, id, s) {
     },
     instructions:
       (s.craftLoop >= 2 && !['build','technical'].includes(role)
-        ? structural.instructions(role,s.game)
+        ? structural.instructions(role, s.game, s.craftLoop)
         : fastPrompt + (s.craftLoop ? craft.prompt(role, s.game) : '')) +
       documentation +
       'Save all submitted file paths relative to your JSON. External sources are evidence only.',
@@ -985,11 +988,11 @@ function checkVisualDefaults() {
 const SYS_FONT_RE =
   /^(?:arial|georgia|helvetica|times(?:\s+new\s+roman)?|courier(?:\s+new)?|verdana|tahoma|system-ui|sans-serif|serif)\b/i
 
-function archivePlan(d, source, dest, archive) {
+function archivePlan(d, source, dest, archive, directions) {
   const pf = d.portfolio
   const plan = {
     defaultDesign: d.categoryDefault,
-    departure: d.departure,
+    ...(directions ? {version: 3, restrainedDefault: d.restrainedDefault, directions} : {departure: d.departure}),
     sources: pf.sources,
   }
   const receipt = structural.register(plan, (name) => inside(source, name))
@@ -1371,7 +1374,8 @@ function acceptFast(s, role, id, d, source, dest, actor, root, archive) {
       'Map all surfaces explicitly',
     )
     if (s.game) games.discover(s.game, d)
-    assert(
+    if (s.craftLoop >= 3) structural.proposals(d.worldSeeds, s.directions)
+    else assert(
       d.worldSeeds.length >= s.directions &&
         distinct(d.worldSeeds.map((w) => w.movement.trim().toLowerCase())),
       'Provide a distinct creative direction (movement) for each option',
@@ -1395,17 +1399,38 @@ function acceptFast(s, role, id, d, source, dest, actor, root, archive) {
     )
     const focused = s.craftLoop >= 2
     if (focused) {
-      archivePlan(d,source,dest,archive)
+      const directions = s.craftLoop >= 3
+        ? s.discovery.worldSeeds.map((seed, index) => ({
+            ...seed, prediction: d.investigations[index].prediction,
+          }))
+        : undefined
+      if (directions) {
+        assert(d.investigations.length === directions.length, 'Match each investigation to one sketch')
+        const rows = d.investigations.map((v) => v.rough)
+        const pairs = structural.roughs(rows, (name) => inside(source, name), d.portfolio.sources)
+        write(path.join(dest, 'ROUGH_COMPARISON.json'), pairs)
+        for (const [i, rough] of rows.entries()) {
+          for (const view of ['screen', 'mobile'])
+            rough[view] = archive(rough[view], 'rough-' + i + '-' + view + '.png', true)
+          if (pairs.some((p) => p.inspect && [p.left, p.right].includes(i + 1)))
+            d.investigations[i].reviewComposition = 'A sketch shares strong geometry with another proposal. Check the first gesture and the placement of its consequence before refining.'
+        }
+      }
+      archivePlan(d, source, dest, archive, directions)
     } else validateAndArchivePortfolio(d.portfolio, source, archive)
     if (s.craftLoop) {
       if (!focused) craft.verifySamples(d.portfolio)
       const assignments = d.investigations.slice(0, s.directions)
       assert(
-        distinct(assignments.map(a => normalizedFontFamily(a.displayFamily))) &&
-        distinct(assignments.map(a => a.colorRelationship.trim().toLowerCase())) &&
+        (s.craftLoop >= 3 || (
+          distinct(assignments.map(a => normalizedFontFamily(a.displayFamily))) &&
+          distinct(assignments.map(a => a.colorRelationship.trim().toLowerCase()))
+        )) &&
         (focused ? new Set(assignments.map(a=>a.leadSourceId)).size >= 2 : distinct(assignments.map(a => a.leadSourceId))) &&
         assignments.every(a => (focused ? d.portfolio.sources : d.portfolio.inspirations).some(i => i.id === a.leadSourceId)),
-        'Assign each direction a distinct display family, color relationship and actual lead source ID',
+        s.craftLoop >= 3
+          ? 'Use actual lead source IDs with at least two different leads'
+          : 'Assign each direction a distinct display family, color relationship and actual lead source ID',
       )
     }
     if (!focused) d.references.forEach((r, i) => {
@@ -1426,17 +1451,23 @@ function acceptFast(s, role, id, d, source, dest, actor, root, archive) {
       declaredDisplayFamily.length >= 2,
       'Author typography.display must specify a real display font family name',
     )
-    for (const [otherId, otherConcept] of Object.entries(s.concepts)) {
-      if (otherId === id || !otherConcept?.typography?.display) continue
-      const otherFamily = normalizedFontFamily(otherConcept.typography.display)
-      assert(
-        otherFamily !== declaredDisplayFamily,
-        'Competing direction cannot reuse the same display font family "' +
-          d.typography.display +
-          '" as ' +
-          otherId +
-          '; give each direction its own distinct typographic voice',
-      )
+    if (!(s.craftLoop >= 3)) {
+      for (const [otherId, otherConcept] of Object.entries(s.concepts)) {
+        if (otherId === id || !otherConcept?.typography?.display) continue
+        const otherFamily = normalizedFontFamily(otherConcept.typography.display)
+        assert(
+          otherFamily !== declaredDisplayFamily,
+          'Competing direction cannot reuse the same display font family "' +
+            d.typography.display +
+            '" as ' +
+            otherId +
+            '; give each direction its own distinct typographic voice',
+        )
+      }
+    }
+    if (s.craftLoop >= 3) {
+      const index = Number(id.split('-')[1]) - 1
+      structural.witness(d.antiSlopCheck, s.field.investigations[index].prediction)
     }
     if (s.craftLoop >= 2) structural.trace(s.field.portfolio,d.compositionProvenance)
     else validateAuthorProvenanceAndPalette(s.field?.portfolio, d)
@@ -1528,7 +1559,7 @@ function acceptFast(s, role, id, d, source, dest, actor, root, archive) {
         'Editable game design contains raw unstyled OS form controls: ' +
           sourceScan.unstyledFormControls.join('; '),
       )
-      assert(
+      if (!(s.craftLoop >= 3)) assert(
         sourceScan.circularTextStamps.length === 0,
         'Remove circular curved-text SVG <textPath> stamp badges (banned AI-slop tell)',
       )
@@ -1598,7 +1629,7 @@ function acceptFast(s, role, id, d, source, dest, actor, root, archive) {
             ' hexes match; anchor core colors in portfolio while keeping room for 1–2 creative tints)',
         )
       }
-      assert(
+      if (!(s.craftLoop >= 3)) assert(
         sourceScan.cartoonSvgClipart.length === 0,
         'Remove flat unlit code-drawn SVG cartoon mascots/clipart: ' + sourceScan.cartoonSvgClipart.join('; '),
       )
@@ -1606,7 +1637,7 @@ function acceptFast(s, role, id, d, source, dest, actor, root, archive) {
         sourceScan.unstyledFormControls.length === 0,
         'Editable design contains raw unstyled form controls: ' + sourceScan.unstyledFormControls.join('; '),
       )
-      assert(
+      if (!(s.craftLoop >= 3)) assert(
         sourceScan.circularTextStamps.length === 0,
         'Remove circular curved-text SVG <textPath> stamp badges (banned AI-slop tell)',
       )
@@ -1628,6 +1659,11 @@ function acceptFast(s, role, id, d, source, dest, actor, root, archive) {
         contrast: pairs.results, palettePixels: d.inspection.palettePixels,
       })
     }
+    if (s.rework?.[id]?.repairForm)
+      assert(
+        sig(d.screen) !== s.rework[id].repairForm,
+        'Change the primary rendering after a failed subject reading',
+      )
     if (s.craftLoop && s.rework?.[id]?.repairMobile)
       assert(
         sig(d.mobile) !== s.rework[id].repairMobile,
@@ -1679,7 +1715,7 @@ function acceptFast(s, role, id, d, source, dest, actor, root, archive) {
       const v = d.admission[label]
       s.refinements[slotId] = v.refinements || []
       const blockers = [...(v.blockingDefects || [])]
-      if (s.craftLoop >= 2) blockers.push(...structural.review(v,s.game))
+      if (s.craftLoop >= 2) blockers.push(...structural.review(v, s.game, s.craftLoop))
       else if (s.craftLoop) blockers.push(...craft.review(v, s.field.portfolio))
       if (!v.antiSlopPassed)
         blockers.push('Failed anti-slop check: ' + v.antiSlopEvidence)
@@ -1721,7 +1757,10 @@ function acceptFast(s, role, id, d, source, dest, actor, root, archive) {
         ...(pair.narrow?.reasons || []).map((item) => 'mobile ' + item),
       ]
       const correction = 'Repeated composition (' + evidence.join(', ') +
-        '). Change the first action, placement of the main subject, and mobile reading order.'
+        '). Change the first action, placement of the main subject, and mobile reading order.' +
+        (s.craftLoop >= 3
+          ? ' Sketch a different starting unit or reverse the decision. Retest the same hard case. Keep access to the original action.'
+          : '')
       if (prior) prior[2] += '\n' + correction
       else failed.push([s.ballot[redraw], redraw, correction])
       warnings[s.ballot[redraw]] = prior ? prior[2] : correction
@@ -1745,6 +1784,8 @@ function acceptFast(s, role, id, d, source, dest, actor, root, archive) {
         s.rework[slotId] = {
           ...(s.craftLoop ? {
             previousViews: s.publicViews[label],
+            ...(s.craftLoop >= 3 && d.admission[label].reading.verdict === 'portable'
+              ? { repairForm: hash(png(s.concepts[slotId].screen).data) } : {}),
             ...(d.admission[label].craftReview.mobile.status === 'repair'
               ? { repairMobile: hash(png(s.concepts[slotId].mobile).data) } : {}),
           } : {}),
@@ -1905,7 +1946,7 @@ function acceptFast(s, role, id, d, source, dest, actor, root, archive) {
   }
   if (['art', 'technical'].includes(role)) {
     if (role === 'art' && s.craftLoop) {
-      const repairs = s.craftLoop >= 2 ? structural.review(d,s.game) : craft.review(d, s.field.portfolio)
+      const repairs = s.craftLoop >= 2 ? structural.review(d, s.game, s.craftLoop) : craft.review(d, s.field.portfolio)
       assert(!repairs.length || d.verdict !== 'accept', 'Cannot accept an unresolved craft repair')
       d.actions.push(...repairs)
     }

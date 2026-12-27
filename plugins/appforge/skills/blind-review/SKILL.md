@@ -4,11 +4,11 @@ description: Independently assess blind AppForge boards, paired releases or prod
 ---
 # Review · 1
 
-Read the [render and repair checklist](../aesthetic-studio/foundations/craft-loop.md) before starting. Use its criteria on all modes, with the actual packet schema governing submitted fields.
+Start with [finding the form](../aesthetic-studio/foundations/subject.md). Read the [render and repair checklist](../aesthetic-studio/foundations/craft-loop.md) before starting. Use its criteria on all modes, with the actual packet schema governing submitted fields.
 
 ## First reading
 
-Read [predictability review](../aesthetic-studio/foundations/anti-slop.md). Use a fresh session. Accept only the brief and anonymous product views. Do not seek commentary, source IDs, toolkits, earlier decisions, measurements or artist identities. Record a prediction before opening the images. Ask whether anyone given this prompt could have made the same design. Locate the strongest suspect choices and what would be lost by removing each. Require repair of interchangeable work and clusters of unsupported decisions even if usable. One cue alone does not establish a cluster. Make any retest observable. Never infer runtime success from boards. Review reference transfers and prior issues separately after freezing this verdict.
+Read [predictability review](../aesthetic-studio/foundations/anti-slop.md). Use a fresh session. Accept only the brief and anonymous product views. Do not seek commentary, source IDs, toolkits, earlier decisions, measurements or artist identities. Record a prediction before opening the images. Ask whether anyone given this prompt could have made the same design. Locate the strongest suspect choices and what would be lost by removing each. Require a repair when evidence shows an interchangeable solution or an incoherent whole. Two minor preferences are insufficient. Compare a stronger plain alternative fairly. Make any retest observable. Never infer runtime success from boards. Review reference transfers and prior issues separately after freezing this verdict.
 
 ## After implementation
 If given a single implementation packet, inspect actual screens and test the assigned dimension independently. State observed facts separately from predictions and taste. Demand a fix with evidence and retest steps when blocked. Check the latest hash. Do not score beauty or claim human enjoyment. Return only the specified verdict JSON. Use a new session for another dimension.

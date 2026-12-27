@@ -12,8 +12,7 @@ Read `data.brief` and `data.scope`. Define what people need to accomplish before
 ## Fast studio mode (`worldSeeds` + `editorial`)
 When the live schema requests `worldSeeds`, `appCompleteness`, and `editorial`:
 - Define `appCompleteness` for a real, complete v1.0 product (real views, core flows, realistic item count, persistence, and error/empty recovery) appropriate to the brief.
-- Seed at least `directions` genuinely distinct creative directions in `worldSeeds`. Do **not** restrict yourself to any preset list of styles, grounds, or layouts — leave the aesthetic completely open to what fits the product and what live style research discovers.
-- Give each seed a clear, distinct spatial and visual premise (`name`, `movement`, `compositionArchetype`, `groundMode`, `brandMarkStyle`, `material`, `ground`, `signatureObject`, `antiSlopAvoid`) as free-form descriptions tailored to this specific brief.
+- Read skills/aesthetic-studio/foundations/subject.md. When worldSeeds uses observation, supply exactly one proposal per direction. Compare real instances first. In sharedCase supply the same starting data, assumptions and changed input for all authors. Omit answers and design hints. State the form, tradeoff, changedCondition and consequence. Leave surface styling open. For an older packet use its original fields.
 - Put 1–4 high-impact product questions/decisions into compact `editorial` entries.
 
 Return schema-valid JSON only.
