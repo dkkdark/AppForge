@@ -4,6 +4,14 @@ description: Design and verify original games in an installed engine, including 
 ---
 # Game studio
 
+For a complete design or product request, start with the [AppForge coordinator](../appforge/SKILL.md#required-on-every-invocation). This specialist guide covers its assigned stage only. When given an agent packet, complete just that assignment and return it to the coordinator.
+
+
+For new designs use [independent component preparation](../aesthetic-studio/foundations/before-drawing.md) before any product rendering. Use fresh agents for source research, each component direction, each author and the blind reading. The component director writes the assignment for the author.
+
+Use [game evidence](play-evidence.md) for the appropriate medium. Require [evidence for each decision](../aesthetic-studio/foundations/decisions.md) before handoff. Keep the evidence out of the blind jury.
+
+
 Start with [finding the form](../aesthetic-studio/foundations/subject.md). Read the [render and repair checklist](../aesthetic-studio/foundations/craft-loop.md) before starting. Use its criteria on all modes, with the actual packet schema governing submitted fields.
 
 For modeled subjects read only the three-dimensional section of [observed techniques](../aesthetic-studio/practice.md). Select a practice after looking at real games and physical materials. Distinguish objects by construction before adding decoration.
@@ -15,6 +23,12 @@ For explicit requests for several distinct finished products, follow [collection
 
 ## Design selection before any gameplay work
 Use editable artwork only. Avoid image generation for all previews and components. For 3D games set dimensions to 3, verify Blender with doctor and read [Editable Blender previews](blender.md). Model a component plate, then render the proposed views from the actual scene. Include the .blend file and camera list with each option. For 2D use original vector sources or layered drawings. Keep reference captures separate.
+
+Every game commission must feel like a real game, never a web page wrapping a canvas:
+- Full-bleed viewport playfield (no website header, footer, marketing chrome, or explanatory text slabs around the stage).
+- Lock `order.gameSpec` before assembly: `coreChoice` (two distinct tactical moves from the same start with opposing risks/costs), `feelLoop` (`input`, `anticipation`, `motion`, `contact`, `audio`, `settle`), `diegeticWorld` (state shown directly inside the world so `cleanPlay` is legible without HUD), `assetVariety` (multiple silhouette/material variants so repeating terrain, obstacles or pieces never look like cloned primitives), and `antiTriviality` (why doing nothing and spamming one input both fail, plus what escalates in a later stage).
+- Supply `contact.png` (mid-action impact or near-miss moment) alongside `setup.png`, `screen.png`, `cleanPlay.png`, `mobile.png`, and `outcome.png`.
+
 For a fresh game prepare independent static previews only. No level code or gameplay experiments before selection. Show the player what happens before, during and after a meaningful interaction. Supply contentViews.setup, contentViews.play and contentViews.outcome, both sizes, plus a readable toolkit of usable elements and states. Choose an appropriate setting, interaction and consequence for the genre. Clean play is the same drawing with any HUD layer removed. Sketch space and possible inputs as hypotheses. Label the work as concepts in chat. Wait for the user to choose. The maker instructions below apply only after selection in product scope. Existing engine trial records in old runs remain valid.
 
 ## Runtime

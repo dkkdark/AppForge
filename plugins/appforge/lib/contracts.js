@@ -11,6 +11,10 @@ const obj = (properties, optional = []) => ({
   required: Object.keys(properties).filter((k) => !optional.includes(k)),
 })
 const one = (...values) => ({ enum: values })
+const openingPairs = labels => list(obj({
+  a:one(...labels),b:one(...labels),desktop:text,phone:text,
+  verdict:one('distinct','similar','unclear'),
+}),labels.length*(labels.length-1)/2)
 const map = { type: 'object', minProperties: 1, additionalProperties: text }
 const tool = obj({ name: text, usedFor: text, license: text, cost: text })
 const effect = obj({ region: text, observation: text, consequence: text })
@@ -486,6 +490,11 @@ function fastSchema(role, concept, editorial) {
   const point = {type:'integer', minimum:0}
   const focused = editorial?.craft >= 2
   const subject = editorial?.craft >= 3
+  const preflight = subject && editorial.preflight
+  const benchmark = preflight && editorial.benchmark
+  const report = (phase) =>
+    require('./benchmark').schema(phase, editorial.game ? 'game' : 'web')
+  if (benchmark && ['inspect', 'compare'].includes(role)) return report(role)
   const reviewFields = editorial?.craft ? {
     ...(subject ? {
       reading: obj({
@@ -570,6 +579,21 @@ function fastSchema(role, concept, editorial) {
   }
   if (role === 'research') {
     return obj({
+      ...(editorial.scouting ? {scouting:require('./scouting').schema} : {}),
+      ...(preflight ? {
+        evidence: list(obj({
+          id: { ...text, pattern: '^\\S+$' },
+          title: text,
+          url: { ...text, pattern: '^https?://[^/\\s?#]+\\S*$' },
+          kind: one(editorial.game ? 'game' : 'web', 'art', 'type'),
+          locator: text,
+          observation: text,
+          image: text,
+          covers: { ...list(one(...(editorial.game
+            ? require('./blueprint').GAME_ELEMENT_SLOTS
+            : [...require('./blueprint').WEB_ELEMENT_SLOTS, ...(editorial.trace ? ['palette','composition','material','lettering','light','motion'] : [])]))), uniqueItems: true },
+        }, ['covers']), 2),
+      } : {}),
       categoryDefault: text,
       inferredImprovement: obj({
         gap: text,
@@ -606,7 +630,8 @@ function fastSchema(role, concept, editorial) {
             colorRelationship: { ...text, minLength: 25 },
             leadSourceId: text,
             ...(focused ? {typeReason: text} : {}),
-            ...(subject ? {prediction: text, rough: obj({screen:text, mobile:text})} : {}),
+            ...(subject ? {prediction: text} : {}),
+            ...(subject && !preflight ? {rough: obj({screen:text, mobile:text})} : {}),
           } : {}),
         }),
         2,
@@ -614,6 +639,7 @@ function fastSchema(role, concept, editorial) {
       gaps: free,
     })
   }
+  if (preflight && role === 'kit') return obj({ kit: text, prompt: text })
   if (role === 'author') {
     const isGame = Boolean(editorial?.game)
     return obj(
@@ -688,6 +714,7 @@ function fastSchema(role, concept, editorial) {
       distinctPremises: { type: 'boolean' },
       layoutDiversityPassed: { type: 'boolean' },
       layoutDiversityEvidence: text,
+      ...(editorial.scouting ? { openingPairs: openingPairs(labels) } : {}),
       difference: text,
       reason: text,
       admission: each(
@@ -728,6 +755,7 @@ function fastSchema(role, concept, editorial) {
   if (role === 'art') {
     return obj({
       ...reviewFields,
+      ...(benchmark ? { benchmark: report('compare') } : {}),
       verdict,
       fidelity: { type: 'boolean' },
       antiSlopPassed: { type: 'boolean' },
@@ -749,7 +777,11 @@ function fastSchema(role, concept, editorial) {
   }
   return structuredClone(schemas[role])
 }
-function live(
+function live(role,studio,concept,bound,inventory,editorial){
+  const schema=baseSchema(role,studio,concept,bound,inventory,editorial)
+  return require('./screen-evidence').schema(schema,role,editorial)
+}
+function baseSchema(
   role,
   studio,
   concept = false,
@@ -764,7 +796,9 @@ function live(
     schema.required.push(...Object.keys(fields))
   }
   if (editorial) {
+    if(editorial.scouting && role==='research')add({scouting:require('./scouting').schema})
     const { items, labels } = editorial
+    if(editorial.scouting && role==='jury' && concept) add({openingPairs:openingPairs(labels)})
     const ui = editorial.game?.ui
     const combined = editorial.preview === 'quick' && editorial.visual
     if (editorial.preview && editorial.visual && role === 'aesthetic') {

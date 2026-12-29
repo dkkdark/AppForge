@@ -1,0 +1,532 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Phase / Polyrhythm Atelier</title>
+<style>
+:root{color-scheme:dark;--ground:#0D2228;--deck:#163840;--edge:#1F4E58;--fire:#F25C2A;--gold:#F4C95D;--bone:#E8F1EE;--muted:#AFCDCB;--spring:cubic-bezier(.2,1.5,.4,1)}
+*{box-sizing:border-box}
+body{margin:0;background:radial-gradient(ellipse at 48% 28%,#20505a 0%,var(--ground) 69%),var(--ground);color:var(--bone);font:500 16px/1.4 Arial,Helvetica,sans-serif;font-variant-numeric:tabular-nums;min-height:100svh}
+main{width:min(94%,1220px);margin:auto;padding:24px 0 32px}
+header,nav,.row,.transport,.caption,.savebar{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+h1,h2,h3,p,figure{margin:0}
+h1{font-size:clamp(34px,4vw,60px);line-height:1;letter-spacing:-.055em;font-weight:900}
+h1 span{color:var(--fire)}
+h2{font-size:clamp(26px,3vw,40px);letter-spacing:-.035em;line-height:1.1}
+h3{font-size:19px}
+small,.engraved,.caption,label,output,kbd{font:600 12px/1.45 ui-monospace,monospace;letter-spacing:.065em;color:var(--muted)}
+.engraved,.caption,label{text-transform:uppercase}
+header .engraved{margin-top:7px}
+button,input,select{font:inherit;font-variant-numeric:tabular-nums;min-height:44px;min-width:44px;max-width:100%;color:inherit;touch-action:manipulation}
+button,select,input:not([type=range]){background:linear-gradient(175deg,#265963,var(--deck));border:1px solid #639398;border-radius:7px;padding:8px 15px;box-shadow:inset 0 1px #ffffff24,0 4px 0 #071b20,0 6px 10px #0003}
+button,select,input[type=range]{cursor:pointer}
+button{font-weight:700;transition:transform .28s var(--spring),background-color .2s,border-color .2s,box-shadow .2s}
+button:hover,select:hover{border-color:var(--gold);transform:translateY(-2px)}
+button:active{transform:translateY(3px);box-shadow:inset 0 3px 5px #0006}
+:focus-visible{outline:3px solid var(--gold);outline-offset:4px}
+button[aria-pressed=true],.primary{background:linear-gradient(#ffdc81,var(--gold));color:#10262b;border-color:#ffe7a7;box-shadow:inset 0 1px #fff8,0 4px 0 #98651e,0 7px 12px #0004}
+nav{gap:5px;background:#081e24;padding:5px;border-radius:10px;box-shadow:inset 0 2px 6px #0008}
+nav button{font-size:14px;box-shadow:none;background:transparent;border-color:transparent;padding:8px 16px}
+nav button[aria-pressed=true]{box-shadow:0 2px 3px #0008}
+.instrument{margin-top:23px;border:1px solid #41747c;border-radius:22px;background:repeating-linear-gradient(0deg,#ffffff02 0 1px,transparent 1px 3px),linear-gradient(150deg,#214b54,#163840 48%,#102d35);box-shadow:inset 0 2px #ffffff18,0 12px 0 #071b20,0 25px 50px #0004;padding:clamp(14px,2.4vw,32px);position:relative}
+.screws{display:flex;justify-content:space-between;pointer-events:none}
+.screws b{width:13px;height:13px;border-radius:50%;background:linear-gradient(135deg,#82a6a8 42%,#102b30 43% 55%,#5a8086 56%);box-shadow:0 1px 2px #000,inset 0 0 0 2px #14333b}
+.transport{justify-content:center;gap:clamp(12px,3vw,42px);margin:0 auto 10px}
+.transport label{display:flex;align-items:center;gap:12px}
+#tempo,#ratio{font:700 29px/1 ui-monospace,monospace;color:var(--gold);background:#081e23;box-shadow:inset 0 3px 8px #0008;border-color:#47767c;text-align:center;padding:8px;width:112px}
+#ratio{width:128px;font-size:23px}
+option{background:var(--ground);color:var(--bone)}
+#play{min-width:155px;font-size:19px;min-height:54px}
+#play[aria-pressed=true]{background:var(--fire);border-color:#ff996d;color:#102127;box-shadow:0 4px #9a3218}
+[hidden]{display:none!important}
+section:not([hidden]){animation:engage .4s var(--spring)}
+@keyframes engage{from{opacity:.5;transform:translateY(7px)}to{opacity:1;transform:none}}
+@keyframes glow{50%{box-shadow:0 0 14px #f4c95dc0}}
+.stage{display:grid;grid-template-columns:1fr minmax(300px,490px) 1fr;align-items:center;gap:20px}
+.scope{position:relative;width:100%;aspect-ratio:1;border-radius:50%;background:radial-gradient(circle,#173d43 0%,#09242a 65%,#061a20 70%);box-shadow:0 0 0 5px #0b252c,0 0 0 7px #44747b,0 10px 24px #0007,inset 0 0 35px #0009}
+.scope canvas,.scope svg{position:absolute;inset:0;width:100%;height:100%;display:block}
+.scope svg{filter:drop-shadow(0 2px 2px #0008)}
+.side{display:grid;gap:12px;justify-items:start;min-width:0}
+.side:last-child{justify-items:end;text-align:right}
+.reading{font:700 clamp(46px,6vw,92px)/1 Arial,sans-serif;letter-spacing:-.065em;color:var(--gold)}
+.side:first-child .reading{color:#ff8051}
+.side p{max-width:190px;color:var(--muted);font-size:14px}
+.meter{height:13px;width:min(100%,165px);background:repeating-linear-gradient(90deg,transparent 0 5px,#14333b 5px 8px),linear-gradient(90deg,var(--lamp) var(--level),#0b242a var(--level));border-radius:2px}
+.caption{margin:18px 0 10px;gap:6px}
+#steps{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));gap:9px}
+#steps button{min-height:62px;padding:7px 0;font:700 16px ui-monospace,monospace;border-radius:6px;position:relative}
+#steps button:before{content:'';display:block;margin:0 auto 8px;width:20px;height:4px;background:#0a252b;border-radius:2px}
+#steps button[aria-pressed=true]{background:linear-gradient(#ff8759,var(--fire));border-color:#ffac8b;color:#102127;box-shadow:0 4px #8f301b,0 6px 9px #0005}
+#steps button[aria-pressed=true]:before{background:#fff0d6}
+#steps button.current{outline:3px solid var(--gold);outline-offset:2px}
+#steps button.current:before{background:var(--gold);animation:glow .35s ease}
+#steps button:focus-visible:not(.current){outline:none}
+#steps button:focus-visible::after{content:'';position:absolute;inset:2px;border:3px solid var(--bone);border-radius:4px;box-shadow:0 0 0 2px #071b20,inset 0 0 0 1px #071b20;pointer-events:none}
+@media(forced-colors:active){#steps button:focus-visible::after{border-color:Highlight;border-style:dashed}}
+.savebar{margin-top:22px;gap:10px}
+.savebar input{width:205px;background:#0b252b;min-width:0}
+#status{flex:1 1 140px;min-width:0;max-width:100%;overflow-wrap:anywhere;color:var(--muted);font-size:14px}
+#status.error{color:#ffb69c}
+.panel{padding:30px 4%;min-height:440px}
+.panel>p{margin:12px 0 24px;color:var(--muted);max-width:650px}
+.sliders{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:24px 50px;margin:25px 0}
+.sliders label{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:8px;min-width:0;overflow-wrap:anywhere}
+input[type=range]{grid-column:1/-1;width:100%;margin:0;accent-color:var(--gold)}
+output{color:var(--gold);font-size:17px}
+#pattern{display:flex;gap:5px;align-items:center;min-height:92px;margin:20px 0}
+#pattern span{flex:1;background:#0b252b;height:25px;border:1px solid #628f94;border-radius:4px;transition:height .3s var(--spring)}
+#pattern .hit{height:76px;background:linear-gradient(#ff956f,var(--fire));border-color:#ffb194;box-shadow:0 4px #802b18}
+#spectrum{display:block;width:100%;height:130px;background:#09252b;border-radius:8px}
+.bank{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px;margin:16px 0 28px}
+.bank{min-width:0;overflow-wrap:anywhere}
+.bank button{text-align:left;min-width:44px;max-width:100%;white-space:normal;overflow-wrap:anywhere;min-height:88px}
+.bank small{display:block;min-width:0;overflow-wrap:anywhere;margin-top:8px;color:inherit;font-weight:400}
+.bank button[aria-pressed=true]{color:#10262b}
+#search{width:230px;background:#0b252b}
+.saved{display:grid;grid-template-columns:minmax(0,1fr) 44px;gap:10px;align-items:stretch;min-width:0;max-width:100%;overflow-wrap:anywhere}
+.saved button:first-child{width:100%;min-width:44px;overflow-wrap:anywhere}
+.saved button:last-child{width:44px;min-height:44px;padding:6px;text-align:center;font-size:22px}
+footer{display:flex;justify-content:space-between;gap:10px;margin-top:26px;flex-wrap:wrap;color:var(--muted);font-size:13px}
+@media(max-width:950px){.stage{grid-template-columns:1fr minmax(280px,420px) 1fr;gap:13px}.side p{font-size:13px}.bank{grid-template-columns:repeat(2,minmax(0,1fr))}header{justify-content:center}.transport{gap:16px}#steps{grid-template-columns:repeat(6,minmax(0,1fr))}}
+@media(max-width:700px){main{width:94%;padding:16px 0 24px}header{gap:14px}.identity{width:100%;display:flex;align-items:center;justify-content:space-between;gap:10px}.identity .engraved{font-size:10px;max-width:120px;text-align:right;margin:0}nav{width:100%;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:2px}nav button{padding:6px 2px;font-size:12px}.instrument{margin-top:15px;padding:12px;border-radius:15px}.screws b{width:9px;height:9px}.transport{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;margin:0 0 15px}.transport label{display:grid;gap:4px;font-size:10px;text-align:center;min-width:0}#tempo,#ratio,#play{width:100%;min-width:0;font-size:20px;min-height:47px;padding:5px}#play{align-self:end;font-size:16px}.stage{grid-template-columns:1fr 1fr;gap:13px}.scope{grid-row:1;grid-column:1/-1;width:min(94%,330px);margin:auto}.side{display:flex;align-items:center;justify-content:flex-start;gap:7px}.side:last-child{justify-content:flex-end}.side p,.meter{display:none}.reading{font-size:32px}.side .engraved{font-size:10px}.caption{font-size:10px;margin-top:12px}#steps{gap:7px}#steps button{min-height:46px;font-size:14px}#steps button:before{margin-bottom:5px;width:15px}.savebar{margin-top:17px;display:grid;grid-template-columns:minmax(0,1fr) auto;min-width:0}.savebar input{width:100%;min-width:44px}#status{grid-column:1/-1;grid-row:2;min-width:0;overflow-wrap:anywhere;font-size:13px}.panel{padding:15px 2px;min-height:350px}.sliders{grid-template-columns:minmax(0,1fr);gap:12px;margin:16px 0}.bank{gap:10px}.bank button{padding:10px;font-size:14px}.bank small{font-size:11px}.saved{grid-column:1/-1}#search{width:100%}footer{margin-top:22px;font-size:12px}footer span:last-child{display:none}}
+@media(max-width:360px){#steps{grid-template-columns:repeat(4,minmax(0,1fr))}.bank{grid-template-columns:minmax(0,1fr)}nav{grid-template-columns:repeat(2,minmax(0,1fr))}.side .engraved{font-size:9px}}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important;scroll-behavior:auto!important}button:hover,button:active{transform:none}}
+</style>
+</head>
+<body>
+<main>
+<header>
+<div class="identity"><h1>PHASE<span>/</span></h1><div class="engraved">Polyrhythm Atelier</div></div>
+<nav aria-label="Instrument views">
+<button data-testid="view-tab" data-view="stage" aria-controls="stage" aria-pressed="true">Stage</button>
+<button data-testid="view-tab" data-view="generator" aria-controls="generator" aria-pressed="false">Euclidean</button>
+<button data-testid="view-tab" data-view="timbre" aria-controls="timbre" aria-pressed="false">Timbre</button>
+<button data-testid="view-tab" data-view="library" aria-controls="library" aria-pressed="false">Library</button>
+</nav>
+</header>
+<div class="instrument">
+<div class="screws" aria-hidden="true"><b></b><b></b></div>
+<div class="transport">
+<label>Tempo · BPM<input id="tempo" data-testid="tempo-input" aria-label="Tempo in beats per minute" type="number" min="30" max="240" step="1" value="90" inputmode="numeric"></label>
+<label>Pulse ratio<select id="ratio" data-testid="ratio-select" aria-label="Pulse ratio"></select></label>
+<button id="play" class="primary" aria-pressed="false">Start</button>
+</div>
+<section id="stage" data-panel="stage" aria-label="Radial polyrhythm stage">
+<div class="stage">
+<div class="side"><span class="engraved">Outer pulse</span><strong class="reading" id="outer">3</strong><div class="meter" id="outerMeter" style="--lamp:#F25C2A"></div><p>Follow the vermilion ring with your right hand.</p></div>
+<figure class="scope" aria-label="Polar harmonic scope and concentric beat rings">
+<canvas id="scope" width="800" height="800" aria-label="Live harmonic waveform"></canvas>
+<svg viewBox="0 0 500 500" aria-hidden="true">
+<defs><linearGradient id="rim" x2="0" y2="1"><stop stop-color="#95b6b5"/><stop offset=".45" stop-color="#1F4E58"/><stop offset="1" stop-color="#426e76"/></linearGradient></defs>
+<circle cx="250" cy="250" r="242" fill="none" stroke="url(#rim)" stroke-width="5"/>
+<circle cx="250" cy="250" r="204" fill="none" stroke="#3b6870" stroke-width="2"/>
+<circle cx="250" cy="250" r="169" fill="none" stroke="#3b6870" stroke-width="2"/>
+<path d="M250 104V396M104 250H396" stroke="#91bfb9" opacity=".18" stroke-dasharray="3 6"/>
+<g id="ticks"></g><g id="rings"></g>
+<g id="needle"><path d="M250 12L243 29H257Z" fill="#E8F1EE"/><path d="M250 30V96" stroke="#E8F1EE" stroke-width="2"/></g>
+<circle cx="250" cy="250" r="5" fill="#F4C95D"/>
+</svg>
+</figure>
+<div class="side"><span class="engraved">Inner pulse</span><strong class="reading" id="inner">2</strong><div class="meter" id="innerMeter" style="--lamp:#F4C95D"></div><p>Keep the brass pulse steady with your left hand.</p></div>
+</div>
+</section>
+<section id="generator" class="panel" data-panel="generator" hidden>
+<h2>Euclidean generator</h2>
+<p>Spread accents evenly over twelve positions. Rotate the pattern to move its starting point, then apply it to the deck.</p>
+<div class="sliders">
+<label for="hits">Accents <output id="hitsValue" for="hits"></output><input id="hits" type="range" aria-label="Accents" aria-describedby="hitsValue" min="1" max="12" value="5"></label>
+<label for="rotation">Rotation <output id="rotationValue" for="rotation"></output><input id="rotation" type="range" aria-label="Rotation" aria-describedby="rotationValue" min="0" max="11" value="0"></label>
+</div>
+<div id="pattern" role="img" aria-label="Generated accent pattern"></div>
+<div class="row"><button id="apply" class="primary">Apply accents</button><button id="rotate">Rotate one step</button></div>
+</section>
+<section id="timbre" class="panel" data-panel="timbre" hidden>
+<h2>Harmonic mixer</h2>
+<p>Balance the vermilion and brass traces. Brightness extends the harmonic spectrum, while decay controls how long each trace remains visible.</p>
+<svg id="spectrum" viewBox="0 0 600 130" preserveAspectRatio="none" role="img" aria-label="Harmonic amplitude display"><g id="bars"></g></svg>
+<div class="sliders">
+<label for="a">Outer level <output id="aValue" for="a"></output><input id="a" type="range" aria-label="Outer level" aria-describedby="aValue" min="0" max="100" value="75"></label>
+<label for="b">Inner level <output id="bValue" for="b"></output><input id="b" type="range" aria-label="Inner level" aria-describedby="bValue" min="0" max="100" value="60"></label>
+<label for="bright">Brightness <output id="brightValue" for="bright"></output><input id="bright" type="range" aria-label="Brightness" aria-describedby="brightValue" min="0" max="100" value="35"></label>
+<label for="decay">Decay <output id="decayValue" for="decay"></output><input id="decay" type="range" aria-label="Decay" aria-describedby="decayValue" min="15" max="160" value="55"></label>
+</div>
+<button id="resetMix">Reset mixer</button>
+</section>
+<section id="library" class="panel" data-panel="library" hidden>
+<div class="row"><h2>Etude library</h2><input id="search" type="search" aria-label="Search studies" placeholder="Search studies"></div>
+<p>Choose a counting drill to load its tempo and pulse relationship. Use the deck to make your own variation.</p>
+<h3>Practice studies</h3><div id="presets" class="bank"></div>
+<h3>Saved on this device</h3><div id="saved" class="bank"></div>
+<p id="empty">Save a study to collect it here.</p>
+</section>
+<div class="caption"><span>Accent deck · 12 steps</span><span id="accentCount"></span></div>
+<div id="steps" role="group" aria-label="Toggle step accents"></div>
+<div class="savebar">
+<span id="status" role="status" aria-live="polite">Ready for practice</span>
+<input id="name" aria-label="Study name" maxlength="48" placeholder="Study name">
+<button id="save" data-testid="save-btn" class="primary">Save study</button>
+</div>
+<div class="screws" aria-hidden="true"><b></b><b></b></div>
+</div>
+<footer><span id="cycle"></span><span><kbd>Space</kbd> Start / stop · <kbd>1–4</kbd> Views</span></footer>
+</main>
+<script>
+'use strict'
+const $ = id => document.getElementById(id)
+const tabs = [...document.querySelectorAll('[data-view]')]
+const reduced = matchMedia('(prefers-reduced-motion: reduce)')
+const storageKey = 'phase-atelier-v1'
+const ratios = ['3:2','2:3','4:3','3:4','5:4','4:5','5:3','7:4','7:5','6:5']
+const defaults = {a:75,b:60,bright:35,decay:55}
+const mixKeys = Object.keys(defaults)
+const drills = [
+ ['Hemiola · three over two','3:2',90],
+ ['Reverse hemiola','2:3',84],
+ ['Four against three','4:3',72],
+ ['Triplet coordination','3:4',96],
+ ['Quintuplet balance','5:4',66],
+ ['Inverted quintuplets','4:5',80],
+ ['Five against three','5:3',60],
+ ['Septuplet coordination','7:4',56]
+]
+for (const value of ratios) $('ratio').add(new Option(value.replace(':',' : '),value))
+function euclidean(hits,rotation){
+ return Array.from({length:12},(_,i)=>((i-rotation+12)*hits)%12<hits)
+}
+function makeDrill([name,ratio,tempo]){
+ return {name,ratio,tempo,steps:Array.from({length:12},(_,i)=>i===0),mix:{...defaults}}
+}
+const presets = drills.map(makeDrill)
+let state = structuredClone(presets[0]), saved = [], view = 'stage'
+let running = false, timer, frame, startTime = 0, lastStep = -1
+const numbers = () => state.ratio.split(':').map(Number)
+const duration = () => numbers()[1]*60/state.tempo
+function message(text,error=false){
+ $('status').textContent=text
+ $('status').classList.toggle('error',error)
+}
+function valid(s){
+ return s && typeof s.name==='string' && s.name.length<=48 && ratios.includes(s.ratio) && Number.isInteger(s.tempo) && s.tempo>=30 && s.tempo<=240 && Array.isArray(s.steps) && s.steps.length===12 && s.steps.every(v=>typeof v==='boolean') && s.mix && mixKeys.every(k=>Number.isInteger(s.mix[k]) && s.mix[k]>=Number($(k).min) && s.mix[k]<=Number($(k).max))
+}
+function restore(){
+ try{
+  const raw=localStorage.getItem(storageKey)
+  if(raw===null)return
+  const data=JSON.parse(raw)
+  const issues=[]
+  const currentValid=valid(data?.current)
+  if(currentValid)state=data.current
+  else issues.push('Invalid current settings. Using defaults.')
+
+  if(Array.isArray(data?.saved)){
+   saved=data.saved.filter(valid)
+   const skipped=data.saved.length-saved.length
+   if(skipped)issues.push(`Skipped ${skipped} invalid ${skipped===1?'study':'studies'}.`)
+   if(issues.length)issues.push(`Recovered ${saved.length} saved ${saved.length===1?'study':'studies'}.`)
+  }else{
+   saved=[]
+   issues.push('Invalid saved collection. The study library is empty.')
+  }
+
+  if(issues.length){
+   if(currentValid)issues.push('Restored current settings.')
+   message(issues.join(' '),true)
+  }else{
+   message('Restored '+state.name)
+  }
+ }catch{message('Could not restore local studies.',true)}
+}
+function persist(current,collection){
+ try{
+  localStorage.setItem(storageKey,JSON.stringify({current,saved:collection}))
+  return true
+ }catch{
+  message('Storage unavailable. Your edits are still here. Retry when storage is available.',true)
+  return false
+ }
+}
+function save(){
+ const name=$('name').value.trim()||'My study '+(saved.length+1)
+ const snapshot=structuredClone({...state,name})
+ const collection=[...saved,snapshot]
+ if(!persist(snapshot,collection))return
+ saved=collection
+ state.name=name
+ $('name').value=''
+ $('search').value=''
+ renderBank()
+ message('Saved '+name+' on this device')
+}
+function renderBank(){
+ const query=$('search').value.trim().toLowerCase()
+ const matches=item=>(item.name+' '+item.ratio+' '+item.tempo).toLowerCase().includes(query)
+ function studyButton(item){
+  const button=document.createElement('button')
+  button.textContent=item.name
+  const info=document.createElement('small')
+  info.textContent=item.ratio+' · '+item.tempo+' BPM'
+  button.append(info)
+  button.onclick=()=>{
+   stop()
+   state=structuredClone(item)
+   $('name').value=''
+   render()
+   message('Loaded '+item.name)
+   showView('stage')
+  }
+  return button
+ }
+ $('presets').replaceChildren()
+ for(const item of presets.filter(matches)){
+  const button=studyButton(item)
+  button.dataset.testid='preset-btn'
+  $('presets').append(button)
+ }
+ if(!$('presets').childElementCount)$('presets').textContent='No matching practice studies.'
+ $('saved').replaceChildren()
+ saved.forEach((item,index)=>{
+  if(!matches(item))return
+  const row=document.createElement('div')
+  row.className='saved'
+  const remove=document.createElement('button')
+  remove.textContent='×'
+  remove.setAttribute('aria-label','Delete '+item.name)
+  remove.onclick=()=>{
+   const remaining=saved.filter((_,i)=>i!==index)
+   if(!persist(state,remaining))return
+   saved=remaining
+   renderBank()
+   message('Removed '+item.name)
+  }
+  row.append(studyButton(item),remove)
+  $('saved').append(row)
+ })
+ $('empty').hidden=Boolean($('saved').childElementCount)
+ $('empty').textContent=saved.length?'No matching saved studies.':'Save a study to collect it here.'
+}
+function showView(name){
+ view=name
+ for(const tab of tabs){
+  const active=tab.dataset.view===name
+  tab.setAttribute('aria-pressed',String(active))
+  $(tab.dataset.view).hidden=!active
+ }
+ if(name==='library')renderBank()
+ refreshAnimation()
+}
+for(const tab of tabs)tab.onclick=()=>showView(tab.dataset.view)
+$('search').oninput=renderBank
+$('save').onclick=save
+const pads=Array.from({length:12},(_,i)=>{
+ const button=document.createElement('button')
+ button.dataset.testid='step-cell'
+ button.textContent=String(i+1).padStart(2,'0')
+ button.setAttribute('aria-label','Accent step '+(i+1))
+ button.onclick=()=>{
+  state.steps[i]=!state.steps[i]
+  renderPads()
+  message('Step '+(i+1)+(state.steps[i]?' accented':' unaccented'))
+ }
+ $('steps').append(button)
+ return button
+})
+function renderPads(){
+ pads.forEach((button,i)=>button.setAttribute('aria-pressed',String(state.steps[i])))
+ $('accentCount').textContent=state.steps.filter(Boolean).length+' active'
+ renderRings()
+}
+const tau=2*Math.PI
+function point(i,n,r){
+ const angle=tau*i/n
+ return [250+Math.sin(angle)*r,250-Math.cos(angle)*r]
+}
+$('ticks').innerHTML=Array.from({length:120},(_,i)=>`<path d="M${point(i,120,i%10?226:216)}L${point(i,120,235)}" stroke="${i%10?'#629097':'#E8F1EE'}" stroke-width="${i%10?1:3}"/>`).join('')
+function renderRings(){
+ const counts=numbers()
+ let shapes=''
+ counts.forEach((n,lane)=>{
+  const radius=lane?169:204,color=lane?'#F4C95D':'#F25C2A'
+  const circumference=tau*radius
+  shapes+=`<circle cx="250" cy="250" r="${radius}" fill="none" stroke="${color}" opacity=".55" stroke-width="7" stroke-dasharray="${circumference/n-9} 9" transform="rotate(-90 250 250)"/>`
+  for(let i=0;i<n;i++){
+   const [x,y]=point(i,n,radius)
+   shapes+=`<circle cx="${x}" cy="${y}" r="12" fill="#09242a" stroke="${color}" stroke-width="3"/><circle cx="${x}" cy="${y}" r="${i?5:8}" fill="${color}"/>`
+  }
+ })
+ state.steps.forEach((active,i)=>{
+  const [x,y]=point(i,12,145)
+  shapes+=`<circle cx="${x}" cy="${y}" r="${active?5:2}" fill="${active?'#ff8759':'#6d989b'}"/>`
+ })
+ $('rings').innerHTML=shapes
+}
+const ctx=$('scope').getContext('2d')
+function paint(phase){
+ const [a,b]=numbers(),mix=state.mix
+ ctx.clearRect(0,0,800,800)
+ ctx.save()
+ ctx.translate(400,400)
+ const field=ctx.createRadialGradient(0,0,10,0,0,225)
+ field.addColorStop(0,'#1a4b50');field.addColorStop(1,'#09242a')
+ ctx.fillStyle=field;ctx.beginPath();ctx.arc(0,0,222,0,tau);ctx.fill()
+ ctx.strokeStyle='#679a9b40';ctx.lineWidth=1
+ for(let r=40;r<=210;r+=40){ctx.beginPath();ctx.arc(0,0,r,0,tau);ctx.stroke()}
+ // Draw fading trails behind the opaque trace so overlapping paths retain their hue.
+ ctx.globalCompositeOperation='source-over'
+ ctx.lineJoin='round'
+ for(let layer=4;layer>=0;layer--){
+  ctx.beginPath()
+  const trailSeconds=layer*mix.decay/4000
+  const offset=(phase-trailSeconds/duration())*tau
+  for(let i=0;i<=480;i++){
+   const t=tau*i/480
+   const radius=100+40*Math.cos(a*t+offset)+mix.b*.35*Math.sin(b*t-offset)+mix.bright*.16*Math.cos((a+b)*t+offset)
+   const x=radius*Math.cos(t)+mix.a*.28*Math.sin(b*t+offset)
+   const y=radius*Math.sin(t)+mix.b*.28*Math.sin(a*t)
+   if(i===0)ctx.moveTo(x,y);else ctx.lineTo(x,y)
+  }
+  ctx.strokeStyle=layer===0?'#F4C95D':layer===1?'#F25C2A':'#4c999b'
+  ctx.globalAlpha=layer===0?1:.55*Math.exp(-layer*24/mix.decay)
+  ctx.lineWidth=layer===0?4:2.5
+  ctx.stroke()
+ }
+ ctx.restore()
+}
+function updatePosition(phase){
+ $('needle').setAttribute('transform','rotate('+(phase*360)+' 250 250)')
+ const index=running?Math.floor(phase*12)%12:-1
+ if(index!==lastStep){
+  if(lastStep>=0){
+   pads[lastStep].classList.remove('current')
+   pads[lastStep].removeAttribute('aria-current')
+  }
+  if(index>=0){
+   pads[index].classList.add('current')
+   pads[index].setAttribute('aria-current','step')
+  }
+  lastStep=index
+ }
+}
+function now(){return performance.now()/1000}
+function phaseAt(time){return Math.max(0,time-startTime)%duration()/duration()}
+function canAnimate(){
+ return running&&!reduced.matches&&!document.hidden&&view==='stage'
+}
+function animate(){
+ if(!canAnimate())return
+ const phase=phaseAt(now())
+ paint(phase)
+ updatePosition(phase)
+ frame=requestAnimationFrame(animate)
+}
+function refreshAnimation(){
+ cancelAnimationFrame(frame)
+ const phase=running?phaseAt(now()):0
+ paint(reduced.matches?0:phase)
+ updatePosition(reduced.matches?Math.floor(phase*12)/12:phase)
+ if(canAnimate())frame=requestAnimationFrame(animate)
+}
+reduced.addEventListener('change',refreshAnimation)
+function preview(){
+ const hits=+$('hits').value,rotation=+$('rotation').value
+ $('hitsValue').textContent=hits+' / 12'
+ $('rotationValue').textContent=rotation
+ const pattern=euclidean(hits,rotation)
+ $('pattern').replaceChildren(...pattern.map(hit=>{
+  const bar=document.createElement('span')
+  bar.classList.toggle('hit',hit)
+  return bar
+ }))
+ $('pattern').setAttribute('aria-label','Accent positions '+pattern.flatMap((hit,i)=>hit?[i+1]:[]).join(', '))
+ return pattern
+}
+$('hits').oninput=$('rotation').oninput=preview
+$('rotate').onclick=()=>{$('rotation').value=(+$('rotation').value+1)%12;preview()}
+$('apply').onclick=()=>{state.steps=preview();renderPads();message('Applied Euclidean accents')}
+function renderMix(){
+ for(const key of mixKeys){
+  $(key).value=state.mix[key]
+  $(key+'Value').textContent=state.mix[key]+(key==='decay'?' ms':'%')
+ }
+ $('outerMeter').style.setProperty('--level',state.mix.a+'%')
+ $('innerMeter').style.setProperty('--level',state.mix.b+'%')
+ const {a,b,bright,decay}=state.mix
+ const bandwidth=2+bright*.12
+ $('bars').innerHTML=Array.from({length:32},(_,i)=>{
+  const lane=i%2,level=lane?b:a
+  const harmonic=Math.floor(i/2)
+  const envelope=Math.exp(-harmonic/bandwidth)
+  const persistence=Math.exp(-(harmonic+1)*4/decay)
+  const height=2+level*envelope*persistence
+  return `<rect x="${i*18.75+3}" y="${120-height}" width="12" height="${height}" rx="2" fill="${lane?'#F4C95D':'#F25C2A'}"/>`
+ }).join('')
+ if(reduced.matches)paint(0)
+}
+for(const key of mixKeys)$(key).oninput=()=>{state.mix[key]=Number($(key).value);renderMix()}
+$('resetMix').onclick=()=>{state.mix={...defaults};renderMix();message('Mixer reset')}
+function render(){
+ $('tempo').value=state.tempo
+ $('ratio').value=state.ratio
+ const [a,b]=numbers()
+ $('outer').textContent=a;$('inner').textContent=b
+ $('cycle').textContent=a+' against '+b+' · '+duration().toFixed(2)+' s per cycle'
+ renderPads();renderMix();refreshAnimation()
+}
+function changeTiming(){
+ const value=Number($('tempo').value)
+ state.tempo=Math.min(240,Math.max(30,Math.round(value||state.tempo)))
+ state.ratio=$('ratio').value
+ if(running)restartClock()
+ render()
+ message('Timing updated')
+}
+$('tempo').onchange=$('ratio').onchange=changeTiming
+$('tempo').onkeydown=event=>{if(event.key==='Enter')$('tempo').blur()}
+// Use elapsed time for every position so delayed frames never accumulate drift.
+// The deck stays live when the scope is hidden or continuous motion is disabled.
+function tickDeck(){
+ if(!running||document.hidden||(!reduced.matches&&view==='stage'))return
+ const phase=phaseAt(now())
+ updatePosition(Math.floor(phase*12)/12)
+}
+function restartClock(){
+ startTime=now()
+ updatePosition(0)
+}
+function stop(){
+ running=false
+ clearInterval(timer)
+ timer=undefined
+ $('play').textContent='Start'
+ $('play').setAttribute('aria-pressed','false')
+ refreshAnimation()
+}
+function toggle(){
+ if(running){
+  stop()
+  message('Stopped')
+  return
+ }
+ if(document.hidden)return
+ running=true
+ $('play').textContent='Stop'
+ $('play').setAttribute('aria-pressed','true')
+ restartClock()
+ timer=setInterval(tickDeck,16)
+ refreshAnimation()
+ message('Running · follow the highlighted step')
+}
+$('play').onclick=toggle
+document.addEventListener('visibilitychange',()=>{
+ if(document.hidden&&running){stop();message('Paused while the page was hidden')}
+ refreshAnimation()
+})
+document.addEventListener('keydown',event=>{
+ if(event.repeat||event.ctrlKey||event.metaKey||event.altKey||event.target.matches('input,select,button,textarea'))return
+ if(event.code==='Space'){event.preventDefault();$('play').click()}
+ if(/^[1-4]$/.test(event.key))tabs[Number(event.key)-1].click()
+})
+restore();preview();renderBank();render()
+</script>
+</body>
+</html>

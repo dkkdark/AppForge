@@ -117,7 +117,7 @@ function focused(payload, game = false) {
       id: s.id,
       title: s.id,
       image: s.image,
-      url: s.source,
+      url: "https://studio"+i+".example.org/",
       decision: i
         ? 'Synchronize two views along the same baseline'
         : 'Move the active selection inside the working area',
@@ -126,11 +126,21 @@ function focused(payload, game = false) {
         : 'The controls would be detached from their effect',
     }))
     payload.portfolio = { index, screenshot, sources }
+    payload.evidence = sources.map(({ id, title, url, image, decision }) => ({
+      id, title, url, image, locator: 'center', kind: game ? 'game' : 'web',
+      observation: decision + (game
+        ? ' #f5ecdf #1d2538 #c8553d #f4d58d #3b8a6e'
+        : ' #ffffff #f3f5fc #0f172a #1d4ed8 #ff7a00'),
+    }))
+    for(const [i,ref] of require('./balance-fixture').extra.entries())
+      payload.evidence.push({...ref,locator:'center',image:inspirations[i+2].image})
+    if (!game) payload.evidence.forEach((row, i) => {
+      row.covers = i < 2 ? ['headings', 'buttons', 'inputs', 'navigation'] : ['surfaces', 'captions']
+    })
     payload.restrainedDefault = 'Compact list with times in the margin'
     delete payload.references
     payload.investigations.forEach((v, i) => {
       if (!game) v.displayFamily = 'Onest'
-      v.rough = { screen: 'draft-' + i + '.png', mobile: 'phone-' + i + '.png' }
       v.prediction = 'Visible change for ' + v.question
       v.leadSourceId = sources[i].id
       v.typeReason = 'Align changing quantities in a narrow space'
@@ -155,3 +165,102 @@ function focused(payload, game = false) {
 }
 module.exports.focused = focused
 module.exports.challenge = challenge
+
+const fs = require('node:fs')
+const { join } = require('node:path')
+const { write } = require('../plugins/appforge/lib/files')
+const decisions = require('../plugins/appforge/lib/decisions')
+
+module.exports.prepareKit = (dir, planned, kind, css, prompt, views = []) => {
+  const folder = join(dir, 'kit')
+  const sources = planned.map(({ image, ...source }) => source)
+  const ids = sources.map(s => s.id)
+  const rows = [
+    ['form', 'Comparable values share a baseline', 'Align related quantities in one row', 'Trace the row across columns'],
+    ['color', 'Dark values contrast with paper', 'Reserve accent for changed values', 'Inspect before and after contrast'],
+    ['type', 'Steady numeral widths', 'Apply tabular figures to prices and counts', 'Compare 111 to 888'],
+    ['mark', 'Name shares the task heading', 'Use the display face on the title', 'Look for duplicate mastheads'],
+    ['interaction', 'Options sit beside affected values', 'Keep the active choice in its row', 'Check the changed row stays visible'],
+    ['narrow', 'Vertical comparison on a narrow panel', 'Wrap the control under the value', 'Inspect a long value at phone width'],
+  ]
+  if (kind === 'game') rows.push(
+    ['technique', 'Dark outlines separate coats', 'Outline the inherited color swatches', 'Check the light coat on paper'],
+    ['motion', 'Existing traits remain still', 'Move the newborn into the roster', 'Compare the parent positions'],
+    ['consequence', 'The forecast changes after pairing', 'Replace odds with the born coat', 'Compare play and outcome'],
+  )
+  for (const key of views)
+    rows.push(['view-'+key, 'Example of '+key, 'Assemble '+key, 'Enter and return from '+key])
+  const direction = {}
+  if (kind === 'web') {
+    Object.assign(direction, require('./balance-fixture').system(ids[0]))
+    direction.premise = {
+      categoryDefault: 'Full-width promotional image and equal pricing cards',
+      restrainedDefault: 'Plain hero followed by a services index',
+      departure: 'Compare turnaround against prices inside the selection row',
+      surfaceArchetype: 'service ledger',
+      axes: { atmosphere: 'bright white counter', navigation: 'anchored services index',
+        entryDominance: 'selection and hours on one line', typeVoice: 'tabular prices' },
+    }
+    direction.elementRefs = Object.fromEntries([
+      ['buttons',0,'button','Rounded primary action beside amount'],
+      ['inputs',1,'input','Search immediately above the list'],
+      ['headings',0,'h1','Service title precedes introduction'],
+      ['captions',2,'.meta','Hours aligned on tabular figures'],
+      ['surfaces',3,'.row','Flat white lines on pale background'],
+      ['navigation',1,'nav','Single row of spaced section links'],
+    ].map(([key,i,selector,anatomy]) => [key,{sources:[ids[i]],selectors:[selector],anatomy}]))
+    direction.examples = [
+      {id:'row',sources:[ids[0]],do:'<article class="row">Service</article>',avoid:'Do not stack the selection'},
+      {id:'meta',sources:[ids[1]],do:'<span class="meta">48 h</span>',avoid:'Do not remove hours'},
+    ]
+    prompt += ' ' + direction.examples.map(e => '['+e.sources[0]+'] '+e.do+' '+e.avoid).join(' ')
+    css += '.list{display:block}input{font:inherit}h1{line-height:1.1}'
+  }
+  write(join(folder, 'order.json'), {
+    ...direction,
+    components: rows.map(([id, observed, apply, check], i) => ({
+      id, observed, apply, check, sources: [ids[i % 2]],
+    })),
+    outputs: ['index.html'],
+  })
+  const file=join(folder,'order.json')
+  write(file,require('./balance-fixture').mix(JSON.parse(fs.readFileSync(file)),ids[0],ids[1]))
+  if (kind === 'web') {
+    const sheet = require('postcss').parse(css)
+    const annotate = r => r.before({ text: '@ref ' + ids.join(',') + ' | Align ' + (r.selector || r.name) + ' with the comparison' })
+    sheet.walkRules(annotate)
+    sheet.walkAtRules('font-face', annotate)
+    css = sheet.toString()
+    write(join(folder, 'sources.json'), sources)
+  } else {
+    write(join(folder, 'decisions.json'), {
+      kind, sources, inventory: { coat: '#c8553d', meter: '#3b8a6e' },
+      rules: [{ keys: ['coat', 'meter'], values: ['#c8553d', '#3b8a6e'], sources: ids, reason: 'Separate parent coat markings from stamina bars' }],
+    })
+  }
+  fs.writeFileSync(join(folder, 'style.css'), css)
+  return { kit: 'kit', prompt }
+}
+
+module.exports.refreshReferences = (folder, kind) =>
+  write(join(folder, 'references.json'), decisions.draft(folder, kind))
+
+module.exports.assemble = (editable, receipt, html) => {
+  require('../plugins/appforge/lib/preflight').issue(receipt, editable)
+  fs.writeFileSync(join(editable, 'index.html'), html)
+  module.exports.refreshReferences(editable, receipt.kind)
+}
+
+module.exports.benchmark = ({ order, baseline }, failure) => ({
+  rows: order.components.map(({ id, sources }) => ({
+    axis: id,
+    source: sources[0],
+    region: 'visible region ' + id,
+    standard: 'reference treatment of ' + id,
+    observed: (baseline ? 'rendered result for ' : 'kit reading of ') + id + sources.map(s=>' ['+s+']').join(''),
+    verdict: failure && id === 'narrow' ? failure : 'meets',
+    repair: failure && id === 'narrow' ? 'Keep the quantity visible on phones' : '',
+  })),
+  verdict: failure ? 'revise' : 'accept',
+  summary: failure ? 'Rework phone view' : 'All regions accounted for',
+})

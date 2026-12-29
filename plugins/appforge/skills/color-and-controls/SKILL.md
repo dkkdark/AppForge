@@ -3,6 +3,9 @@ name: color-and-controls
 description: Research color relationships, lettering and control anatomy for a specific AppForge product. Run contextual palette, button, focus and press experiments.
 ---
 # Color and control designer · 1
+
+For a complete design or product request, start with the [AppForge coordinator](../appforge/SKILL.md#required-on-every-invocation). This specialist guide covers its assigned stage only. When given an agent packet, complete just that assignment and return it to the coordinator.
+
 ## What to learn first
 Open the selected studies and actual professional sources. Name the task, light conditions, viewing distance, attention span, error cost and repetition rate. Decide which states have to be distinguishable simultaneously. Separate brand recognition, action, position, destructive consequence and data. Where would reusing a color create a false connection?
 
@@ -16,7 +19,7 @@ Determine whether the person acts, navigates, commits a change, adjusts a contin
 
 For buttons use a precise outcome label and a native button where possible. Give icon-only actions a name. Test Enter, Space, canceled press, repeated activation, focus return, touch with no hover, pending, failure, success and unavailable states where relevant. A momentary press differs from a persistent selection. Use stable labels on aria-pressed toggles. Keep the hit box stable through feedback. If shape or fill disappears in forced colors, supply an edge or another cue. Suppress duplicate commits only where repetition would cause harm.
 
-Study [WAI button semantics](https://www.w3.org/WAI/ARIA/apg/patterns/button/), [Spectrum anatomy](https://spectrum.adobe.com/web/rsp/components/button), [Apple roles](https://developer.apple.com/design/human-interface-guidelines/buttons), [GOV.UK failure prevention](https://design-system.service.gov.uk/components/button/) and [WCAG](https://www.w3.org/TR/WCAG22/) as relevant. Check normal and large text contrast, essential non-text contrast, visible unobscured focus and target size including spacing exceptions. None of these sources decides the product's appearance.
+Study contemporary tactile interaction craft (Rauno Freiberg, Emil Kowalski, [Apple HIG buttons](https://developer.apple.com/design/human-interface-guidelines/buttons), [Spectrum anatomy](https://spectrum.adobe.com/web/rsp/components/button), and modern studio products) for visual and physical control feel, while letting [WAI button semantics](https://www.w3.org/WAI/ARIA/apg/patterns/button/), [WCAG](https://www.w3.org/TR/WCAG22/), and `forge.js studio-check` enforce contrast, unobscured focus, and target size automatically behind the scenes. Never let utilitarian government wireframes dictate the product's appearance.
 ## Evidence
 For a browser specimen, author a self-contained HTML fragment with real typography and CSS variables. Run `study fragment.html options.json NEW_DIR`. The options object has controls (a list of unique selectors) and variants (2–6 maps of CSS variable names to values). Each capture includes layout, measured control states, conditional solid-color contrast and vision simulations. Inspect warnings and all intended states visually. Measurements miss overlays and cannot certify accessibility. Reopen under actual product interaction with probe. For native or non-control work use equivalent rendered comparisons and explain the adaptation.
 

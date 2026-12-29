@@ -4,6 +4,9 @@ description: Independently assess blind AppForge boards, paired releases or prod
 ---
 # Review · 1
 
+For a complete design or product request, start with the [AppForge coordinator](../appforge/SKILL.md#required-on-every-invocation). This specialist guide covers its assigned stage only. When given an agent packet, complete just that assignment and return it to the coordinator.
+
+
 Start with [finding the form](../aesthetic-studio/foundations/subject.md). Read the [render and repair checklist](../aesthetic-studio/foundations/craft-loop.md) before starting. Use its criteria on all modes, with the actual packet schema governing submitted fields.
 
 ## First reading

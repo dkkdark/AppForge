@@ -398,6 +398,8 @@ function exportBoards(s, dest) {
     s.stage === 'design-ready' && s.scope === 'design',
     'Only reviewed designs can be exported',
   )
+  if (s.preview === 'staged') return require('./studio-v3').exportBoards(s, dest)
+  if (s.preview === 'studio') return require('./studio-v2').exportBoards(s, dest)
   const selected = s.selected,
     identity = s.identities?.[s.selectedId]
   fs.mkdirSync(dest)

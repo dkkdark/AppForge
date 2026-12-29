@@ -112,8 +112,14 @@ function drawPng(dir, name, { width = 480, height = 300, kind = 'studio', seed =
   return file
 }
 
-function realisticAuthorHtml(tag, extra = '', displayFont = 'Onest') {
+function catalogStyle(displayFont) {
+  return `:root{--ground:#ffffff;--surface:#f3f5fc;--ink:#0f172a;--primary:#1d4ed8;--accent:#ff7a00}body{margin:0;font-family:'${displayFont}',sans-serif;background:var(--ground);color:var(--ink);line-height:1.5}header,section,footer{max-width:1240px;margin:0 auto;padding:28px 32px}main{background:var(--surface)}nav{display:flex;gap:24px;align-items:center}button{background:var(--primary);color:var(--ground);border:0;border-radius:10px;padding:10px 18px;font-weight:600;cursor:pointer}.row{display:flex;justify-content:space-between;align-items:center;gap:20px;border-bottom:1px solid var(--surface);padding:14px 0;background:var(--ground)}.meta{display:flex;align-items:center;gap:14px;font-variant-numeric:tabular-nums}.faq{border-bottom:1px solid var(--surface);padding:14px 0}footer{display:grid;grid-template-columns:repeat(3,1fr);gap:24px;background:var(--ink);color:var(--ground)}`
+}
+function realisticAuthorHtml(tag, extra = '', displayFont = 'Onest', receipt) {
   const fontUrl = `https://fonts.googleapis.com/css2?family=${encodeURIComponent(displayFont)}:wght@400;600;700&display=swap`
+  const styles = receipt
+    ? '<link rel="stylesheet" href="style.css">'
+    : `<link rel="stylesheet" href="${fontUrl}"><style>${catalogStyle(displayFont)}</style>`
   const pad = Array.from(
     { length: 24 },
     (_, i) =>
@@ -124,17 +130,30 @@ function realisticAuthorHtml(tag, extra = '', displayFont = 'Onest') {
     (_, i) =>
       `<article class="faq"><h3>Common question ${i + 1}</h3><p>Direct factual operational answer explaining timelines, quality inspection, cancellation policy, and accountability without filler.</p></article>`,
   ).join('\n')
-  return `<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>${tag}</title><link rel="stylesheet" href="${fontUrl}"><style>:root{--ground:#ffffff;--surface:#f3f5fc;--ink:#0f172a;--primary:#1d4ed8;--accent:#ff7a00}body{margin:0;font-family:'${displayFont}',sans-serif;background:var(--ground);color:var(--ink);line-height:1.5}header,section,footer{max-width:1240px;margin:0 auto;padding:28px 32px}main{background:var(--surface)}nav{display:flex;gap:24px;align-items:center}button{background:var(--primary);color:var(--ground);border:0;border-radius:10px;padding:10px 18px;font-weight:600;cursor:pointer}.row{display:flex;justify-content:space-between;align-items:center;gap:20px;border-bottom:1px solid var(--surface);padding:14px 0;background:var(--ground)}.meta{display:flex;align-items:center;gap:14px;font-variant-numeric:tabular-nums}.faq{border-bottom:1px solid var(--surface);padding:14px 0}footer{display:grid;grid-template-columns:repeat(3,1fr);gap:24px;background:var(--ink);color:var(--ground)}</style></head><body><header><nav><a href="#hero">${tag}</a><a href="#catalog">Catalog</a><a href="#process">Method</a><a href="#faq">FAQ</a><a href="#contacts">Contacts</a><button type="button" id="openPlan">Your plan</button></nav></header><main><section id="hero"><h1>${tag}</h1><p>Complete interactive product built strictly from pixel-sampled colors and harvested layout geometry.</p><button type="button" id="cta1">Start scenario</button></section><section id="catalog"><h2>Interactive catalog and pricing</h2><input type="search" aria-label="Search" placeholder="Search items" /><div class="list">${pad}</div></section><section id="process"><h2>How the workflow and inspection operate</h2><p>Step-by-step operational explanation paired with transparent material notes and live schedule recalculation.</p></section><section id="faq"><h2>Policies, guarantees, and common questions</h2>${faqs}</section></main><footer id="contacts"><div><h3>${tag} Studio</h3><p>Main street 24, daily 09:00 to 21:00, direct support line +1 555 014 2890.</p></div><div><h3>Services</h3><p>Primary catalog, scheduled pickup, specialist inspection, and flexible rescheduling.</p></div><div><h3>Accountability</h3><p>Written inspection receipt before work begins, transparent pricing, and verified local persistence.</p></div></footer>${extra}</body></html>`
+  return `<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>${tag}</title>${styles}</head><body><header><nav><a href="#hero">${tag}</a><a href="#catalog">Catalog</a><a href="#process">Method</a><a href="#faq">FAQ</a><a href="#contacts">Contacts</a><button type="button" id="openPlan">Your plan</button></nav></header><main><section id="hero"><h1>${tag}</h1><p>Complete interactive product built strictly from pixel-sampled colors and harvested layout geometry.</p><button type="button" id="cta1">Start scenario</button></section><section id="catalog"><h2>Interactive catalog and pricing</h2><input type="search" aria-label="Search" placeholder="Search items" /><div class="list">${pad}</div></section><section id="process"><h2>How the workflow and inspection operate</h2><p>Step-by-step operational explanation paired with transparent material notes and live schedule recalculation.</p></section><section id="faq"><h2>Policies, guarantees, and common questions</h2>${faqs}</section></main><footer id="contacts"><div><h3>${tag} Studio</h3><p>Main street 24, daily 09:00 to 21:00, direct support line +1 555 014 2890.</p></div><div><h3>Services</h3><p>Primary catalog, scheduled pickup, specialist inspection, and flexible rescheduling.</p></div><div><h3>Accountability</h3><p>Written inspection receipt before work begins, transparent pricing, and verified local persistence.</p></div></footer>${extra}</body></html>`
 }
 
-function makeAuthorFiles(dir, tag, kind, displayFont = 'Onest') {
+function makeAuthorFiles(dir, tag, kind, displayFont = 'Onest', receipt) {
   const sub = path.join(dir, tag)
-  fs.mkdirSync(path.join(sub, 'editable'), { recursive: true })
-  fs.writeFileSync(path.join(sub, 'editable', 'index.html'), realisticAuthorHtml(tag, '', displayFont))
+  const editable = path.join(sub, 'editable')
+  const html = realisticAuthorHtml(tag, '', displayFont, receipt)
+  if (receipt) craftFixture.assemble(editable, receipt, html)
+  else {
+    fs.mkdirSync(editable, { recursive: true })
+    fs.writeFileSync(path.join(editable, 'index.html'), html)
+  }
   drawPng(sub, 'screen.png', { width: 480, height: 300, kind, seed: tag.length })
   drawPng(sub, 'mobile.png', { width: 220, height: 420, kind, seed: tag.length + 2 })
   drawPng(sub, 'secondary.png', { width: 480, height: 300, kind, seed: tag.length + 4 })
   drawPng(sub, 'toolkit.png', { width: 420, height: 280, kind, seed: tag.length + 6 })
+  if (receipt) {
+    const capture = path.join(sub,'views')
+    fs.mkdirSync(capture)
+    for (const [i,key] of discoverPayload().appCompleteness.realViews.entries()) {
+      drawPng(capture,key+'.png',{width:720,height:340,kind:['clone-light','dark-sidebar','warm-beige'][i],seed:30+i})
+      drawPng(capture,key+'-mobile.png',{width:220,height:340,kind:['clone-light','dark-sidebar','warm-beige'][i],seed:40+i})
+    }
+  }
   return sub
 }
 
@@ -577,15 +596,27 @@ function authorPayload(
   }
 }
 
-test('fast studio mode is default for both web products and games, while explicit quick mode stays supported', (t) => {
+test('Staged v3 mode is default for web and games, while explicit studio, fast and quick modes stay supported', (t) => {
   const dir = sandbox(t)
   const webRoot = path.join(dir, 'web-run')
   start(webRoot, 'Create a modern investment portfolio website')
-  assert.equal(load(webRoot).preview, 'fast')
+  assert.equal(load(webRoot).preview, 'staged')
+
+  const v2WebRoot = path.join(dir, 'v2-web-run')
+  start(v2WebRoot, 'Create a modern investment portfolio website', { preview: 'studio' })
+  assert.equal(load(v2WebRoot).preview, 'studio')
+
+  const fastWebRoot = path.join(dir, 'fast-web-run')
+  start(fastWebRoot, 'Create a modern investment portfolio website', { preview: 'fast' })
+  assert.equal(load(fastWebRoot).preview, 'fast')
 
   const gameRoot = path.join(dir, 'game-run')
   start(gameRoot, '3D mobile puzzle game')
-  assert.equal(load(gameRoot).preview, 'fast')
+  assert.equal(load(gameRoot).preview, 'staged')
+
+  const fastGameRoot = path.join(dir, 'fast-game-run')
+  start(fastGameRoot, '3D mobile puzzle game', { preview: 'fast' })
+  assert.equal(load(fastGameRoot).preview, 'fast')
 
   const quickGameRoot = path.join(dir, 'quick-game-run')
   start(quickGameRoot, '3D mobile puzzle game', { preview: 'quick' })
@@ -593,7 +624,7 @@ test('fast studio mode is default for both web products and games, while explici
 
   assert.throws(
     () => start(path.join(dir, 'bad'), 'site', { preview: 'invalid' }),
-    /fast, quick or full/,
+    /staged, studio, fast, quick or full/,
   )
 })
 
@@ -725,7 +756,7 @@ test('saved craft v1 fast mode end-to-end: 1-pass authors, jury refinements forw
     return file
   }
 
-  start(root, 'Investment portfolio stress-test landing page', { rounds: 2 })
+  start(root, 'Investment portfolio stress-test landing page', { preview: 'fast', rounds: 2 })
   writeJson(root,'session.json',{...load(root),craftLoop:1})
   assert.equal(load(root).stage, 'discover')
 
@@ -1101,7 +1132,32 @@ button{padding:12px 20px;background:#1d4ed8;color:#fff;border:0;font-size:16px;c
   assert.equal(st.stage, 'complete')
 })
 
-test('fast mode retries unresolved craft defects and exports only after fresh approval', (t) => {
+test('saved craft v3 sessions without preflight still accept the original roughs and open authors', (t) => {
+  const dir = sandbox(t)
+  const root = path.join(dir, 'legacy')
+  const { write } = require(mod + 'files')
+  start(root, 'Editorial design only', { preview: 'fast', scope: 'design' })
+  const saved = load(root)
+  delete saved.preflight
+  write(path.join(root, 'session.json'), saved)
+  const response = path.join(dir, 'result.json')
+  write(response, craftFixture.focused(discoverPayload()))
+  submit(root, 'discover', response, 'coord')
+  const research = craftFixture.focused(researchPayload(dir))
+  delete research.evidence
+  assert.match(packet(root, 'research').instructions, /craft-roughs/)
+  for (const [seed, kind] of ['studio', 'dark-studio'].entries()) {
+    const rough = { screen: 'draft-' + seed + '.png', mobile: 'phone-' + seed + '.png' }
+    research.investigations[seed].rough = rough
+    drawPng(dir, rough.screen, { width: 320, height: 190, kind, seed })
+    drawPng(dir, rough.mobile, { width: 160, height: 320, kind, seed })
+  }
+  write(response, research)
+  assert.equal(submit(root, 'research', response, 'researcher').stage, 'author')
+  assert(fs.existsSync(packet(root, 'author-1').data.inquiry.rough.mobile))
+})
+
+test('fast mode seals independent kits, retries unresolved craft defects and exports only after fresh approval', (t) => {
   const dir = sandbox(t)
   const root = path.join(dir, 'design-run')
   const writeJson = (folder, name, obj) => {
@@ -1110,28 +1166,151 @@ test('fast mode retries unresolved craft defects and exports only after fresh ap
     return file
   }
 
-  start(root, 'Editorial design only', { scope: 'design', manual: true, rounds: 4 })
-  for (const [seed, kind] of ['studio','dark-studio'].entries()) {
-    drawPng(dir,'draft-'+seed+'.png',{width:320,height:190,kind,seed})
-    drawPng(dir,'phone-'+seed+'.png',{width:160,height:320,kind,seed})
-  }
-  assert.equal(load(root).craftLoop,3)
-  assert.match(packet(root,'discover').instructions,/specific to this task/)
+  start(root, 'Editorial design only', { preview: 'fast', scope: 'design', manual: true, rounds: 4 })
+  assert.equal(load(root).craftLoop, 3)
+  assert.equal(load(root).preflight, true)
+  assert.match(packet(root, 'discover').instructions, /specific to this task/)
   submit(root, 'discover', writeJson(dir, 'd.json', discoverPayload()), 'coord')
-  submit(root, 'research', writeJson(dir, 'r.json', researchPayload(dir)), 'researcher')
-  const own = packet(root,'author-1').data
-  assert.equal(own.layoutBlueprint,undefined)
-  assert.equal(own.departure,undefined)
-  assert.notEqual(own.worldSeed.form,packet(root,'author-2').data.worldSeed.form)
-  assert(own.inquiry.prediction)
-  assert(fs.existsSync(own.inquiry.rough.mobile))
-  assert.equal(own.product.sharedCase,packet(root,'author-2').data.product.sharedCase)
-  assert(!JSON.stringify(own).includes(craftFixture.directions()[1].form))
+  assert.doesNotMatch(packet(root, 'research').instructions, /craft-roughs/)
+  const research = writeJson(dir, 'r.json', researchPayload(dir))
+  const old = JSON.parse(fs.readFileSync(research))
+  old.investigations[0].rough = { screen: 'draft.png', mobile: 'narrow.png' }
+  const oldFile = path.join(dir, 'old.json')
+  fs.writeFileSync(oldFile, JSON.stringify(old))
+  assert.throws(() => submit(root, 'research', oldFile, 'researcher'), /additional properties|rough/)
+  delete old.investigations[0].rough
+  old.evidence[0].url = 'https://other.example.com/'
+  fs.writeFileSync(oldFile, JSON.stringify(old))
+  assert.throws(() => submit(root, 'research', oldFile, 'researcher'), /Missing research evidence/)
+  old.evidence[0].url = old.portfolio.sources[0].url
+  old.evidence[0].image = old.evidence[1].image
+  fs.writeFileSync(oldFile, JSON.stringify(old))
+  assert.throws(() => submit(root, 'research', oldFile, 'researcher'), /independent evidence captures/)
+  const afterResearch = submit(root, 'research', research, 'researcher')
+  assert.equal(afterResearch.stage, 'kit')
+  assert.deepEqual(afterResearch.pending, ['kit-1', 'kit-2'])
+  assert.throws(() => packet(root, 'author-1'), /pending assignment/)
+  const assignments = path.join(dir, 'assignments')
+  pack(root, assignments)
+  const brief = JSON.parse(fs.readFileSync(path.join(assignments, 'kit-1', 'task.json')))
+  assert.equal(brief.data.product.sharedCase, load(root).discovery.sharedCase)
+  assert(!JSON.stringify(brief).includes(old.investigations[1].question))
 
-  const a1Dir = makeAuthorFiles(dir, 'd1', 'studio', 'Onest')
-  const a2Dir = makeAuthorFiles(dir, 'd2', 'dark-studio', 'Onest')
-  submit(root, 'author-1', writeJson(a1Dir, 'r.json', authorPayload('D1', 'Optical Studio', 'full-bleed-immersion', 'crisp-white', 'pure-wordmark', 'Onest')), 'artist-1')
-  submit(root, 'author-2', writeJson(a2Dir, 'r.json', authorPayload('D2', 'Spatial Dark-Studio', 'monumental-poster', 'deep-dark', 'oversized-masthead', 'Onest')), 'artist-2')
+  const plan = (id, name, change = '') => {
+    const folder = path.join(dir, name)
+    const { data, instructions } = packet(root, id)
+    assert.match(instructions, /before-drawing.md/)
+    assert.equal(data.product.worldSeeds, undefined)
+    assert.deepEqual(Object.keys(data.portfolio), ['sources'])
+    const css = "@font-face{font-family:'Onest';src:local('Onest')}" + catalogStyle('Onest') +
+      (id === 'kit-1' ? '.row{gap:12px}' : '.row{gap:18px}') + change
+    const prompt = data.worldSeed.form + '. Test the changed value at both widths. ' +
+      (data.revision?.correction || '')
+    assert(data.evidence.every(row => fs.existsSync(row.image) && path.isAbsolute(row.image)))
+    const kit = craftFixture.prepareKit(folder, data.evidence, 'web', css, prompt, data.product.appCompleteness.realViews)
+    return writeJson(folder, 'result.json', kit)
+  }
+  const firstKit = plan('kit-1', 'first')
+  const secondKit = plan('kit-2', 'second')
+  assert(!JSON.stringify(packet(root, 'kit-1')).includes(old.investigations[1].question))
+  assert.throws(() => submit(root, 'kit-1', firstKit, 'researcher'), /fresh independent/)
+  const register = path.join(dir, 'first', 'kit', 'sources.json')
+  const original = fs.readFileSync(register)
+  const altered = JSON.parse(original)
+  altered[0].observation += ' and an extra accent'
+  fs.writeFileSync(register, JSON.stringify(altered))
+  assert.throws(() => submit(root, 'kit-1', firstKit, 'planner-1'), /changed observation/)
+  fs.writeFileSync(register, original)
+  const partial = submit(root, 'kit-2', secondKit, 'planner-2')
+  assert.deepEqual(partial.pending, ['kit-1'])
+  assert.throws(() => packet(root, 'author-2'), /pending assignment/)
+  assert.throws(() => submit(root, 'kit-1', firstKit, 'planner-2'), /fresh independent/)
+  // A saved preflight session predating benchmark review retains its schema and routing.
+  const legacy = path.join(dir, 'legacy-preflight')
+  fs.cpSync(root, legacy, { recursive: true })
+  const saved = load(legacy)
+  delete saved.benchmark
+  writeJson(legacy, 'session.json', saved)
+  assert.deepEqual(submit(legacy, 'kit-1', firstKit, 'planner-1').pending, ['author-1', 'author-2'])
+
+  const review = (id, actor, failure) => {
+    const { data, instructions } = packet(root, id)
+    assert.match(instructions, /foundations\/benchmark.md/)
+    assert.equal(data.product.worldSeeds, undefined)
+    assert(data.evidence.every(row => fs.existsSync(row.image)))
+    return submit(root, id, writeJson(dir, id + '.json', craftFixture.benchmark(data, failure)), actor)
+  }
+  assert.deepEqual(submit(root, 'kit-1', firstKit, 'planner-1').pending, ['inspect-1', 'inspect-2'])
+  const inspection = packet(root, 'inspect-1').data
+  const inspectAssignments = path.join(dir, 'inspect-packets')
+  pack(root, inspectAssignments)
+  const task = JSON.parse(fs.readFileSync(path.join(inspectAssignments, 'inspect-1', 'task.json')))
+  assert.deepEqual(task.data.order, inspection.order)
+  assert.deepEqual(task.data.evidence, inspection.evidence)
+  assert.deepEqual(task.data.kit, inspection.kit)
+  const tampered = load(root)
+  tampered.kits['author-1'].prompt += ' Substitute a different kit.'
+  assert.throws(() => packet(root, 'inspect-1', tampered), /Changed kit or prompt/)
+  assert.equal(inspection.kit.digest, load(root).kits['author-1'].digest)
+  assert.equal(inspection.order.components.length, 9)
+  assert.equal(inspection.views, undefined)
+  assert(!JSON.stringify(inspection).includes(load(root).kits['author-2'].prompt))
+  assert.throws(() => review('inspect-1', '  planner-1 '), /fresh independent/)
+  assert.throws(() => review('inspect-1', '   '), /actual session/)
+  assert.throws(() => packet(root, 'author-1'), /pending assignment/)
+  assert.deepEqual(review('inspect-2', 'inspector-2').pending, ['inspect-1'])
+  assert.throws(() => packet(root, 'author-2'), /pending assignment/)
+  assert.throws(() => review('inspect-1', 'inspector-2'), /fresh independent/)
+  // A failure before the first drawing holds the entire original batch.
+  const held = path.join(dir, 'held')
+  fs.cpSync(root, held, { recursive: true })
+  const unknown = writeJson(dir, 'unknown.json', craftFixture.benchmark(inspection, 'unknown'))
+  assert.deepEqual(submit(held, 'inspect-1', unknown, 'inspector-1').pending, ['kit-1'])
+  assert.throws(() => packet(held, 'author-2'), /pending assignment/)
+  const replacementKit = JSON.parse(fs.readFileSync(firstKit))
+  replacementKit.prompt += ' Test the narrowest price column with the quantity visible.'
+  const repaired = writeJson(path.dirname(firstKit), 'replacement.json', replacementKit)
+  assert.deepEqual(submit(held, 'kit-1', repaired, 'new-director').pending, ['inspect-1'])
+  const approval = writeJson(dir, 'ok.json', craftFixture.benchmark(packet(held, 'inspect-1').data))
+  assert.throws(() => submit(held, 'inspect-1', approval, 'inspector-1'), /fresh independent/)
+  assert.deepEqual(submit(held, 'inspect-1', approval, 'new-inspector').pending, ['author-1', 'author-2'])
+
+  assert.deepEqual(review('inspect-1', 'inspector-1').pending, ['author-1', 'author-2'])
+  const own = packet(root, 'author-1').data
+  const other = packet(root, 'author-2').data
+  assert.deepEqual(own.standards, load(root).benchmark.inspect['author-1'].report.rows
+    .map(({axis, source, standard}) => ({axis, source, standard})))
+  assert.equal(own.baseline, undefined)
+  assert.equal(own.layoutBlueprint, undefined)
+  assert.equal(own.departure, undefined)
+  assert.notEqual(own.worldSeed.form, other.worldSeed.form)
+  assert(own.inquiry.prediction)
+  assert.equal(own.inquiry.rough, undefined)
+  assert.equal(own.product.sharedCase, other.product.sharedCase)
+  assert(!JSON.stringify(own).includes(other.worldSeed.form))
+  assert(own.kit.prompt.startsWith(own.worldSeed.form))
+  assert(other.kit.prompt.startsWith(other.worldSeed.form))
+  assert(fs.existsSync(path.join(own.kit.dir, 'order.json')))
+  assert.notEqual(own.kit.digest, other.kit.digest)
+
+  const a1Dir = makeAuthorFiles(dir, 'd1', 'studio', 'Onest', own.kit)
+  const a2Dir = makeAuthorFiles(dir, 'd2', 'dark-studio', 'Onest', other.kit)
+  const a1 = writeJson(a1Dir, 'r.json', authorPayload('D1', 'Optical Studio', 'full-bleed-immersion', 'crisp-white', 'pure-wordmark', 'Onest'))
+  const a2 = writeJson(a2Dir, 'r.json', authorPayload('D2', 'Spatial Dark-Studio', 'monumental-poster', 'deep-dark', 'oversized-masthead', 'Onest'))
+  for (const actor of ['researcher', 'planner-1', 'planner-2', 'inspector-2'])
+    assert.throws(() => submit(root, 'author-1', a1, actor), /fresh independent/)
+  // A self-consistent regenerated reference map cannot authorize a different slot's styles.
+  const ed = path.join(a1Dir, 'editable')
+  const replaceSheet = kit => {
+    fs.copyFileSync(path.join(kit.dir, 'style.css'), path.join(ed, 'style.css'))
+    craftFixture.refreshReferences(ed, 'web')
+  }
+  replaceSheet(other.kit)
+  assert.throws(() => submit(root, 'author-1', a1, 'artist-1'), /Changed approved component/)
+  replaceSheet(own.kit)
+  submit(root, 'author-1', a1, 'artist-1')
+  assert.throws(() => submit(root, 'author-2', a2, 'artist-1'), /fresh independent/)
+  submit(root, 'author-2', a2, 'artist-2')
 
   const failB = {
     choice: 'A',
@@ -1171,16 +1350,26 @@ test('fast mode retries unresolved craft defects and exports only after fresh ap
   }
   // Round 1 jury failure reopens ONLY the failing slot (preChoiceRetries becomes 1)
   let st = submit(root, 'jury', writeJson(dir, 'j1.json', failB), 'jury-1')
-  assert.equal(st.stage, 'author')
+  assert.equal(st.stage, 'kit')
   assert.equal(st.pending.length, 1)
-  const retrySlot = st.pending[0]
+  const retryKit = st.pending[0]
+  const retrySlot = retryKit.replace('kit-', 'author-')
+  const repair = packet(root, retryKit).data
   assert.equal(load(root).preChoiceRetries, 1)
+  assert.match(repair.revision.correction, /Break the split-hero/)
+  assert.equal(repair.previousKit.digest, load(root).kits[retrySlot].digest)
+  const replacement = plan(retryKit, 'repair-kit', '.row{flex-wrap:wrap}')
+  const [recheck] = submit(root, retryKit, replacement, 'planner-repair').pending
+  assert.deepEqual(review(recheck, 'inspector-repair').pending, [retrySlot])
+  const revised = packet(root, retrySlot).data
+  assert.deepEqual(revised.revision, repair.revision)
+  assert.notEqual(revised.kit.digest, repair.previousKit.digest)
+  assert(fs.existsSync(repair.previousKit.dir))
 
-  // Author repairs in the same slot (allowed to reuse same actor context!)
   const isSlot1 = retrySlot === 'author-1'
   const repFont = 'Onest'
   const repairKind = isSlot1 ? 'studio' : 'dark-studio'
-  const repDir = makeAuthorFiles(dir, 'repaired', repairKind, repFont)
+  const repDir = makeAuthorFiles(dir, 'repaired', repairKind, repFont, revised.kit)
   drawPng(repDir, 'screen.png', { width: 480, height: 300, kind: repairKind, seed: 1 })
   st = submit(
     root,
@@ -1197,7 +1386,7 @@ test('fast mode retries unresolved craft defects and exports only after fresh ap
         repFont,
       ),
     ),
-    isSlot1 ? 'artist-1' : 'artist-2',
+    'artist-repair',
   )
   assert.equal(st.stage, 'jury')
   assert.deepEqual(Object.keys(packet(root,'jury').data).sort(),['brief','candidates','sequence','sharedCase'])
@@ -1219,24 +1408,88 @@ test('fast mode retries unresolved craft defects and exports only after fresh ap
   assert.match(blocked.blockers.join(' '), /price disappears/)
   assert.equal(blocked.gallery,undefined)
   st = submit(root, 'jury', writeJson(dir, 'j2.json', second), 'jury-2')
-  assert.equal(st.stage, 'author')
+  assert.equal(st.stage, 'kit')
   assert.equal(st.designRepairs, 2)
   assert.equal(st.remaining, 4)
-  const slot = st.pending[0]
+  const mobileKit = st.pending[0]
+  assert.match(packet(root, mobileKit).data.revision.correction, /price disappears/)
+  const narrow = plan(mobileKit, 'narrow-kit', '@media(max-width:500px){.meta{flex-wrap:wrap}}')
+  const [narrowCheck] = submit(root, mobileKit, narrow, 'planner-narrow').pending
+  const [slot] = review(narrowCheck, 'inspector-narrow').pending
   const revision = packet(root,slot).data.revision
   assert.match(revision.correction, /price disappears/)
-  assert.equal(revision.previousViews.length,4)
+  assert.equal(revision.previousViews.length,10)
   assert(revision.repairMobile)
   const font = 'Onest'
-  const again = makeAuthorFiles(dir,'again',slot==='author-1'?'studio':'dark-studio',font)
+  const again = makeAuthorFiles(dir,'again',slot==='author-1'?'studio':'dark-studio',font,packet(root,slot).data.kit)
   drawPng(again,'mobile.png',{width:220,height:420,kind:slot==='author-1'?'studio':'dark-studio',seed:0})
   const response = authorPayload('Corrected', 'Repair', 'workspace', 'light', 'type', font)
-  st = submit(root,slot,writeJson(again,'r.json',response),'artist-'+slot.slice(-1))
+  const corrected = writeJson(again, 'r.json', response)
+  assert.throws(() => submit(root, slot, corrected, 'artist-' + slot.slice(-1)), /fresh independent/)
+  st = submit(root, slot, corrected, 'artist-narrow')
   assert.equal(st.stage, 'jury')
   const pass = structuredClone(second)
   pass.admission.B.craftReview.mobile = craftFixture.review().mobile
   st = submit(root,'jury',writeJson(dir,'j3.json',pass),'jury-3')
+  assert.deepEqual(st.pending, ['compare-1', 'compare-2'])
+  assert.equal(st.gallery, undefined)
+  assert.throws(() => submit(root, 'select', 'A'), /Unexpected submission/)
+  const comparison = packet(root, 'compare-1').data
+  assert.equal(Object.keys(comparison.views).length,9)
+  assert(fs.existsSync(comparison.views['view-saved-plan-drawer-mobile']))
+  assert.equal(comparison.views.secondary, load(root).concepts['author-1'].secondary)
+  assert.equal(comparison.kit.digest, load(root).kits['author-1'].digest)
+  assert.throws(() => review('compare-1', 'jury-3'), /fresh independent/)
+  assert.throws(() => review('compare-1', 'inspector-1'), /fresh independent/)
+  assert.deepEqual(review('compare-1', 'reviewer-1').pending, ['compare-2'])
+  assert.throws(() => submit(root, 'select', 'auto'), /Unexpected submission/)
+  const prior = load(root)
+  assert.deepEqual(comparison.baseline, prior.benchmark.inspect['author-1'].report)
+  const changed = craftFixture.benchmark(packet(root, 'compare-2').data)
+  changed.rows[0].standard = 'Lower the standard for this rendering'
+  assert.throws(() => submit(root, 'compare-2', writeJson(dir, 'lower.json', changed), 'reviewer-2'), /original reference and standard/)
+  st = review('compare-2', 'reviewer-2', 'weaker')
+  assert.deepEqual(st.pending, ['kit-2'])
+  assert.equal(st.designRepairs, 3)
+  assert.equal(st.gallery, undefined)
+  assert.deepEqual(load(root).concepts['author-1'], prior.concepts['author-1'])
+  assert.match(packet(root, 'kit-2').data.revision.correction, /Keep the quantity/)
+  const phoneKit = plan('kit-2', 'phone-kit', '.row{min-width:0}')
+  submit(root, 'kit-2', phoneKit, 'planner-phone')
+  assert.throws(() => review('inspect-2', 'reviewer-2'), /fresh independent/)
+  st = review('inspect-2', 'inspector-phone', 'unknown')
+  assert.deepEqual(st.pending, ['kit-2'])
+  assert.equal(st.designRepairs, 4)
+  assert.equal(packet(root, 'kit-2').data.revision.previousViews.length, 10)
+  assert.throws(() => submit(root, 'kit-2', phoneKit, 'director-extra'), /Revise the rejected kit/)
+  const finalKit = plan('kit-2', 'final-kit', '.row{gap:10px}')
+  submit(root, 'kit-2', finalKit, 'director-extra')
+  assert.deepEqual(review('inspect-2', 'inspector-extra').pending, ['author-2'])
+  const finalDir = makeAuthorFiles(dir, 'last', 'dark-studio', font, packet(root, 'author-2').data.kit)
+  drawPng(finalDir, 'mobile.png', { width: 220, height: 420, kind: 'dark-studio', seed: 3 })
+  const finalResponse = authorPayload('Reflow', 'Repair', 'workspace', 'light', 'type', font)
+  st = submit(root, 'author-2', writeJson(finalDir, 'r.json', finalResponse), 'artist-extra')
+  assert.equal(st.stage, 'jury')
+  assert.deepEqual(Object.keys(packet(root, 'jury').data).sort(), ['brief', 'candidates', 'sequence', 'sharedCase'])
+  assert.throws(() => submit(root, 'jury', writeJson(dir, 'repeat.json', pass), 'jury-3'), /fresh independent/)
+  st = submit(root, 'jury', writeJson(dir, 'j4.json', pass), 'jury-4')
+  assert.deepEqual(st.pending, ['compare-2'])
+  assert.equal(st.gallery, undefined)
+  st = review('compare-2', 'reviewer-extra')
   assert.equal(st.stage,'choice')
+  assert.deepEqual(load(root).benchmark.compare['author-1'], prior.benchmark.compare['author-1'])
+
+  const feedbackRun = path.join(dir, 'feedback')
+  fs.cpSync(root, feedbackRun, { recursive: true })
+  const chosen = load(feedbackRun).presentation.slots.A
+  const feedback = submit(feedbackRun, 'revise', 'A', 'Keep the quantity visible above the fold')
+  assert.equal(feedback.stage, 'kit')
+  assert.deepEqual(feedback.pending, [chosen.replace('author-', 'kit-')])
+  const update = packet(feedbackRun, feedback.pending[0]).data
+  assert.equal(update.previousKit.digest, load(root).kits[chosen].digest)
+  assert.equal(update.revision.previousViews.length, 10)
+  assert.match(update.revision.correction, /quantity visible/)
+  assert(fs.existsSync(update.revision.editable))
 
   // Choosing in design scope goes directly to design-ready and exports cleanly
   st = submit(root, 'select', 'A')
@@ -1286,4 +1539,72 @@ test('scanSource checks production demo copy objectively and references returns 
   assert.equal(refOut.mode, 'live-research')
   assert(refOut.guidance.includes('skills/aesthetic-studio/research/style-research.md'))
   assert(refOut.guidance.includes('skills/aesthetic-studio/research/product-research.md'))
+})
+
+test('coordinated CLI requires independent assignments, pre-design portfolio and all destinations', t => {
+  const dir=sandbox(t)
+  const root=path.join(dir,'strict')
+  const {execFileSync}=require('node:child_process')
+  const cli=(...args)=>JSON.parse(execFileSync(process.execPath,[path.resolve(__dirname,mod,'../forge.js'),...args],{encoding:'utf8',stdio:'pipe'}))
+  const {assign}=require(mod+'session')
+  const {write}=require(mod+'files')
+  const response=path.join(dir,'result.json')
+  const fastOpts = path.join(dir, 'fast-opts.json')
+  write(fastOpts, { preview: 'fast' })
+  cli('start',root,'Styling catalogue', fastOpts)
+  assert.throws(()=>assign(root,'discover','worker'),/Pack/)
+  write(response,craftFixture.focused(discoverPayload()))
+  assert.throws(()=>submit(root,'discover',response,'worker'),/assign/)
+  cli('pack',root,path.join(dir,'discovery'))
+  cli('assign',root,'discover','worker')
+  assert.throws(()=>submit(root,'discover',response,'another'),/assign/)
+  assert.equal(cli('send',root,'discover',response,'worker').stage,'research')
+  pack(root,path.join(dir,'research'))
+  assert.throws(()=>assign(root,'research',' Worker '),/independent/)
+  assign(root,'research','researcher')
+  const research=craftFixture.focused(researchPayload(dir))
+  write(response,research)
+  assert.throws(()=>submit(root,'research',response,'researcher'),/scouting/)
+  research.scouting=require('./scouting-fixture')(dir,research)
+  write(response,research)
+  const stage=submit(root,'research',response,'researcher')
+  assert.equal(stage.stage,'portfolio')
+  assert.equal(stage.scouting.total,20)
+  assert(fs.existsSync(path.join(path.dirname(stage.portfolio),'scouting/index.html')))
+  assert.throws(()=>packet(root,'kit-1'),/pending/)
+  const index=fs.readFileSync(stage.portfolio,'utf8')
+  for(const src of research.portfolio.sources) {
+    assert(index.includes(src.url) && index.includes(src.without))
+  }
+  assert(fs.existsSync(path.join(path.dirname(stage.portfolio),'frame-1.png')))
+  pack(root,path.join(dir,'review-a'))
+  assign(root,'portfolio','editor-a')
+  write(response,{revise:'Missing the applied filter state'})
+  assert.equal(submit(root,'portfolio',response,'editor-a').stage,'research')
+  pack(root,path.join(dir,'research-again'))
+  assert.equal(packet(root,'research').data.correction,'Missing the applied filter state')
+  assign(root,'research','researcher-b')
+  write(response,research)
+  submit(root,'research',response,'researcher-b')
+  const {sources,destinations}=packet(root,'portfolio').data
+  pack(root,path.join(dir,'review-b'))
+  assert.throws(()=>assign(root,'portfolio','researcher-b'),/independent/)
+  assign(root,'portfolio','editor-b')
+  const review={selection:research.scouting.map(({id})=>({id,reason:'Review '+id})), sources:sources.map(({id,decision,without,observation})=>({id,decision,without,observed:observation})),
+    destinations:destinations.map(id=>({id,source:sources[0].id,entry:'Select '+id,outcome:'Inspect '+id,returnTo:'List'}))}
+  write(response,{...review,sources:review.sources.slice(1)})
+  assert.throws(()=>submit(root,'portfolio',response,'editor-b'),/Invalid independent/)
+  write(response,review)
+  assert.equal(submit(root,'portfolio',response,'editor-b').stage,'kit')
+  assert.deepEqual(packet(root,'kit-1').data.editorReview,review)
+  pack(root,path.join(dir,'kits'))
+  assign(root,'kit-1','designer')
+  assert.throws(()=>assign(root,'kit-2','designer'),/fresh independent/)
+  assert.equal(cli('workflow',root).done,false)
+  assert.throws(()=>cli('export',root,path.join(dir,'out')),/No approved/)
+  const state=load(root)
+  state.stage='complete'
+  state.pending=[]
+  write(path.join(root,'session.json'),state)
+  assert.throws(()=>load(root),/outside the coordinator/)
 })

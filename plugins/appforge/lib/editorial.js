@@ -10,13 +10,17 @@ const spec = (s) =>
   s.preview === 'fast'
     ? {
         preview: 'fast',
+        scouting:s.scouting, trace:s.trace, expand:s.expand,
         craft: s.craftLoop,
+        preflight: s.preflight,
+        benchmark: !!s.benchmark,
         editablePreviews: s.editablePreviews,
         game: s.game,
         labels: Object.keys(s.ballot || {}),
       }
     : s.editorial
       ? {
+          scouting:s.scouting, trace:s.trace, expand:s.expand,
           standard: s.standard,
           preview: s.preview,
           editablePreviews: s.editablePreviews,

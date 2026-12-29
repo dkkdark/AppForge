@@ -28,16 +28,36 @@ async function main(cmd, ...args) {
       )
       return require('./lib/game-ui').audit(session.load(run), dest)
     }
+    case 'font-proof':
+      return require('./lib/font-proof')(path.resolve(a), b, args.slice(2))
+    case 'reference-style': {
+      const spec=read(b)
+      const style=require('./lib/reference-style')
+      const valid=new (require('ajv'))({allErrors:true}).compile(style.schema)
+      if(!valid(spec)) throw Error(JSON.stringify(valid.errors))
+      assert(c && !fs.existsSync(c),'Provide a new output directory')
+      return style.measure(path.resolve(a),spec,path.resolve(c))
+    }
     case 'start':
-      return session.start(path.resolve(a), b, c ? read(c) : {})
+      return session.start(path.resolve(a), b, c ? read(c) : {}, true)
+    case 'assign':
+      return session.assign(path.resolve(a),b,c)
+    case 'reassign':
+      assert(d?.trim(),'State why the pending agent needs replacement')
+      return session.assign(path.resolve(a),b,c,d)
+    case 'workflow':
+      return require('./lib/workflow').audit(session.load(a))
     case 'pack':
       return session.pack(path.resolve(a), b)
     case 'check': {
-      const validate = new (require('ajv'))({ allErrors: true }).compile(
-        read(a).schema,
-      )
-      if (!validate(read(b)))
+      const packet = read(a), response = read(b)
+      const validate = new (require('ajv'))({ allErrors: true }).compile(packet.schema)
+      if (!validate(response))
         throw Error(JSON.stringify(validate.errors.slice(0, 8)))
+      if (packet.version === 3 && packet.role === 'brand') {
+        require('./lib/brand-board').checkPacket(packet, response, path.dirname(b))
+        return { valid: true, boardArtifacts: true }
+      }
       return { valid: true }
     }
     case 'next':
@@ -49,14 +69,22 @@ async function main(cmd, ...args) {
     case 'revise':
       return session.submit(a, 'revise', b, c, d)
     case 'choose':
-      return session.submit(a, 'select', b)
-    case 'export-design':
-      return require('./lib/studio').exportBoards(session.load(a), b)
+      return session.submit(a, 'select', b, c)
+    case 'review-copy':
+      return require('./lib/brand-gallery').portable(session.load(a),path.resolve(b))
+    case 'export-design': {
+      const s=session.load(a)
+      assert(s.stage==='design-ready' && s.scope==='design','No approved design')
+      const review=require('./lib/workflow').deliver(s,b)
+      return {...require('./lib/studio').exportBoards(s,b),review}
+    }
     case 'export': {
       const s = session.load(a)
       assert(s.stage === 'complete' && s.best, 'No approved delivery')
+      const review=require('./lib/workflow').deliver(s,b)
       const manifest = snapshot(s.best.source, path.resolve(b))
       return {
+        review,
         entry: path.join(b, s.best.entry),
         digest: hash(JSON.stringify(manifest)),
         limitations: s.best.limitations,
@@ -64,6 +92,8 @@ async function main(cmd, ...args) {
         remaining: s.blockers,
       }
     }
+    case 'measure':
+      return require('./lib/measure').capture(a, read(b), c)
     case 'probe':
     case 'field': {
       const r = await probe.run(a, read(b), c, { remote: cmd === 'field' })
@@ -100,6 +130,46 @@ async function main(cmd, ...args) {
       return require('./lib/surface').pair(a, b)
     case 'reference-audit':
       return require('./lib/benchmarks').audit(a)
+    case 'scout-check':
+      return require('./lib/scouting').check(read(a),path.dirname(a))
+    case 'kit-research':
+      return require('./lib/preflight').research(a,b,c,d,c==='web')
+    case 'kit-plan':
+      return require('./lib/preflight').plan(a,b,c)
+    case 'kit-seal':
+      return require('./lib/preflight').approve(a,b)
+    case 'kit-board':
+      return require('./lib/reference-board').board(a,b,c)
+    case 'kit-inspect':
+    case 'kit-blind':
+    case 'kit-compare': {
+      const mode={'kit-inspect':'inspectKit','kit-blind':'blind','kit-compare':'compare'}[cmd]
+      const result=require('./lib/preflight')[mode](a,read(b),c)
+      if(!result.passed)process.exitCode=1
+      return result
+    }
+    case 'kit-proof':
+      return require('./lib/preflight').proof(a,b)
+    case 'kit-finish':
+      return {...require('./lib/preflight').finish(a),scope:'component trial',deliveryApproved:false}
+    case 'kit-issue':
+      return require('./lib/preflight').assign(a,b,c)
+    case 'kit-check':
+      return require('./lib/preflight').complete(a,b)
+    case 'kit-copy': {
+      const packet=read(a)
+      require('./lib/preflight').issue(packet.data?.kit || packet,b)
+      return {issued:path.resolve(b)}
+    }
+    case 'decision-draft':
+      return require('./lib/screen-evidence').draft(args)
+    case 'ref-draft':
+      return require('./lib/decisions').draft(a,b)
+    case 'ref-check': {
+      const result = require('./lib/decisions').check(a,b)
+      if (!result.passed) process.exitCode = 1
+      return result
+    }
     case 'craft-roughs':
       return require('./lib/structural').compareFile(a)
     case 'craft-plan':
@@ -109,8 +179,40 @@ async function main(cmd, ...args) {
       if (!result.passed) process.exitCode = 1
       return result
     }
-    case 'craft-web':
-      return require('./lib/render-checks').web(a,b)
+    case 'font-search':
+    case 'font-fetch':
+      return require('./lib/font-fetch').cli(cmd, args)
+    case 'media-search':
+    case 'media-fetch':
+    case 'media-grade':
+      return require('./lib/media-fetch').cli(cmd, args)
+    case 'inspect-ref':
+      return require('./lib/ref-inspect').inspectRef(a)
+    case 'studio-check': {
+      const result = await require('./lib/studio-check').run(a, b || 'index.html', {
+        requireWebfont: !args.includes('--allow-system-fonts'),
+        mode: args.includes('--v3') ? 'v3' : 'v2',
+      })
+      if (!result.passed) process.exitCode = 1
+      return result
+    }
+    case 'kit-canvas-check': {
+      const result = await require('./lib/studio-check').checkKitCanvas(a, b || 'index.html', {
+        requireWebfont: !args.includes('--allow-system-fonts'),
+        medium: args.includes('--game') ? 'game' : 'web',
+      })
+      if (!result.passed) process.exitCode = 1
+      return result
+    }
+    case 'figma-plan':
+      return session.figmaPlan(path.resolve(a), b)
+    case 'record-figma':
+      return session.recordFigma(path.resolve(a), b, c, d, args[4])
+    case 'craft-web': {
+      const result = await require('./lib/render-checks').web(a,b)
+      if (!result.passed) process.exitCode = 1
+      return result
+    }
     case 'craft-check': {
       const result = require('./lib/craft').check(read(a), file =>
         require('./lib/files').inside(path.dirname(a), file))
@@ -143,6 +245,10 @@ async function main(cmd, ...args) {
       return require('./lib/contracts').schemas[a]
     case 'blender-preview':
       return require('./lib/blender').render(a, b, c)
+    case 'blender-kit':
+      return require('./lib/blender').renderKit(a, b, c)
+    case 'blender-rig':
+      return require('./lib/blender').writeStudioRig(a)
     case 'doctor': {
       const { execFileSync } = require('node:child_process')
       const which = (bin, fallbacks = []) => {
@@ -181,7 +287,7 @@ async function main(cmd, ...args) {
     }
     default:
       throw Error(
-        'Use blender-preview, reading-list, ui-lessons, ui-audit, start, next, pack, check, send, explore, choose, revise, export, export-design, probe, field, board-proof, fingerprint, visual-audit, visual-verdict, reference-audit, game-depth, inspect-pair, inspect-board, study, sample, contrast, compare, search, trial, publish, digest, bench, schema or doctor',
+        'Use font-search, font-fetch, media-search, media-fetch, inspect-ref, studio-check, blender-preview, reading-list, ui-lessons, ui-audit, start, next, pack, assign, reassign, check, send, workflow, explore, choose, revise, export, export-design, probe, field, measure, board-proof, fingerprint, visual-audit, visual-verdict, reference-audit, game-depth, inspect-pair, inspect-board, study, sample, contrast, compare, search, trial, publish, digest, bench, schema or doctor',
       )
   }
 }

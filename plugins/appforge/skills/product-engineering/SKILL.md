@@ -3,6 +3,9 @@ name: product-engineering
 description: Translate a selected AppForge direction into a complete, usable application and independently verify real journeys across browser, native or game runtimes.
 ---
 # Product engineering · 2
+
+For a complete design or product request, start with the [AppForge coordinator](../appforge/SKILL.md#required-on-every-invocation). This specialist guide covers its assigned stage only. When given an agent packet, complete just that assignment and return it to the coordinator.
+
 ## Plan and implement
 For each editor transfer preserve the proposed outcome through design, real input and persistence. Check the content range using actual entries. If a runtime trial exposes a better way to achieve it within the approved design, propose the change, implement it and record the observed consequence. Include new user constraints in regression tests.
 Use the accepted work model as the contract. Map every user goal to a surface, state transition, data invariant and independent test. Name the source of truth. Implement the whole job, including entering, saving where applicable, returning, invalid inputs, permission denial, interruptions and correction. Invent missing reversible details. Avoid fabricated business facts. Distinguish deliberate fiction and real operational data. Expose actual product features only. Remove dead affordances, fabricated activity and sample-only controllers. Maintain the selected composition, type metrics, control feel and state changes across secondary views. Resolve conflicts in favor of correctness, accessibility and explicit user constraints. Explain any exceptions.

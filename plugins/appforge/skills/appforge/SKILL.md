@@ -1,47 +1,26 @@
 ---
 name: appforge
-description: Design, compare and build products or games using focused references, blind review, rendering checks and tested interaction.
+description: Coordinate websites, apps and games from visual research through original brand boards, user selection, key screen and verified implementation. Use for AppForge product work and design previews.
 ---
-# AppForge coordinator
+# AppForge 3.3.1 coordinator
 
-Start with [finding the form](../aesthetic-studio/foundations/subject.md). Read the [render and repair checklist](../aesthetic-studio/foundations/craft-loop.md) before starting. Use its criteria on all modes, with the actual packet schema governing submitted fields.
+## Required on every invocation
 
-For explicit requests for several distinct finished products, follow [collection review](../aesthetic-studio/foundations/craft-loop.md#collection-review). Run craft-batch on the final renders in addition to the per-product tests.
+Resolve FORGE from this file at `../../forge.js`. Run `node "$FORGE" doctor`. For a new product run `node "$FORGE" start RUN "brief" [options.json]` in the project. Default staged runs use two brand directions. Pass the user's actual references, brief and constraints unchanged. When the user supplies images include their absolute local paths in options, e.g. `{"brandReferences":["/project/references/a.png","/project/references/b.jpg"]}`. Keep originals available through review. Use `{"scope":"design","manual":true}` for design-only review, since the low-level web design CLI defaults to automatic selection. Set `manual: false` only for delegated selection. Resume existing runs with `next RUN` according to their packets. Older runs without brandFirst retain their prior gates. New staged runs use distinctBoards and distinctMotifs. Existing runs retain their own schemas.
 
-## Mandatory review loop for new fast sessions
-- Decide whether the web surface is a workspace or a publication. Compare the first action and its consequence before commissioning independent authors. Verify the planned fonts exist for the required script. Record gaps honestly.
-- Run `node ABSOLUTE_PLUGIN_ROOT/forge.js craft-check response.json` before each author submission. For trusted local web designs also run `craft-web DIR [entry]`. Inspect its unresolved regions, states, typography and affordances manually.
-- Read `next RUN` after every submission. A jury repair sends only affected directions back to their authors. Pass the correction, compare the affected views and rerun an independent blind jury. Repeat until clean. Forward minor polish to the build. When blocked, inspect the cause, correct it and start a fresh run with better evidence or a different premise. Never approve by exhaustion.
-- When improving this skill itself, save the first failure, identify the prompt or code that encouraged it and add a counterexample. Rerun a fixed prompt and another domain. Verify the bad case fails and a legitimate use of the same style still passes. Recheck narrow screens and the implemented result. Do not silently rewrite the plugin during ordinary product work.
+For new staged runs interpret the user's intent in `referenceMode`. Default `inspiration` uses distinct real sources for different directions. Set `identity` for a single prescribed brand or `structure` for layout examples only. Repeated examples of one brand count as one identity when its style is required. Never make the user choose a technical mode. Existing 3.0 and 3.1 journals keep their own schemas.
 
+Run `next RUN`, then `pack RUN NEW_DIRECTORY` once per batch. For each pending worker spawn a fresh independent native subagent with only the packet, output and plugin paths. Immediately `assign RUN ID SESSION_ID` using its real host session ID. Keep your own stylistic guesses and design examples out of assignments. Never manufacture IDs, replace an independent role yourself, combine roles or reuse reviewers. If a worker is lost, launch a fresh one and `reassign RUN ID NEW_SESSION_ID "reason"`. Run `check PACKET/packet.json response.json` then `send RUN ID response.json SESSION_ID`. Check validates the schema and tests brand files and crops locally. Send checks the complete submission against the journal and advances the run. Inspect `next RUN` again. User gates have no worker.
 
-## Before authoring
+## Staged workflow
 
-Use [two or three structural sources](../aesthetic-studio/research/visual-portfolio.md) and the [predictability review](../aesthetic-studio/foundations/anti-slop.md). Record the default and departure before code. The fast research record locks the plan before authoring. First reviewers receive only the brief, neutral case data and screen captures. Check transfer separately after the verdict. Never use image generators for design mockups.
+1. **Discovery and research.** Capture purpose, journeys, constraints and real views without deciding on styles. Research real published work and inspect the supplied images. Follow [visual research](../../agents/brand-research.md). In referenceStyle packets bind color and type from [real samples](../../agents/reference-style.md) before assigning designers. With distinctBoards, [separate the composition studies](../../agents/research-composition.md) before dispatch. Show the benchmark gallery at portfolioIndex. Never replace unavailable evidence with an invented frame.
+2. **Stage 1, brand boards.** The parallel brand-N workers follow [the board brief](../../agents/brand.md). Each sheet shows one original identity across scales, applications and a real product decision in two states. Compare the rendered type, color areas and action crops using [the visual checks](../../agents/brand-style.md). Show the chosen reference next to each interpretation. In distinctBoards runs follow [scale and action](../../agents/brand-composition.md) and [the composition review](../../agents/curator-composition.md). Compare the signs, miniatures and action strips in pairs with the names covered. If both versions rotate or recolor the same idea, return the weaker direction before presentation even when the spatial check passes. The gallery includes source works, type trials and switchable before/after details. Use `review-copy RUN NEW_DIR` to make a local portable review with editable sources. Keep reference evidence separate from production. Keep reference crops separate. An independent [curator](../../agents/curator.md) checks [fidelity and product fit](../../agents/curator-style.md) and returns weak directions before presentation. At `choice-kit` use brandComparison, show each board image first, include links to full-size PNGs, evidence and lettering trials, the largest remaining visual gap and the Figma link when available. Skip technical status lists. Stop for the user's choice. Use `choose RUN B ["notes"]` or `revise RUN A|all "feedback"`. This gate selects an identity. If the user changes its core type, palette or sign, revise the sheet first.
+3. **Stage 2, one selected direction.** Only the chosen kit-N worker makes a functional task sample, reusing the approved mark, type and colors. Then compose one key screen, mobile and a changed state. For games include clean play. The independent critic compares pixels with the approved board and sources. At `choice-screen` show screenComparison, stop for approval, then `choose RUN approve` or `revise RUN compose|kit|brand "feedback"`. A brand revision returns to the first gate.
+4. **Stage 3, implementation.** Expand the approved screen and kit across every required journey and recovery. Obtain independent art and technical review. Run `workflow RUN`, require done, then `export RUN NEW_PRODUCT_DIR` or `export-design RUN NEW_DIR`. Deliver runnable instructions, portfolio, specification and verified links. For game implementation see [Game Studio](../game-studio/SKILL.md).
 
-## Start & commands
-Resolve the installed plugin root two directories above this skill directory. Commands use `node ABSOLUTE_PLUGIN_ROOT/forge.js`.
-- Run `doctor`, then `start RUN "brief" [options.json]`.
-- Options include `scope` (`product`, `design`, or `edit`), `directions` (`2–6`), `rounds` (`0–8`), `preview` (`fast`, `quick`, or `full`), and `manual` (boolean).
-- New product runs pause for a user choice by default unless explicitly delegated. Reuse an existing run with `next RUN`.
+## Figma and verification
 
-## Fast studio workflow (default for web & apps)
-1. **Discover (`discover`)** — Understand the user's brief, audience, journeys, surfaces, and `appCompleteness`. Propose genuinely distinct creative directions (`worldSeeds`) open to any fitting aesthetic.
-2. **Research**. Compare the obvious and restrained defaults. Follow [structural research](../aesthetic-studio/research/visual-portfolio.md) to compare rough drawings, then freeze a different testable proposal per author.
-3. **Authors**. Spawn a fresh independent agent for each direction. Implement original editable work, verify contrast and render screen, mobile, secondary and a separate toolkit.
-4. **Blind jury**. Predict the default independently. Reconstruct the material decision from the screens. Return a portable or contradicted premise for rethinking. Keep observations about minor preferences separate. Afterward verify that each planned structural transfer actually appears.
-5. **Choice**. Present reviewed alternatives and wait for selection when the user requested alternatives or has not delegated selection.
-6. **Direct Build & Review (`build` -> `art` + `technical`)** — Carry forward every bespoke authored element and craft detail into the working product with real data, persistence, and error/empty recovery. Verify with `forge.js probe` + parallel `art` and `technical` review.
+When authorized and available use figma-use and, for new files, figma-create-new-file. At each plan follow figmaPlan.instructions or run `figma-plan RUN brand|kit|compose`. Use the same project file. Upload only original board renders for the first comparison, substitute their image hashes in the generated script, and check the result. The selected kit creates variable collections and control specimens. Run `record-figma RUN FILE_KEY URL STAGE NODE_ID` only after successful sync. If unavailable, deliver local galleries and disclose that status.
 
-## Execution rules
-1. Read `next RUN`, use `pack RUN NEW_DIRECTORY`, and validate with `check packet.json response.json` before `send RUN ID response.json SESSION_ID`.
-2. Use fresh native subagents for independent authors, blind jury, and reviewers.
-3. For `product` and `edit` scopes, deliver a complete working application with persistence and recovery.
-4. For `design` scope, stop at `design-ready` and export with `export-design RUN NEW_DIR`.
-5. On `complete`, export with `export RUN NEW_PRODUCT_DIR` and report runnable instructions, verified structural decisions, and evidence paths.
-
-## Games
-For playable games read [Game Studio](../game-studio/SKILL.md). Use the same focused research and blind review in fast mode. Supply setup, play, cleanPlay, mobile, outcome and a separate toolkit. Existing games keep their engine.
-
-## Language & documentation
-Write internal notes and technical documentation in English; preserve the user's language in conversation and product copy.
+Use `inspect-ref`, `font-search`, `font-fetch`, `media-search`, `media-fetch`, `media-grade`, `blender-rig` and `blender-kit` where relevant. Check the task sample with `kit-canvas-check DIR ENTRY [--game]` and composed product with `studio-check DIR ENTRY --v3`. Technical passes do not certify visual quality. Preserve the user's language in presentation and product copy. Explicit legacy modes studio, fast, quick and full use their original packets.

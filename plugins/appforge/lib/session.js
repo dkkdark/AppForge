@@ -15,9 +15,16 @@ const {
 } = require('./files')
 const { checkLive, live } = require('./contracts')
 const structural = require('./structural')
+const workflow = require('./workflow')
+const scouting = require('./scouting')
+const screenEvidence = require('./screen-evidence')
+const balance=require('./balance')
+const coverage = require('./product-scope')
 const visual = require('./visual')
 const choice = require('./choice')
 const studio = require('./studio')
+const studioV2 = require('./studio-v2')
+const studioV3 = require('./studio-v3')
 const editorial = require('./editorial')
 const aesthetics = require('./aesthetic')
 const transfer = require('./transfer')
@@ -30,6 +37,10 @@ const direction = require('./direction')
 const previewFirst = (s) => s.preview === 'quick' || s.game?.previewFirst
 const craft = require('./craft')
 const isFast = (s) => s.preview === 'fast'
+const isStudioV2 = (s) => s.preview === 'studio'
+const isStudioV3 = (s) => s.preview === 'staged'
+const requiresKit = (s) => isFast(s) && s.craftLoop >= 3 && s.preflight === true
+const hasBenchmark = (s) => requiresKit(s) && !!s.benchmark
 const documentation =
   '\nWrite project documentation, research and reviews in English. Preserve product localization and original evidence. Build preliminary designs from editable sources (HTML/CSS/Canvas/WebGL/SVG/Blender/design files) rendered cleanly to PNG.\n'
 const quality = require('./quality'),
@@ -46,12 +57,12 @@ const digest = (folder) => hash(JSON.stringify(files(folder)))
 const slug = (s) => /^[a-zA-Z0-9_-]+$/.test(s)
 const roleOf = (id) => id.split('-')[0]
 const ids = (s) => s.discovery.journeys.map((j) => j.id)
-function start(root, brief, options = {}) {
+function start(root, brief, options = {}, coordinated = false) {
   const game = games.route(brief, options)
   const prescribed = Object.keys(options.lockedRules || {}).length > 0
   const {
     scope = 'product',
-    preview = prescribed ? 'quick' : 'fast',
+    preview = prescribed ? 'quick' : 'staged',
     directions = 2,
     rounds = 2,
     manual = scope === 'product' || (scope === 'design' && !!game),
@@ -59,11 +70,11 @@ function start(root, brief, options = {}) {
     resources = [],
   } = options
   assert(
-    ['fast', 'quick', 'full'].includes(preview),
-    'Use preview fast, quick or full',
+    ['staged', 'studio', 'fast', 'quick', 'full'].includes(preview),
+    'Use preview staged, studio, fast, quick or full',
   )
   assert(
-    !prescribed || preview !== 'fast',
+    !prescribed || !['fast', 'studio', 'staged'].includes(preview),
     'Use preview quick or full with lockedRules',
   )
   assert(typeof manual === 'boolean', 'manual must be a boolean')
@@ -102,25 +113,36 @@ function start(root, brief, options = {}) {
       ),
       'Provide each explicit assignment or use independent synthesis',
     )
+  const brandReferences = preview === 'staged' && scope !== 'edit' ? require('./brand-board').references(options.brandReferences) : []
+  const referenceMode = options.referenceMode ?? 'inspiration'
+  if (preview === 'staged' && scope !== 'edit') assert(['identity','inspiration','structure'].includes(referenceMode),'Use referenceMode inspiration, identity or structure')
   fs.mkdirSync(root)
   const fast = scope !== 'edit' && preview === 'fast'
-  if (game && !fast && scope !== 'edit') game.structural = true
+  const studioMode = scope !== 'edit' && preview === 'studio'
+  const stagedMode = scope !== 'edit' && preview === 'staged'
+  if (game && !fast && !studioMode && !stagedMode && scope !== 'edit') game.structural = true
   const s = {
-    protocol: 'appforge/1',
+    protocol: stagedMode ? 'appforge/3' : studioMode ? 'appforge/2' : 'appforge/1',
+    ...(stagedMode ? { scouting: true, studioV3: true, brandFirst: true, referenceStyle: true, distinctBoards: true, distinctMotifs: true, referenceMode, brandReferences } : studioMode ? { scouting: true, studioV2: true } : coordinated && !game && (scope!=='edit'||expand) ? {scouting:true,trace:true} : {}),
     owner: 'invoking session',
     studio: true,
     ...(scope !== 'edit' ? { preview } : {}),
     editablePreviews: scope !== 'edit',
-    editorial: fast ? false : scope !== 'edit' || expand,
+    editorial: fast || studioMode || stagedMode ? false : scope !== 'edit' || expand,
     ...(expand ? { expand: true } : {}),
-    ...(!fast && !prescribed && (scope !== 'edit' || expand)
+    ...(!fast && !studioMode && !stagedMode && !prescribed && (scope !== 'edit' || expand)
       ? { standard: game ? 'game' : 'web' }
       : {}),
-    visual: !fast && !prescribed && scope !== 'edit',
+    visual: !fast && !studioMode && !stagedMode && !prescribed && scope !== 'edit',
     identities: {},
     bindings: {},
-    ...(!fast && !prescribed ? { atlases: {} } : {}),
-    ...(fast ? { refinements: {}, preChoiceRetries: 0, craftLoop: 3 } : {}),
+    ...(!fast && !studioMode && !stagedMode && !prescribed ? { atlases: {} } : {}),
+    ...(fast ? {
+      refinements: {}, preChoiceRetries: 0, craftLoop: 3,
+      decisionMap: true, preflight: true, balanced: true,
+      benchmark: { inspect: {}, compare: {} },
+      ...(!game ? { wholeProduct: true, measuredSystem: true } : {}),
+    } : {}),
     lockedRules: options.lockedRules || {},
     fixedMark: fixedMark === true,
     brief,
@@ -139,12 +161,14 @@ function start(root, brief, options = {}) {
     history: [],
     makers: {},
   }
+  if (coordinated) workflow.initialize(root,s)
   write(path.join(root, 'session.json'), s)
   return status(s)
 }
 function load(root) {
   const s = read(path.join(root, 'session.json'))
-  assert(s.protocol === 'appforge/1', 'Unsupported run')
+  assert(['appforge/1', 'appforge/2', 'appforge/3'].includes(s.protocol), 'Unsupported run')
+  workflow.check(root,s)
   let prev = ''
   for (const e of s.log) {
     assert(
@@ -154,7 +178,7 @@ function load(root) {
     prev = hash(JSON.stringify(e))
   }
   assert((s.head || '') === prev, 'Incomplete journal')
-  if (isFast(s) && s.stage === 'jury') restoreFastBallot(s)
+  if (isFast(s) && ['jury', 'compare'].includes(s.stage)) restoreFastBallot(s)
   return s
 }
 function status(s) {
@@ -162,6 +186,7 @@ function status(s) {
     ['choice', 'design-ready', 'complete'].includes(s.stage) ||
     (s.expand && s.stage === 'plan')
   return {
+    ...(s.workflow ? {portfolio:s.portfolioIndex,scouting:s.scoutCounts,assigned:Object.keys(s.workflow.assignments).filter(id=>s.workflow.assignments[id].actor)} : {}),
     stage: s.stage,
     pending: s.pending,
     round: s.round,
@@ -179,28 +204,64 @@ function status(s) {
     ...(s.editor?.releasePlan && showDecisions
       ? { releasePlan: s.editor.releasePlan }
       : {}),
-    ...choice.display(s),
+    ...(isStudioV2(s) && s.comparison && showDecisions
+      ? { comparison: s.comparison }
+      : {}),
+    ...(s.brandFirst && s.brandComparison && !['brand', 'curator'].includes(s.stage)
+      ? { brandComparison: s.brandComparison } : {}),
+    ...(s.brandFirst && s.portfolioIndex ? { portfolioIndex: s.portfolioIndex } : {}),
+    ...(isStudioV3(s) && s.kitComparison && ['choice-kit', 'compose', 'critic', 'choice-screen', 'design-ready', 'build', 'review', 'complete'].includes(s.stage)
+      ? { kitComparison: s.kitComparison }
+      : {}),
+    ...(isStudioV3(s) && s.screenComparison && ['choice-screen', 'design-ready', 'build', 'review', 'complete'].includes(s.stage)
+      ? { screenComparison: s.screenComparison }
+      : {}),
+    ...(isStudioV3(s) && s.figmaPlan && (['choice-kit', 'choice-screen'].includes(s.stage) || (s.brandFirst && s.stage === 'compose' && s.figmaPlan.stage === 'kit'))
+      ? { figmaPlan: s.figmaPlan }
+      : {}),
+    ...(isStudioV3(s) && s.figma ? { figma: s.figma } : {}),
+    ...(isStudioV2(s) || isStudioV3(s) ? {} : choice.display(s)),
   }
 }
 function next(s, stage, tasks = [stage]) {
   s.stage = stage
   s.pending = tasks
 }
-function pack(root, folder) {
+function pack(root,folder) {
+  const lock=path.join(root,'.writing')
+  fs.mkdirSync(lock)
+  try {return packPending(root,folder)} finally {fs.rmdirSync(lock)}
+}
+function packPending(root, folder) {
   const s = load(root)
-  assert(s.pending.length && s.stage !== 'choice', 'No active assignments')
+  assert(s.pending.length && !['choice', 'choice-kit', 'choice-screen'].includes(s.stage), 'No active assignments')
   const out = path.resolve(folder)
   assert(
     !out.startsWith(root + path.sep),
     'Keep assignments outside the journal',
   )
   fs.mkdirSync(out)
-  return Object.fromEntries(
+  const packets = Object.fromEntries(
     s.pending.map((id) => [
       id,
       require('./pack').save(packet(root, id, s), path.join(out, id)),
     ]),
   )
+  if(s.workflow){
+    workflow.packed(s,out)
+    write(path.join(root,'session.json'),s)
+  }
+  return packets
+}
+function assign(root,id,actor,reason) {
+  const lock=path.join(root,'.writing')
+  fs.mkdirSync(lock)
+  try {
+    const s=load(root)
+    const result=workflow.assign(s,id,actor,reason)
+    write(path.join(root,'session.json'),s)
+    return result
+  } finally { fs.rmdirSync(lock) }
 }
 const archetypeBlueprints = {
   'monumental-poster':
@@ -231,6 +292,67 @@ function anonymousPriorDefects(s) {
   }
   return defects
 }
+// The kit receipt is part of the immutable submission. Read the original
+// captures by registered ID, never by a reviewer- or director-supplied path.
+function reviewEvidence(root, s, slot, phase) {
+  const kit = s.kits[slot]
+  const id = slot.replace('author-', 'kit-')
+  const entry = s.log.findLast((e) => e.id === id)
+  assert(
+    entry && same(kit, read(path.join(root, entry.dir, 'KIT.json'))),
+    'Changed kit or prompt before review',
+  )
+  const order = read(inside(kit.dir, 'order.json'))
+  const used = new Set(order.components.flatMap((c) => c.sources))
+  const { rules } = require('./decisions').draft(kit.dir, kit.kind)
+  for (const rule of rules) for (const source of rule.sources) used.add(source)
+  const research = s.log.findLast((e) => e.role === 'research')
+  const field = read(path.join(root, research.dir, 'DOMAIN_INTELLIGENCE.json'))
+  const evidence = field.evidence.filter((row) => used.has(row.id))
+  assert(
+    evidence.length === used.size,
+    'Missing registered evidence for review',
+  )
+  const context = {
+    kit,
+    order,
+    evidence,
+    portfolio: { sources: field.portfolio.sources },
+  }
+  if (phase !== 'inspect') {
+    const inspection = s.benchmark.inspect[slot]
+    const review = s.log.findLast(
+      (e) => e.id === slot.replace('author-', 'inspect-'),
+    )
+    assert(
+      inspection?.accepted &&
+        inspection.digest === kit.digest &&
+        review &&
+        same(inspection, read(path.join(root, review.dir, 'BENCHMARK.json'))),
+      'Missing inspection of current kit',
+    )
+    context.baseline = inspection.report
+  }
+  if (phase === 'compare') {
+    const author = s.log.findLast((e) => e.id === slot)
+    const c = read(path.join(root, author.dir, 'result.json'))
+    context.views = {
+      ...c.productViews,
+      screen: c.screen,
+      mobile: c.mobile,
+      ...(s.game
+        ? { setup: c.setup, outcome: c.outcome, cleanPlay: c.cleanPlay }
+        : { secondary: c.secondary }),
+    }
+    context.editable = c.editable
+    for (const [view, file] of Object.entries(context.views))
+      assert(
+        file === (s.concepts[slot].productViews?.[view] ?? s.concepts[slot][view]),
+        'Changed rendering before comparison',
+      )
+  }
+  return context
+}
 function fastPacket(root, id, s) {
   const role = roleOf(id)
   const concept =
@@ -250,24 +372,47 @@ function fastPacket(root, id, s) {
   } else if (role === 'research') {
     context.directions = s.directions
     context.tools = s.resources
-  } else if (role === 'author') {
+  } else if (role === 'inspect' || role === 'compare') {
+    const slot = id.replace(role, 'author')
+    Object.assign(context, reviewEvidence(root, s, slot, role))
+  } else if (role === 'kit' || role === 'author') {
     const index = Number(id.split('-')[1]) - 1
-    context.worldSeed =
-      s.discovery.worldSeeds[index % s.discovery.worldSeeds.length]
+    const slot = id.replace(/^kit-/, 'author-')
+    context.worldSeed = requiresKit(s)
+      ? s.discovery.worldSeeds[index]
+      : s.discovery.worldSeeds[index % s.discovery.worldSeeds.length]
     if (!(s.craftLoop >= 3)) {
       context.layoutBlueprint = archetypeBlueprints[context.worldSeed.compositionArchetype] || ''
     }
-    context.inquiry =
-      s.inquiry ||
-      s.field.investigations[index % s.field.investigations.length]
+    context.inquiry = requiresKit(s)
+      ? s.field.investigations[index]
+      : s.inquiry || s.field.investigations[index % s.field.investigations.length]
     context.categoryDefault = s.field.categoryDefault
     context.inferredImprovement = s.field.inferredImprovement
     context.editorial = s.discovery.editorial
     if (s.craftLoop >= 3) context.restrainedDefault = s.field.restrainedDefault
     else if (s.craftLoop >= 2) context.departure = s.field.departure
     else context.references = s.field.references
-    if (s.field.portfolio) context.portfolio = s.field.portfolio
-    if (s.rework?.[id]) context.revision = s.rework[id]
+    if (s.rework?.[slot]) context.revision = s.rework[slot]
+    if (requiresKit(s)) {
+      // The curator's comparison files can describe competing assignments.
+      context.portfolio = { sources: s.field.portfolio.sources }
+      context.evidence = s.field.evidence
+      if (role === 'author') {
+        context.kit = s.kits[slot]
+        if (hasBenchmark(s)) {
+          const { baseline } = reviewEvidence(root, s, slot, role)
+          context.standards = baseline.rows.map(({ axis, source, standard }) => ({
+            axis, source, standard,
+          }))
+        }
+        const cited = read(path.join(context.kit.dir, s.game ? 'decisions.json' : 'sources.json'))
+        const ids = new Set((s.game ? cited.sources : cited).map(item => item.id))
+        context.evidence = context.evidence.filter(item => ids.has(item.id))
+      } else {
+        if (context.revision) context.previousKit = s.kits[slot]
+      }
+    } else if (s.field.portfolio) context.portfolio = s.field.portfolio
     context.tools = s.resources
   } else if (role === 'jury') {
     context.candidates = s.publicViews
@@ -290,6 +435,7 @@ function fastPacket(root, id, s) {
     }
   } else if (role === 'build') {
     context.selected = s.selected
+    if (requiresKit(s)) context.kit = s.kits[s.selectedId]
     if (s.explicitChoice) context.userChoice = s.explicitChoice
     context.refinements = s.refinements?.[s.selectedId] || []
     context.inferredImprovement = s.field?.inferredImprovement
@@ -298,9 +444,14 @@ function fastPacket(root, id, s) {
     if (s.candidate?.source) context.previous = s.candidate.source
     context.tools = s.resources
   } else if (role === 'art') {
+    if (hasBenchmark(s)) Object.assign(context, reviewEvidence(root, s, s.selectedId, role))
+    else if (requiresKit(s)) {
+      context.kit = s.kits[s.selectedId]
+      context.evidence = s.field.evidence
+    }
     context.selected = s.selected
     context.candidate = s.candidate
-    if (s.craftLoop) context.portfolio = s.field.portfolio
+    if (s.craftLoop && !hasBenchmark(s)) context.portfolio = s.field.portfolio
     context.visual = s.candidate.visual
     context.refinements = s.refinements?.[s.selectedId] || []
   } else if (role === 'technical') {
@@ -314,6 +465,9 @@ function fastPacket(root, id, s) {
     for (const key of Object.keys(context)) if (key !== 'brief') delete context[key]
     if (s.craftLoop >= 3) context.sharedCase = s.discovery.sharedCase
     context.sequence = s.game ? ['screen (play)','mobile','setup','outcome','cleanPlay'] : ['screen','mobile','secondary']
+    if (s.wholeProduct && hasBenchmark(s))
+      for (const [i] of s.discovery.appCompleteness.realViews.entries())
+        context.sequence.push('destination ' + (i+1), 'destination ' + (i+1) + ' mobile')
     context.candidates = Object.fromEntries(Object.entries(s.publicViews).map(
       ([label, views]) => [label, views.filter((_,index)=>index!==1)]))
   }
@@ -394,22 +548,62 @@ function fastPacket(root, id, s) {
       directory: base,
     },
     instructions:
+      (s.balanced && ['research','kit','inspect','compare','art'].includes(role)
+        ? 'Read skills/aesthetic-studio/foundations/balance.md. Check independent products and recent creator work on two platforms. Reject lookalikes. ' +
+          (s.measuredSystem ? 'Supply covers for every evidence entry. Choose one web lead, record paletteBudget and measuredTokens.provenance per field. Follow skills/aesthetic-studio/research/web-evidence.md. Each origin needs a visible role.' : 'Use the saved contribution rules.') + ' '
+        : '') +
+      (s.wholeProduct && hasBenchmark(s) && role !== 'jury'
+        ? 'Read skills/aesthetic-studio/foundations/whole-product.md. Use a distinct lowercase slug per realView, a view-<slug> component for every destination, exact coreFlow keys and asserted runtime states with the realView ids at both widths. '
+        : '') +
       (s.craftLoop >= 2 && !['build','technical'].includes(role)
-        ? structural.instructions(role, s.game, s.craftLoop)
+        ? structural.instructions(role, s.game, s.craftLoop, requiresKit(s), hasBenchmark(s))
         : fastPrompt + (s.craftLoop ? craft.prompt(role, s.game) : '')) +
-      documentation +
+      (s.decisionMap && ['kit','author','research','build','art','technical'].includes(role)
+        ? 'Read skills/aesthetic-studio/foundations/decisions.md and follow the ' +
+          (s.game ? 'game' : 'web') + ' route. ' +
+          (role === 'author' ? 'Include references.json inside editable, applying each planned source URL. Run ref-check editable ' + (s.game ? 'game' : 'web') + ' before submission. ' : '')
+        : '') +
+      (requiresKit(s) && role === 'build'
+        ? 'Read skills/aesthetic-studio/foundations/before-drawing.md. Preserve every approved component and asset from data.kit unchanged in the product. Use the production outputs listed in order.json. '
+        : '') +
+      (hasBenchmark(s) && ['inspect', 'compare', 'art'].includes(role)
+        ? 'Write the review in English. '
+        : requiresKit(s) && ['discover', 'research', 'kit'].includes(role)
+        ? 'Write project documentation in English. Preserve product localization and original evidence. No product drawings or mockups before kit approval. '
+        : documentation) +
       'Save all submitted file paths relative to your JSON. External sources are evidence only.',
     schema,
     data: context,
   }
 }
-function packet(root, id, s = load(root)) {
+function packet(root,id,s=load(root)){
+  const result=basePacket(root,id,s)
+  if (isStudioV2(s) || isStudioV3(s)) return result
+  return id ? screenEvidence.guide(s,result,id) : result
+}
+function basePacket(root, id, s) {
   if (!id) return status(s)
   assert(
-    s.pending.includes(id) && id !== 'select',
+    s.pending.includes(id) && !['select', 'select-kit', 'select-screen'].includes(id),
     'Use choose for explicit selection, or request a pending assignment',
   )
-  if (isFast(s)) return fastPacket(root, id, s)
+  if (isStudioV3(s)) return studioV3.packet(root, id, s, base)
+  if (isStudioV2(s)) return studioV2.packet(root, id, s, base)
+  if (id==='portfolio' && s.workflow) return workflow.packet(s,base)
+  if (isFast(s)) {
+    const result=fastPacket(root,id,s)
+    if(s.scouting && ['research','kit','inspect','author','compare','art','jury'].includes(result.role)){
+      const guide = result.role==='jury' ? 'Compare every unordered ballot pair in openingPairs. Describe mass, subject, first action and reading order at desktop and phone separately. Similar or unclear openings go back for revision even when the interactions differ. Judge actual visual relationships, not finish or color alone.' :
+        'Read skills/aesthetic-studio/foundations/visual-search.md before this task. ' +
+        (result.role==='research'?'Supply scouting with at least 20 unique inspected works. Use the same IDs and URLs for selected sources in evidence.':
+          'Treat opening-desktop and opening-phone as separate composition tests against the assigned visual lead.')
+      result.instructions=guide+' '+result.instructions
+    }
+    if(id==='research' && s.researchCorrection) result.data.correction=s.researchCorrection
+    if(s.portfolioReview && ['kit','inspect','compare','art'].includes(result.role))
+      result.data.editorReview=s.portfolioReview
+    return result
+  }
   const role = roleOf(id)
   if (role === 'challenge') {
     const { views } = s.candidate.visual
@@ -467,8 +661,8 @@ function packet(root, id, s = load(root)) {
           .filter(([, v]) => v.cleanPlay)
           .map(([k, v]) => [k, v.cleanPlay]),
       )
-    if (!s.game) context.references = s.field?.references
-    if (s.field?.portfolio && !s.game?.structural) context.portfolio = s.field.portfolio
+    if (!s.game && !s.scouting) context.references = s.field?.references
+    if (!s.scouting && s.field?.portfolio && !s.game?.structural) context.portfolio = s.field.portfolio
   } else {
     context.fieldwork = s.field
     if (
@@ -688,6 +882,8 @@ function packet(root, id, s = load(root)) {
         'utf8',
       ) +
       documentation +
+      (s.scouting && role==='research' ? 'Register the broad search in scouting. Reuse its exact IDs and URLs for the investigation leads and at least two creator posts in references. Assign an adjacent lead to one investigation. ' : '') +
+      (s.scouting && concept ? 'Use openingPairs to compare each pair of labels on both desktop and phone. Repeat the assessment without color or decoration. If only styling or interaction differs, report similar. ' : '') +
       (s.expand
         ? 'This is an approved existing product. Inspect the provided baseline first. Preserve its chosen identity and working content. Propose and deliver improvements without a new design contest. Use the actual runtime for evidence after planning.\n'
         : '') +
@@ -717,7 +913,7 @@ function conceptViews(s, id, c) {
   if (isFast(s))
     return s.game
       ? [c.screen, c.toolkit, c.mobile, c.setup, c.outcome, c.cleanPlay]
-      : [c.screen, c.toolkit, c.mobile, c.secondary]
+      : [c.screen, c.toolkit, c.mobile, c.secondary, ...Object.values(c.productViews || {})]
   const pair = s.makers[id].experiments.flatMap((e) => {
     const report = read(e.visual)
     const start = report.states.find((v) => v.width === 390)
@@ -915,7 +1111,7 @@ function choose(s, id) {
   assert(Object.hasOwn(s.concepts, id), 'Unknown author')
   s.selected = s.concepts[id]
   s.selectedId = id
-  if (isFast(s)) {
+  if (isFast(s) || isStudioV2(s)) {
     if (s.scope === 'design') return next(s, 'design-ready', [])
     return next(s, 'build')
   }
@@ -927,6 +1123,21 @@ function choose(s, id) {
     return next(s, 'maker', [id.replace('author-', 'maker-')])
   next(s, 'craft')
 }
+function beginAuthors(s, targets) {
+  if (!requiresKit(s)) return next(s, 'author', targets)
+  // Keep the entire batch until every slot has its own archived kit.
+  s.kitTargets = targets
+  if (hasBenchmark(s)) {
+    for (const slot of targets) delete s.benchmark.compare[slot]
+  }
+  requestKits(s, targets)
+}
+function requestKits(s, targets) {
+  if (hasBenchmark(s)) {
+    for (const slot of targets) delete s.benchmark.inspect[slot]
+  }
+  next(s, 'kit', targets.map((id) => id.replace(/^author-/, 'kit-')))
+}
 function begin(s, index) {
   const role = isFast(s)
     ? 'author'
@@ -935,13 +1146,11 @@ function begin(s, index) {
       : s.studio
         ? 'bind'
         : 'maker'
-  next(
-    s,
-    role,
-    index
-      ? [role + '-' + index]
-      : Array.from({ length: s.directions }, (_, i) => role + '-' + (i + 1)),
-  )
+  const targets = index
+    ? [role + '-' + index]
+    : Array.from({ length: s.directions }, (_, i) => role + '-' + (i + 1))
+  if (isFast(s)) return beginAuthors(s, targets)
+  next(s, role, targets)
 }
 function retain(s, id) {
   s.concepts = { [id]: s.concepts[id] }
@@ -988,7 +1197,7 @@ function checkVisualDefaults() {
 const SYS_FONT_RE =
   /^(?:arial|georgia|helvetica|times(?:\s+new\s+roman)?|courier(?:\s+new)?|verdana|tahoma|system-ui|sans-serif|serif)\b/i
 
-function archivePlan(d, source, dest, archive, directions) {
+function archivePlan(d, source, dest, archive, directions, evidence) {
   const pf = d.portfolio
   const plan = {
     defaultDesign: d.categoryDefault,
@@ -1000,8 +1209,17 @@ function archivePlan(d, source, dest, archive, directions) {
   write(path.join(dest, 'BEFORE_AUTHOR.json'), { plan, receipt })
   pf.index = archive(pf.index, 'portfolio-index.html', false)
   pf.screenshot = archive(pf.screenshot, 'portfolio.png', true)
+  // A registered observation can refer to an existing full capture or a new detail.
+  const captures = new Map()
+  function capture(file, name) {
+    if (!captures.has(file)) captures.set(file, archive(file, name, true))
+    return captures.get(file)
+  }
   for (const src of pf.sources)
-    src.image = archive(src.image, 'source-' + src.id + '.png', true)
+    src.image = capture(src.image, 'source-' + src.id + '.png')
+  if (evidence)
+    for (const [i, row] of evidence.entries())
+      row.image = capture(row.image, 'evidence-' + i + '.png')
 }
 
 function validateAndArchivePortfolio(pf, source, archive) {
@@ -1321,7 +1539,7 @@ function validateAuthorProvenanceAndPalette(portfolio, d) {
 
 function fastProposalDigest(d) {
   return hash(
-    [d.screen, d.mobile, d.secondary, d.setup, d.outcome, d.cleanPlay, d.toolkit]
+    [d.screen, d.mobile, d.secondary, d.setup, d.outcome, d.cleanPlay, d.toolkit, ...Object.values(d.productViews || {})]
       .filter(Boolean)
       .map((f) => hash(png(f).data))
       .join(''),
@@ -1357,13 +1575,116 @@ function totalAuthoredCodeBytes(folder) {
   walk(folder)
   return total
 }
+function finishFastBallot(s, dest, selected) {
+  if (s.manual) {
+    choice.present(s, dest, selected)
+    return next(s, 'choice', ['select'])
+  }
+  return choose(s, selected || s.ballot.A)
+}
+function reviewCorrection(report) {
+  return [
+    report.summary,
+    ...report.rows
+      .filter((row) => row.repair.trim())
+      .map((row) => row.axis + ' (' + row.region + '): ' + row.repair),
+  ].join('\n')
+}
+function acceptBenchmark(root, s, phase, id, report, dest) {
+  const slot = id.replace(phase, 'author')
+  const { kit, order, evidence, baseline } = reviewEvidence(
+    root,
+    s,
+    slot,
+    phase,
+  )
+  const accepted = require('./benchmark').validate(
+    phase,
+    kit.kind,
+    report,
+    order,
+    evidence,
+    baseline,
+  )
+  const result = {
+    digest: kit.digest,
+    ...(phase === 'compare'
+      ? { proposal: fastProposalDigest(s.concepts[slot]) }
+      : {}),
+    accepted,
+    report,
+  }
+  write(path.join(dest, 'BENCHMARK.json'), result)
+  const reviews = s.benchmark[phase]
+  reviews[slot] = result
+  if (s.pending.length) return
+
+  // Keep the approved siblings while a rejected kit is resubmitted. No
+  // author starts until every kit in the original batch has cleared review.
+  const inspecting = phase === 'inspect'
+  const targets = inspecting ? s.kitTargets : Object.keys(s.concepts)
+  const failed = targets.filter((key) => {
+    assert(
+      reviews[key]?.digest === s.kits[key].digest,
+      'Missing review of current kit',
+    )
+    return !reviews[key].accepted
+  })
+  if (!failed.length) {
+    if (!inspecting)
+      return finishFastBallot(s, dest, s.benchmark.recommendation)
+    delete s.kitTargets
+    return next(s, 'author', targets)
+  }
+  if (s.preChoiceRetries >= s.rounds) {
+    s.blockers = failed.map(
+      (key) => key + ': ' + reviewCorrection(reviews[key].report),
+    )
+    return next(s, 'blocked', [])
+  }
+  s.preChoiceRetries++
+  if (!inspecting) s.rework = {}
+  s.rework ??= {}
+  for (const key of failed) {
+    const correction = reviewCorrection(reviews[key].report)
+    if (inspecting) {
+      // Preserve any earlier mobile, reading or user correction on this slot.
+      const prior = s.rework[key]
+      s.rework[key] = {
+        ...prior,
+        rejectedKit: reviews[key].digest,
+        correction: [prior?.correction, correction].filter(Boolean).join('\n'),
+      }
+    } else {
+      const c = s.concepts[key]
+      s.rework[key] = {
+        correction,
+        previousViews: conceptViews(s, key, c),
+        inspection: c.inspection,
+        previous: c.screen,
+        editable: c.editable,
+        digest: reviews[key].proposal,
+        ...(reviews[key].report.rows.some(
+          (row) => row.axis === 'narrow' && row.verdict === 'weaker',
+        )
+          ? { repairMobile: hash(png(c.mobile).data) }
+          : {}),
+      }
+      delete s.concepts[key]
+    }
+  }
+  if (inspecting) return requestKits(s, failed)
+  return beginAuthors(s, failed)
+}
 function acceptFast(s, role, id, d, source, dest, actor, root, archive) {
+  const fullWeb = s.wholeProduct && hasBenchmark(s)
   const journeyMap = (m) =>
     assert(
       ids(s).every((i) => Object.hasOwn(m, i)),
       'Missing journey id',
     )
   if (role === 'discover') {
+    if (fullWeb) coverage.discovery(d.appCompleteness)
     assert(
       distinct(d.journeys.map((j) => j.id)) &&
         d.journeys.every((j) => slug(j.id)),
@@ -1404,8 +1725,9 @@ function acceptFast(s, role, id, d, source, dest, actor, root, archive) {
             ...seed, prediction: d.investigations[index].prediction,
           }))
         : undefined
-      if (directions) {
-        assert(d.investigations.length === directions.length, 'Match each investigation to one sketch')
+      if (directions)
+        assert(d.investigations.length === directions.length, 'Match each investigation to one proposal')
+      if (directions && !requiresKit(s)) {
         const rows = d.investigations.map((v) => v.rough)
         const pairs = structural.roughs(rows, (name) => inside(source, name), d.portfolio.sources)
         write(path.join(dest, 'ROUGH_COMPARISON.json'), pairs)
@@ -1416,7 +1738,23 @@ function acceptFast(s, role, id, d, source, dest, actor, root, archive) {
             d.investigations[i].reviewComposition = 'A sketch shares strong geometry with another proposal. Check the first gesture and the placement of its consequence before refining.'
         }
       }
-      archivePlan(d, source, dest, archive, directions)
+      if (requiresKit(s)) {
+        assert(distinct(d.evidence.map(row => row.id)), 'Duplicate evidence ID')
+        assert(d.evidence.some(row => row.kind === (s.game ? 'game' : 'web')),
+          'Include evidence from the intended medium')
+        if (s.measuredSystem)
+          assert(d.evidence.every(row => row.covers?.length), 'Identify visible element families in evidence.covers')
+        for (const ref of d.portfolio.sources)
+          assert(d.evidence.some(row => row.id === ref.id && row.url === ref.url),
+            'Missing research evidence for ' + ref.id)
+        const frames = new Set(d.evidence.map(row => hash(png(inside(source, row.image)).data)))
+        assert(frames.size >= 2, 'Inspect independent evidence captures')
+      }
+      if (s.balanced && requiresKit(s)) {
+        s.balancedAt = Date.now()
+        balance.origins(d.evidence, s.game ? 'game' : 'web', s.balancedAt, r => hash(png(inside(source, r.image)).data))
+      }
+      archivePlan(d, source, dest, archive, directions, requiresKit(s) && d.evidence)
     } else validateAndArchivePortfolio(d.portfolio, source, archive)
     if (s.craftLoop) {
       if (!focused) craft.verifySamples(d.portfolio)
@@ -1438,9 +1776,62 @@ function acceptFast(s, role, id, d, source, dest, actor, root, archive) {
     })
     s.field = d
     write(path.join(dest, 'DOMAIN_INTELLIGENCE.json'), d)
+    if(s.workflow){
+      workflow.portfolio(s,d,dest)
+      return next(s,'portfolio')
+    }
     return begin(s)
   }
+  if (role === 'kit' && requiresKit(s)) {
+    const slot = id.replace(/^kit-/, 'author-')
+    if (fullWeb) {
+      const order = read(inside(inside(source, d.kit), 'order.json'))
+      if(s.scouting) scouting.composition(order,s.field.investigations[Number(id.split('-')[1])-1].leadSourceId,s.field)
+      if(s.portfolioReview) coverage.commission(s.portfolioReview.destinations,order)
+      const web = new Set(s.field.evidence.filter(e => e.kind === 'web').map(e => e.id))
+      for (const key of s.discovery.appCompleteness.realViews)
+        assert(order.components?.some(c => c.id === 'view-' + key && c.sources?.some(x => web.has(x))),
+          'Missing planned web destination or its precedent: ' + key)
+    }
+    if (s.balanced) {
+      const dir=inside(source,d.kit),order=read(inside(dir,'order.json')),kind=s.game?'game':'web'
+      if (s.measuredSystem) {
+        const blueprint = require('./blueprint')
+        blueprint.validate(kind, order, d.prompt, s.field.evidence)
+        blueprint.validateMeasuredSystem(order, s.field.evidence)
+      }
+      const shares=balance.plan(balance.origins(s.field.evidence,kind,s.balancedAt),order)
+      const record=require('./decisions').draft(dir,kind)
+      balance.applied(order,record,dir,new Set(s.field.evidence.map(s=>hash(png(s.image).data))))
+      write(path.join(dest,'BALANCE.json'),shares)
+    }
+    const receipt = require('./preflight').seal(
+      inside(source, d.kit), path.join(dest, 'kit'),
+      s.game ? 'game' : 'web', s.field.evidence, d.prompt, s.field.portfolio.sources,
+    )
+    if (hasBenchmark(s) && s.rework?.[slot]?.rejectedKit)
+      assert(receipt.digest !== s.rework[slot].rejectedKit, 'Revise the rejected kit or prompt')
+    write(path.join(dest, 'KIT.json'), receipt)
+    s.kits ??= {}
+    s.kits[slot] = receipt
+    if (!s.pending.length) {
+      if (hasBenchmark(s))
+        return next(s, 'inspect', s.kitTargets
+          .filter((key) => !s.benchmark.inspect[key])
+          .map((key) => key.replace('author-', 'inspect-')))
+      next(s, 'author', s.kitTargets)
+      delete s.kitTargets
+    }
+    return
+  }
+  if (role === 'inspect' || role === 'compare')
+    return acceptBenchmark(root, s, role, id, d, dest)
   if (role === 'author') {
+    if (hasBenchmark(s)) {
+      const inspection = s.benchmark.inspect[id]
+      assert(inspection?.accepted && inspection.digest === s.kits[id].digest,
+        'Inspect this kit before assembly')
+    }
     assert(
       !SYS_FONT_RE.test(d.typography.display.trim()) &&
         !SYS_FONT_RE.test(d.typography.body.trim()),
@@ -1500,10 +1891,30 @@ function acceptFast(s, role, id, d, source, dest, actor, root, archive) {
         d[name] = archive(d[name], name + '.png', true)
       const ownSigs = [d.screen, d.mobile, d.secondary, d.toolkit].map(sig)
       assert(distinct(ownSigs), 'Draw distinct screen, mobile, secondary and toolkit boards')
+      if (fullWeb) {
+        d.productViews = {}
+        const seen = new Set([sig(d.toolkit)])
+        for (const key of s.discovery.appCompleteness.realViews) {
+          for (const phone of [false,true]) {
+            const name = key + (phone ? '-mobile' : '')
+            const file = archive('views/' + name + '.png', 'view-' + name + '.png', true)
+            const fingerprint = sig(file)
+            assert((png(file).width < 700) === phone, 'Wrong destination viewport: ' + name)
+            assert(!seen.has(fingerprint), 'Repeat or toolkit in product destinations: ' + name)
+            seen.add(fingerprint)
+            d.productViews['view-' + name] = file
+          }
+        }
+      }
       assert(
         !Object.values(s.concepts).some((c) => sig(c.screen) === ownSigs[0]),
         'Duplicate screen across directions',
       )
+    }
+    if (s.balanced && requiresKit(s)) {
+      const captures = new Set(s.field.evidence.map(r => sig(r.image)))
+      for (const shot of [d.screen, d.mobile, d.secondary, d.setup, d.outcome, d.cleanPlay, d.toolkit, ...Object.values(d.productViews || {})])
+        if (shot) assert(!captures.has(sig(shot)), 'A reference cannot stand in for the product')
     }
     const m = png(d.mobile)
     assert(m.width < m.height, 'Supply a narrow portrait mobile composition')
@@ -1659,6 +2070,10 @@ function acceptFast(s, role, id, d, source, dest, actor, root, archive) {
         contrast: pairs.results, palettePixels: d.inspection.palettePixels,
       })
     }
+    if (s.decisionMap && s.craftLoop >= 3)
+      d.inspection.decisions = require('./decisions').requirePass(
+        d.editable, s.game ? 'game' : 'web', s.field.portfolio.sources)
+    if (requiresKit(s)) require('./preflight').verify(s.kits[id], d.editable)
     if (s.rework?.[id]?.repairForm)
       assert(
         sig(d.screen) !== s.rework[id].repairForm,
@@ -1686,6 +2101,7 @@ function acceptFast(s, role, id, d, source, dest, actor, root, archive) {
       antiSlopCheck: d.antiSlopCheck,
       inspection: d.inspection,
     })
+    if(s.trace)screenEvidence.archive(s,d,source,dest,true)
     s.concepts[id] = d
     if (!s.pending.length)
       ballot(
@@ -1736,6 +2152,9 @@ function acceptFast(s, role, id, d, source, dest, actor, root, archive) {
       return studio.sameWireframe(pair) || requiresRepair(pair, left, right) ||
         requiresRepair(pair.narrow, left?.mobile, right?.mobile)
     })
+    if(s.scouting)for(const pair of scouting.contrasts(labels,d.openingPairs)){
+      if(!similarPairs.some(p=>[p.a,p.b].includes(pair.a)&&[p.a,p.b].includes(pair.b)))similarPairs.push(pair)
+    }
     // A reviewer can spot clones beyond the pixel heuristics. For a known pair
     // repair a member of that pair even when a third candidate also failed.
     if (!similarPairs.length && !failed.length &&
@@ -1747,7 +2166,7 @@ function acceptFast(s, role, id, d, source, dest, actor, root, archive) {
       const prior = failed.find(([, label]) => label === pair.a || label === pair.b)
       const redraw = prior ? prior[1] : d.choice === pair.b ? pair.a : pair.b
       const reason = pair.structureOverlap === undefined
-        ? d.layoutDiversityEvidence
+        ? pair.critique || d.layoutDiversityEvidence
         : 'structureOverlap=' + pair.structureOverlap +
           ', polarityInvariantLayout=' + pair.polarityInvariantLayout +
           ', mobile structureOverlap=' + pair.narrow?.structureOverlap
@@ -1783,7 +2202,9 @@ function acceptFast(s, role, id, d, source, dest, actor, root, archive) {
       const tasks = failed.map(([slotId, label, msg]) => {
         s.rework[slotId] = {
           ...(s.craftLoop ? {
-            previousViews: s.publicViews[label],
+            previousViews: requiresKit(s)
+              ? conceptViews(s, slotId, s.concepts[slotId])
+              : s.publicViews[label],
             ...(s.craftLoop >= 3 && d.admission[label].reading.verdict === 'portable'
               ? { repairForm: hash(png(s.concepts[slotId].screen).data) } : {}),
             ...(d.admission[label].craftReview.mobile.status === 'repair'
@@ -1803,7 +2224,7 @@ function acceptFast(s, role, id, d, source, dest, actor, root, archive) {
       // Keep the legacy label-keyed snapshot for persisted session readers.
       // Rebuild it from the authoritative slot corrections after reshuffling.
       s.priorDefects = anonymousPriorDefects(s)
-      return next(s, 'author', tasks)
+      return beginAuthors(s, tasks)
     }
     if ((s.craftLoop && failed.length) || (!s.manual && similarPairs.length) ||
         (d.choice === 'reject' && failed.length === labels.length)) {
@@ -1814,11 +2235,14 @@ function acceptFast(s, role, id, d, source, dest, actor, root, archive) {
     else delete s.choiceWarnings
     delete s.priorDefects
     const selected = s.ballot[d.choice]
-    if (s.manual) {
-      choice.present(s, dest, similarPairs.length ? undefined : selected)
-      return next(s, 'choice', ['select'])
+    if (hasBenchmark(s)) {
+      s.benchmark.recommendation = selected
+      const targets = Object.keys(s.concepts)
+        .filter((key) => !s.benchmark.compare[key])
+        .sort()
+      return next(s, 'compare', targets.map((key) => key.replace('author-', 'compare-')))
     }
-    return choose(s, selected || s.ballot.A)
+    return finishFastBallot(s, dest, similarPairs.length ? undefined : selected)
   }
   if (role === 'build') {
     journeyMap(d.implemented)
@@ -1829,6 +2253,8 @@ function acceptFast(s, role, id, d, source, dest, actor, root, archive) {
     const dir = inside(source, d.source)
     d.source = path.join(dest, 'product')
     const tree = snapshot(dir, d.source)
+    if (requiresKit(s))
+      require('./preflight').verify(s.kits[s.selectedId], d.source, true)
     inside(d.source, d.entry)
     if (s.game) games.build(s.game, d.source, d.entry)
     const prodScan = scanSource(d.source, s.brief, {
@@ -1866,6 +2292,7 @@ function acceptFast(s, role, id, d, source, dest, actor, root, archive) {
     let captures = [],
       views = []
     const assertedStateIds = new Set()
+    const observed = []
     d.proofs = d.proofs.map((file, i) => {
       const proof = inside(source, file),
         dst = path.join(dest, 'proof-' + i)
@@ -1889,6 +2316,8 @@ function acceptFast(s, role, id, d, source, dest, actor, root, archive) {
         if (view.assertions?.length) {
           keys.add(view.id)
           assertedStateIds.add(view.id)
+          if (r.kind === 'runtime' && (r.plan?.entry || 'index.html') === d.entry)
+            observed.push({id:view.id, assertions:view.assertions, width:png(shot).width})
         }
       }
       return {
@@ -1903,6 +2332,7 @@ function acceptFast(s, role, id, d, source, dest, actor, root, archive) {
       assertedStateIds.size >= 3,
       'Full production build requires >= 3 distinct asserted interactive flow states in probe proofs (not a 1-click demo)',
     )
+    if (fullWeb) coverage.delivered(comp, d, observed)
     const allowItalic = /\bitalic\b|курсив/i.test(s.brief || '')
     assert(
       s.craftLoop || allowItalic ||
@@ -1934,6 +2364,7 @@ function acceptFast(s, role, id, d, source, dest, actor, root, archive) {
         )
     }
     s.blockers = []
+    if(s.trace)screenEvidence.archive(s,d,source,dest,false)
     s.candidate = {
       ...d,
       captures,
@@ -1947,6 +2378,11 @@ function acceptFast(s, role, id, d, source, dest, actor, root, archive) {
   if (['art', 'technical'].includes(role)) {
     if (role === 'art' && s.craftLoop) {
       const repairs = s.craftLoop >= 2 ? structural.review(d, s.game, s.craftLoop) : craft.review(d, s.field.portfolio)
+      if (hasBenchmark(s)) {
+        const { kit, order, evidence, baseline } = reviewEvidence(root, s, s.selectedId, role)
+        if (!require('./benchmark').validate('compare', kit.kind, d.benchmark, order, evidence, baseline))
+          repairs.push(reviewCorrection(d.benchmark))
+      }
       assert(!repairs.length || d.verdict !== 'accept', 'Cannot accept an unresolved craft repair')
       d.actions.push(...repairs)
     }
@@ -1990,11 +2426,37 @@ function accept(s, role, id, d, source, dest, actor, root) {
     fs.copyFileSync(src, dst, fs.constants.COPYFILE_EXCL)
     return dst
   }
+  if (isStudioV3(s)) {
+    return studioV3.accept(s, role, id, d, source, dest, actor, root, archive, { next, choose })
+  }
+  if (isStudioV2(s)) {
+    return studioV2.accept(s, role, id, d, source, dest, actor, root, archive, { next, choose })
+  }
   if (
     d.editable !== undefined &&
     ['aesthetic', 'identity', 'author'].includes(role)
   )
     require('./sources').archive(d, source, dest)
+  if(s.trace && (role==='compare'||role==='art'||(role==='experience'&&s.expand))){
+    const target=screenEvidence.reviewTarget(s,role,id)
+    screenEvidence.review(target.decisionFile,d.decisionReview,d.verdict==='accept')
+    write(path.join(dest,'decision-review.json'),d.decisionReview)
+    if(role==='compare')delete d.decisionReview
+  }
+  if(s.scouting && role==='research') scouting.archive(s,d,source,dest)
+  if(s.workflow && role==='portfolio'){
+    workflow.review(s,d)
+    if(d.revise){
+      s.researchCorrection=d.revise
+      delete s.portfolioIndex
+      delete s.scoutCounts
+      delete s.field
+      return next(s,'research')
+    }
+    delete s.researchCorrection
+    if(s.editorial) return next(s,'editor')
+    return begin(s)
+  }
   if (isFast(s))
     return acceptFast(s, role, id, d, source, dest, actor, root, archive)
   const journeyMap = (m) =>
@@ -2100,6 +2562,10 @@ function accept(s, role, id, d, source, dest, actor, root) {
       validateAndArchivePortfolio(d.portfolio, source, archive)
     if (s.game?.ui) d.investigations.forEach(gameUi.sources)
     s.field = d
+    if(s.workflow){
+      workflow.portfolio(s,d,dest)
+      return next(s,'portfolio')
+    }
     if (s.editorial) next(s, 'editor')
     else begin(s)
   } else if (role === 'editor') {
@@ -2365,6 +2831,7 @@ function accept(s, role, id, d, source, dest, actor, root) {
       responsive: d.responsive,
       materials: d.materials,
     })
+    if(s.trace)screenEvidence.archive(s,d,source,dest,true)
     s.concepts[id] = d
     if (!s.pending.length)
       ballot(
@@ -2438,9 +2905,10 @@ function accept(s, role, id, d, source, dest, actor, root) {
           'Find new evidence and address this failed comparison: ' + d.reason
       return
     }
-    const issue = s.studio
+    const collisions = s.scouting && d.openingPairs ? scouting.contrasts(labels,d.openingPairs) : []
+    const issue = collisions.map(p=>p.critique).join(' ') || (s.studio
       ? studio.challenge(s, d) || quality.collision(s, d)
-      : !d.distinctPremises
+      : !d.distinctPremises)
     if (issue && s.round >= s.rounds) {
       s.blockers = [
         'The proposals still use the same structure and interaction',
@@ -2682,6 +3150,7 @@ function accept(s, role, id, d, source, dest, actor, root) {
     if (s.selected?.applications)
       aesthetics.implementation(s.selected, d.rendered, captures, dest)
     if (s.editorial) editorial.verifyBuild(s, d, captures, dest)
+    if(s.trace)screenEvidence.archive(s,d,source,dest,false)
     s.candidate = { ...d, captures }
     if (s.visual) {
       const alt = s.selected.alternative
@@ -2845,6 +3314,7 @@ function submit(root, id, file, actor, mode) {
   fs.mkdirSync(lock)
   try {
     const s = load(root)
+    const before=s.log.length
     // Upgrade an old run at a clean identity boundary without changing logged work.
     if (!s.bindings && s.stage === 'identity' && roleOf(id) === 'bind')
       next(
@@ -2855,7 +3325,8 @@ function submit(root, id, file, actor, mode) {
     assert(
       s.pending.includes(id) ||
         id === 'explore' ||
-        (id === 'revise' && s.stage === 'choice'),
+        (id === 'select' && isStudioV3(s) && ['choice-kit', 'choice-screen'].includes(s.stage)) ||
+        (id === 'revise' && ['choice', 'choice-kit', 'choice-screen'].includes(s.stage)),
       'Unexpected submission',
     )
     if (id === 'explore') {
@@ -2872,6 +3343,37 @@ function submit(root, id, file, actor, mode) {
       retain(s, s.selectedId)
       begin(s, s.directions + s.round)
     } else if (id === 'select' || id === 'revise') {
+      if (isStudioV3(s)) {
+        studioV3.handleGate(root, s, id, file, actor, { next })
+      } else if (isStudioV2(s)) {
+        assert(s.stage === 'choice' && s.ballot, 'Studio choice not ready')
+        if (id === 'revise') {
+          assert(typeof actor === 'string' && actor.trim(), 'Supply design feedback before revising')
+          const targets =
+            file === 'all'
+              ? Object.values(s.ballot.map)
+              : [s.ballot.map[String(file || '').trim().toUpperCase()] || (Object.values(s.ballot.map).includes(file) ? file : null)]
+          assert(targets.every(Boolean), 'Unknown candidate label: ' + file)
+          s.rework ??= {}
+          for (const slot of targets) {
+            s.rework[slot] = { digest: s.concepts[slot].prototypeDigest, fix: actor.trim() }
+          }
+          delete s.selected
+          delete s.selectedId
+          delete s.explicitChoice
+          next(s, 'studio', targets)
+        } else if (file === 'auto') {
+          const rec = s.criticReview?.recommended
+          assert(rec && s.ballot.map[rec], 'No critic recommendation available')
+          choose(s, s.ballot.map[rec])
+        } else {
+          const key = String(file || '').trim().toUpperCase()
+          const slot = s.ballot.map[key]
+          assert(slot, 'Unknown option label: ' + file)
+          choose(s, slot)
+          s.explicitChoice = key
+        }
+      } else {
       assert(
         s.stage === 'choice' &&
           digest(path.dirname(Object.values(s.publicViews)[0][0])) ===
@@ -2902,6 +3404,7 @@ function submit(root, id, file, actor, mode) {
           for (const targetId of targets) {
             s.rework[targetId] = {
               correction: actor.trim(),
+              ...(requiresKit(s) ? { previousViews: conceptViews(s, targetId, s.concepts[targetId]) } : {}),
               inspection: s.concepts[targetId].inspection,
               previous: s.concepts[targetId].screen,
               ...(s.concepts[targetId].editable
@@ -2914,7 +3417,7 @@ function submit(root, id, file, actor, mode) {
           delete s.selected
           delete s.selectedId
           delete s.explicitChoice
-          next(s, 'author', targets)
+          beginAuthors(s, targets)
         } else {
           editorial.reopen(
             s,
@@ -2938,10 +3441,13 @@ function submit(root, id, file, actor, mode) {
         choose(s, picked.id)
         s.explicitChoice = picked.label
       }
+      }
     } else {
       const role = roleOf(id),
         data = read(file)
-      checkLive(
+      workflow.verify(s,id,actor)
+      if(s.workflow) actor=actor.trim()
+      if(!(s.workflow && role==='portfolio') && !isStudioV2(s) && !isStudioV3(s)) checkLive(
         role,
         data,
         s.studio,
@@ -2952,9 +3458,17 @@ function submit(root, id, file, actor, mode) {
         editorial.spec(s),
       )
       assert(actor?.trim(), 'Identify the actual session')
+      if (requiresKit(s)) actor = actor.trim()
       if (
         [
-          ...(s.standard ? ['research'] : []),
+          ...(s.standard || requiresKit(s) || isStudioV2(s) || isStudioV3(s) ? ['research'] : []),
+          'studio',
+          'brand',
+          'curator',
+          'compose',
+          'kit',
+          'inspect',
+          'compare',
           'editor',
           'critic',
           'challenge',
@@ -2974,7 +3488,7 @@ function submit(root, id, file, actor, mode) {
                 (['identity', 'author', 'maker'].includes(role) &&
                   ['aesthetic', 'identity', 'maker'].includes(e.role) &&
                   id.split('-')[1] === e.id.split('-')[1]) ||
-                (isFast(s) && role === 'author' && e.role === 'author' && id === e.id)
+                (isFast(s) && !requiresKit(s) && role === 'author' && e.role === 'author' && id === e.id)
               ),
           ),
           'Use a fresh independent context',
@@ -2984,7 +3498,7 @@ function submit(root, id, file, actor, mode) {
           !s.log.some(
             (e) =>
               e.actor === actor &&
-              ['jury', 'critic', 'challenge', ...judges].includes(e.role),
+              ['jury', 'critic', 'challenge', 'inspect', 'compare', ...judges].includes(e.role),
           ),
           'Reviewer cannot implement',
         )
@@ -3013,10 +3527,39 @@ function submit(root, id, file, actor, mode) {
         throw e
       }
     }
+    workflow.record(s,id,before)
+    if(s.workflow && ['complete','design-ready'].includes(s.stage)) workflow.audit(s)
     write(path.join(root, 'session.json'), s)
     return status(s)
   } finally {
     fs.rmdirSync(lock)
   }
 }
-module.exports = { start, load, packet, submit, status, pack }
+function figmaPlan(root, stage) {
+  root = fs.realpathSync(root)
+  const s = load(root)
+  assert(isStudioV3(s), 'figma-plan is available for AppForge 3.0 staged runs')
+  const inferred = stage || (s.brandFirst && s.stage === 'choice-kit' ? 'brand' : s.compose ? 'compose' : 'kit')
+  const plan = require('./figma-sync').generatePlan(root, s, inferred)
+  s.figmaPlan = plan
+  workflow.syncState(s)
+  write(path.join(root, 'session.json'), s)
+  return plan
+}
+function recordFigma(root, fileKey, url, stage, nodeId) {
+  root = fs.realpathSync(root)
+  const lock = path.join(root, '.writing')
+  fs.mkdirSync(lock)
+  try {
+    const s = load(root)
+    const st = stage || (s.brandFirst && s.stage === 'choice-kit' ? 'brand' : s.compose ? 'compose' : 'kit')
+    const figma = require('./figma-sync').recordFigma(root, s, fileKey, url, st, nodeId)
+    if (isStudioV3(s)) studioV3.refreshGalleries(root, s)
+    workflow.syncState(s)
+    write(path.join(root, 'session.json'), s)
+    return figma
+  } finally {
+    fs.rmdirSync(lock)
+  }
+}
+module.exports = { start, load, packet, submit, status, pack, assign, figmaPlan, recordFigma }

@@ -1,0 +1,505 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#C84B31">
+<title>Monolith — Architectural Ceramics</title>
+<style>
+:root{--clay:#C84B31;--blue:#1D3557;--sand:#E9D8A6;--ink:#2B2118;--ochre:#DDA15E;--paper:#fff6dd;--spring:cubic-bezier(.22,1.3,.36,1)}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--sand);color:var(--ink);font:16px/1.45 Arial,Helvetica,sans-serif;font-variant-numeric:tabular-nums}
+button,input,select,textarea{font:inherit;color:inherit;border:1.5px solid currentColor;border-radius:0;min-height:46px;padding:10px 15px;max-width:100%;background:transparent}
+button{cursor:pointer;font-weight:700;transition:transform .28s var(--spring),background-color .2s,color .2s}
+button:hover{background:var(--paper);color:var(--ink)}button:active{transform:scale(.97)}
+button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible{outline:3px solid white;outline-offset:2px;box-shadow:0 0 0 6px var(--ink)}
+button[aria-pressed=true],button.primary{background:var(--ink);color:var(--paper);border-color:var(--ink)}
+button.primary:hover,button[aria-pressed=true]:hover{background:var(--blue)}
+button:disabled{opacity:.55;cursor:default}
+[hidden]{display:none!important}
+h1,h2,h3,p,figure{margin:0}h1,h2,h3{line-height:.96;letter-spacing:-.045em;font-weight:900}h2{font-size:clamp(38px,5.5vw,88px)}h3{font-size:30px}
+small,.mono,figcaption{font:600 13px/1.45 'Courier New',monospace;letter-spacing:.035em;text-transform:uppercase}
+header{display:flex;align-items:center;justify-content:space-between;gap:20px;padding:12px 3.4vw;background:var(--blue);color:var(--paper)}
+.wordmark{font-size:26px;font-weight:900;letter-spacing:-.055em;line-height:1}.wordmark small{display:block;margin-top:5px;font-size:11px}
+nav{display:flex;gap:4px}nav button{border-color:transparent;color:var(--paper)}nav button[aria-pressed=true]{background:var(--sand);border-color:var(--sand);color:var(--blue)}nav button[aria-pressed=true]:hover{color:white}
+#count{display:inline-block;min-width:23px;border:1px solid currentColor;margin-left:4px;font:700 14px/21px monospace}
+.poster{display:grid;grid-template-columns:42% 58%;background:var(--clay);color:var(--paper)}
+.poster-copy{display:flex;flex-direction:column;justify-content:space-between;padding:3.4vw;gap:26px;position:relative}
+.poster h1{font-size:clamp(62px,8.6vw,150px);line-height:.82;letter-spacing:-.075em;text-transform:uppercase}
+.poster h1 span{display:block;animation:impress .85s var(--spring) both}.poster h1 span+span{animation-delay:.09s}
+@keyframes impress{from{transform:translateY(15px);opacity:.25;letter-spacing:-.035em}to{transform:translateY(0);opacity:1;letter-spacing:-.075em}}
+.poster-copy p{color:#FFFFFF;font-size:clamp(17px,1.5vw,24px);max-width:28ch;font-weight:600;line-height:1.25}
+.poster-copy .mono{color:white}.poster-copy button{align-self:flex-start;background:var(--paper);color:var(--ink);border-color:var(--paper)}.poster-copy button:hover{background:var(--blue);color:white}
+.art{position:relative;display:grid;grid-template-rows:1fr auto;background:var(--ochre);color:var(--ink)}
+.art canvas{display:block;width:100%;height:100%;position:absolute;inset:0}.art .crop{position:relative;min-height:clamp(360px,33vw,570px)}
+.art figcaption{display:flex;justify-content:space-between;gap:12px;padding:13px 20px;align-items:center;background:var(--ochre)}
+.plate{display:block;width:100%;height:auto}.edition{position:absolute;right:5%;bottom:6%;width:29%;transform:rotate(-5deg);box-shadow:5px 8px 0 #2b21183d;transition:transform .5s var(--spring)}.edition:hover{transform:rotate(0) translateY(-6px)}
+.toolbar{display:flex;align-items:center;justify-content:space-between;gap:16px;padding:22px 3.4vw;background:var(--blue);color:var(--paper)}
+.chips,.actions{display:flex;gap:8px;flex-wrap:wrap}.chips button{border-color:var(--sand)}.chips button[aria-pressed=true]{background:var(--sand);color:var(--blue)}
+.catalogue{display:grid;grid-template-columns:repeat(4,1fr);gap:2px;background:var(--ink);border-bottom:2px solid var(--ink)}
+.record{background:var(--sand);display:flex;flex-direction:column}.record:nth-child(3n+2){background:var(--ochre)}
+.record canvas{display:block;width:100%;aspect-ratio:1.65;transition:transform .4s var(--spring)}.record .swatch{overflow:hidden}.record:hover canvas{transform:scale(1.035)}
+.record-body{padding:20px;display:grid;gap:13px;flex:1}.between{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap}.record .actions{align-self:end}.record button{flex:1;padding-inline:9px}
+.section-head{padding:30px 4vw;background:var(--clay);color:var(--paper);display:flex;align-items:end;justify-content:space-between;gap:18px;flex-wrap:wrap}.section-head p{max-width:36ch;color:white}
+.studio,.estimate,.samples{display:grid;grid-template-columns:minmax(0,1.6fr) minmax(320px,1fr);align-items:stretch}
+.scene{background:var(--blue);color:var(--paper);padding:3vw;display:flex;flex-direction:column;justify-content:center;gap:16px}.scene canvas{width:100%;display:block;aspect-ratio:1.42;box-shadow:12px 14px 0 #101e34;touch-action:pan-y}.scene figcaption{margin-top:8px}
+.controls,.sheet{display:grid;align-content:start;gap:22px;padding:clamp(22px,3.8vw,64px)}
+.controls{background:var(--ochre)}label{display:grid;gap:7px;font-weight:700}input,select,textarea{width:100%;background:var(--paper);color:var(--ink)}input[type=range]{padding:0;accent-color:var(--blue);background:transparent;cursor:pointer;margin:0}textarea{resize:vertical;min-height:100px}
+.reading{display:flex;justify-content:space-between;gap:12px}.reading output{font-family:monospace;font-size:17px}
+.sheet{background:var(--sand)}.invoice{background:var(--blue);color:var(--paper);padding:clamp(24px,4vw,70px);display:grid;align-content:center;gap:20px}.invoice .sum{font-size:clamp(34px,4.2vw,70px);font-weight:900;letter-spacing:-.045em;line-height:1.08;overflow-wrap:anywhere}.invoice hr{width:100%;border:0;border-top:1px solid var(--sand)}
+.metric{display:flex;align-items:baseline;justify-content:space-between;gap:12px;flex-wrap:wrap}.metric output{font-size:28px;font-weight:700}
+.error{color:#7d1b0c;font-weight:700}.sample-row{border-top:2px solid var(--ink);padding:16px 0;display:grid;grid-template-columns:90px 1fr auto;align-items:center;gap:15px}.sample-row canvas{width:100%;display:block}.sample-row strong{display:block;font-size:20px}.sample-row p{font-size:14px}
+#tray{display:grid;gap:6px}.empty{padding:32px 0;border-block:1px solid var(--ink);display:grid;gap:14px}.empty button{justify-self:start}
+#receipt{background:var(--paper);padding:18px;overflow-wrap:anywhere}#receipt p{white-space:pre-wrap}#receipt button{margin-top:12px}
+footer{display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap;padding:20px 3.4vw;background:var(--ink);color:var(--sand)}
+@media(max-width:1000px){.catalogue{grid-template-columns:repeat(2,1fr)}.poster h1{font-size:8.6vw}.studio,.estimate,.samples{grid-template-columns:1.2fr 1fr}.sample-row{grid-template-columns:70px 1fr}.sample-row button{grid-column:2;justify-self:start}}
+@media(max-width:760px){header{display:grid;grid-template-columns:minmax(0,1fr);justify-content:stretch;gap:14px;padding:16px}.wordmark{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:12px 20px;width:100%}.wordmark small{margin:0;flex:0 0 auto;color:var(--sand)}nav{display:grid;width:100%;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px}nav button{width:100%;min-height:48px;padding:8px 5px;border-color:#e9d8a655}.poster,.studio,.estimate,.samples{grid-template-columns:1fr}.poster-copy{padding:24px 20px;gap:18px}.poster h1{font-size:17vw}.poster h1 span+span{margin-left:13vw}.poster-copy p{font-size:18px}.art .crop{min-height:65vw}.art figcaption{padding:12px 16px;font-size:11px}.toolbar{align-items:flex-start;flex-direction:column;padding:17px 16px;gap:12px}.chips{gap:6px}.chips button{padding:8px 12px}.record-body{padding:15px}.record h3{font-size:26px}.section-head{padding:25px 20px}.scene{padding:20px}.controls,.sheet,.invoice{padding:24px 20px}.sample-row{grid-template-columns:70px 1fr auto;gap:10px}.sample-row button{grid-column:auto;padding-inline:9px}.sample-row strong{font-size:17px}}
+@media(max-width:520px){.catalogue{grid-template-columns:1fr}.record-body{padding:20px}.record canvas{aspect-ratio:1.95}.record h3{font-size:32px}.record .actions{gap:10px}.wordmark small{font-size:10px}.sample-row{grid-template-columns:66px 1fr}.sample-row button{grid-column:2;justify-self:start}}
+@media(prefers-reduced-motion: reduce){*,*::before,*::after{animation:none!important;transition:none!important;scroll-behavior:auto!important}.record:hover canvas,.edition:hover,button:active{transform:none}}
+</style>
+</head>
+<body>
+<header>
+<div class="wordmark">MONOLITH<small>Architectural ceramics</small></div>
+<nav aria-label="Studio views">
+<button data-testid="view-tab" data-view="catalogue" aria-pressed="true">Catalogue</button>
+<button data-testid="view-tab" data-view="studio" aria-pressed="false">Light studio</button>
+<button data-testid="view-tab" data-view="estimator" aria-pressed="false">Estimator</button>
+<button data-testid="view-tab" data-view="samples" aria-pressed="false">Samples <span id="count" data-testid="sample-count" aria-live="polite">0</span></button>
+</nav>
+</header>
+<main>
+<section id="catalogue" data-panel="catalogue" aria-label="Ceramic catalogue">
+<div class="poster">
+<div class="poster-copy">
+<div class="mono">Wall ceramics / Collection 01</div>
+<h1><span>Clay in</span><span>relief</span></h1>
+<p>Eight profiles for walls shaped by changing light.</p>
+<button id="openStudio">Study the surface</button>
+</div>
+<figure class="art">
+<div class="crop">
+<canvas id="cover" width="1000" height="670" aria-label="Sunlit terracotta flutes with recessed ceramic joints"></canvas>
+<svg class="plate edition" viewBox="0 0 240 268" role="img" aria-label="Two-ink architectural print of a colonnade">
+<defs>
+<filter id="print-grain" x="0" y="0" width="100%" height="100%" color-interpolation-filters="sRGB">
+<feTurbulence type="fractalNoise" baseFrequency=".52" numOctaves="3" seed="12" result="fiber"/>
+<feColorMatrix in="fiber" type="matrix" values="0 0 0 0 .11 0 0 0 0 .19 0 0 0 0 .31 1.5 0 0 0 -.48"/>
+</filter>
+<pattern id="hatch" width="5" height="5" patternUnits="userSpaceOnUse"><path d="M0 5L5 0" stroke="#1D3557" stroke-width="1"/></pattern>
+</defs>
+<path fill="#E9D8A6" d="M0 0H240V268H0Z"/>
+<circle cx="164" cy="69" r="44" fill="#C84B31"/>
+<path fill="#1D3557" d="M18 219V84L140 31V219H116V105A13 13 0 0 0 90 105V219H70V126A12 12 0 0 0 46 126V219Z"/>
+<path fill="url(#hatch)" d="M140 31L219 96V219H140Z"/>
+<path fill="#C84B31" d="M18 219L140 180L219 219Z"/>
+<path d="M18 226H219M10 15H26M18 7V23M211 15H227M219 7V23" stroke="#1D3557" stroke-width="1.5"/>
+<rect x="8" y="8" width="224" height="218" fill="transparent" filter="url(#print-grain)"/>
+<text x="18" y="249" font-family="monospace" font-size="13" font-weight="bold" fill="#1D3557">M–01 / COURTYARD</text>
+</svg>
+</div>
+<figcaption><span>Ridge 45 / Oxidised clay</span><span>150 × 300 mm</span></figcaption>
+</figure>
+</div>
+<div class="toolbar">
+<div class="mono" id="results" aria-live="polite">8 systems</div>
+<div class="chips" aria-label="Filter by finish">
+<button data-testid="filter-chip" aria-pressed="true" data-filter="All">All</button>
+<button data-testid="filter-chip" aria-pressed="false" data-filter="Matte">Matte</button>
+<button data-testid="filter-chip" aria-pressed="false" data-filter="Satin">Satin</button>
+<button data-testid="filter-chip" aria-pressed="false" data-filter="Gloss">Gloss</button>
+</div>
+</div>
+<div class="catalogue" id="records"></div>
+</section>
+<section id="studio" data-panel="studio" hidden>
+<div class="section-head"><h2>Grazing light</h2><p>Turn the sun across the ribs. Compare the spread of reflected light on each glaze.</p></div>
+<div class="studio">
+<figure class="scene" id="preview" data-glaze="terracotta">
+<canvas id="relief" width="900" height="630" data-glaze="terracotta" aria-label="Interactive ceramic relief lighting preview"></canvas>
+<figcaption class="between"><span id="sceneName"></span><span id="scenePrice"></span></figcaption>
+</figure>
+<div class="controls">
+<label>Relief profile<select id="profile"></select></label>
+<label>Glaze<select data-testid="glaze-select" id="glaze"><option value="terracotta">Terracotta</option><option value="celadon">Celadon</option><option value="basalt">Basalt</option><option value="shino">Shino</option></select></label>
+<div><div class="reading"><label for="azimuth">Sun azimuth</label><output id="azValue" for="azimuth" aria-hidden="true">−48°</output></div><input id="azimuth" data-testid="light-slider" type="range" min="-80" max="80" value="-48" aria-valuetext="-48 degrees"></div>
+<div><div class="reading"><label for="elevation">Elevation</label><output id="elValue" for="elevation" aria-hidden="true">32°</output></div><input id="elevation" type="range" min="8" max="85" value="32" aria-valuetext="32 degrees"></div>
+<div><div class="reading"><label for="roughness">Surface roughness</label><output id="roughValue" for="roughness" aria-hidden="true">48%</output></div><input id="roughness" type="range" min="5" max="95" value="48" aria-valuetext="48 percent"></div>
+<div class="actions"><button class="primary" id="priceWall">Estimate wall</button><button id="studioSample" data-testid="sample-toggle">Add sample</button><button id="resetLight">Reset light</button></div>
+</div>
+</div>
+</section>
+<section id="estimator" data-panel="estimator" hidden>
+<div class="section-head"><h2>Wall takeoff</h2><p>Calculate full boxes and mortar for the net wall area after deducting doors and windows.</p></div>
+<div class="estimate">
+<div class="sheet">
+<div class="mono" id="estimateSku"></div><h3 id="estimateName"></h3>
+<p id="spec"></p>
+<label>Net wall area (m²)<input data-testid="area-input" id="area" type="number" min="0.01" max="1000000" step="any" inputmode="decimal" value="14" required aria-describedby="areaError"></label>
+<p id="areaError" class="error" role="status" hidden>Enter a wall area from 0.01 to 1,000,000 m².</p>
+<label>Mortar coverage<select id="mortar"><option value="3.5">Flat substrate · 3.5 kg/m²</option><option value="4.5">Standard bed · 4.5 kg/m²</option><option value="6">Deep bed · 6 kg/m²</option></select></label>
+<p>Each box covers 0.81 m². The tile allowance includes 15% for cuts. Mortar is calculated on net area in 20 kg bags.</p>
+<div class="actions"><button id="changeFinish">Change profile or glaze</button><button id="estimateSample" data-testid="sample-toggle">Add sample</button></div>
+</div>
+<div class="invoice" aria-live="polite">
+<div class="mono">Material schedule / JPY</div>
+<div class="metric">Full boxes <output id="boxes" data-testid="box-count"></output></div>
+<div class="metric">Ordered coverage <output id="coverage"></output></div>
+<div class="metric">Mortar bags <output id="bags"></output></div>
+<hr><div class="mono">Ceramic subtotal</div><output class="sum" id="total" data-testid="estimate-total"></output>
+<p id="breakdown"></p><p>Excludes mortar cost, installation, delivery and tax.</p>
+</div>
+</div>
+</section>
+<section id="samples" data-panel="samples" hidden>
+<div class="section-head"><h2>Sample board</h2><p>Collect profile and glaze combinations for a project. Your board stays on this device.</p></div>
+<div class="samples">
+<div class="sheet"><h3>Selected finishes</h3><div id="tray"></div><div class="actions"><button id="moreSamples">Browse ceramics</button></div></div>
+<form id="request" class="controls">
+<h3>Sample request</h3>
+<label>Project name<input name="project" required maxlength="100" pattern=".*\S.*" autocomplete="organization"></label>
+<label>Contact email<input name="email" type="email" required maxlength="160" autocomplete="email"></label>
+<label>Delivery address<textarea name="address" required minlength="8" maxlength="500" autocomplete="street-address"></textarea></label>
+<p>Save a request on this device, then download the specification to share with your supplier. Contact details are included in the saved request.</p>
+<button class="primary" type="submit" id="saveRequest">Save request</button>
+<div id="receipt" hidden>
+<p id="receiptText" role="status"></p>
+<p id="requestError" class="error" role="alert" hidden></p>
+<div class="actions">
+<button type="button" id="download">Download specification</button>
+<button type="button" id="retryRequest" hidden>Retry save</button>
+<button type="button" id="discardRequest" hidden>Discard unsaved request</button>
+<button type="button" id="deleteRequest">Delete saved request</button>
+</div>
+</div>
+</form>
+</div>
+</section>
+</main>
+<footer class="mono"><span>Monolith / Architectural ceramics</span><span id="storageStatus" role="status">Local sample board</span></footer>
+<script>
+'use strict';
+const $ = id => document.getElementById(id);
+const systems = [
+  {sku:'MR-45',name:'Ridge 45',dimensions:'150 × 300 mm',finish:'Matte',glaze:'terracotta',ribs:7,depth:1.35,shape:'round',offset:0},
+  {sku:'MC-18',name:'Cove 18',dimensions:'100 × 300 mm',finish:'Satin',glaze:'shino',ribs:5,depth:1.1,shape:'cove',offset:1200},
+  {sku:'MF-12',name:'Fold 12',dimensions:'150 × 150 mm',finish:'Matte',glaze:'basalt',ribs:4,depth:1.5,shape:'facet',offset:800},
+  {sku:'MW-30',name:'Wave 30',dimensions:'150 × 300 mm',finish:'Gloss',glaze:'celadon',ribs:4,depth:.9,shape:'wave',offset:2100},
+  {sku:'MP-09',name:'Pleat 09',dimensions:'75 × 300 mm',finish:'Satin',glaze:'terracotta',ribs:9,depth:1.6,shape:'facet',offset:1500},
+  {sku:'MD-60',name:'Dune 60',dimensions:'300 × 300 mm',finish:'Matte',glaze:'shino',ribs:3,depth:.72,shape:'wave',offset:900},
+  {sku:'MA-22',name:'Arc 22',dimensions:'100 × 150 mm',finish:'Gloss',glaze:'basalt',ribs:6,depth:1.45,shape:'cove',offset:2400},
+  {sku:'MS-06',name:'Reed 06',dimensions:'50 × 300 mm',finish:'Satin',glaze:'celadon',ribs:12,depth:1.15,shape:'round',offset:1800}
+];
+const glazes = {
+  terracotta:{name:'Terracotta',rgb:[196,76,45],price:23000,rough:48},
+  celadon:{name:'Celadon',rgb:[105,154,130],price:26500,rough:24},
+  basalt:{name:'Basalt',rgb:[66,70,83],price:24800,rough:70},
+  shino:{name:'Shino',rgb:[215,179,128],price:27900,rough:32}
+};
+const yen = value => '¥' + value.toLocaleString('en-US');
+const price = (system,glaze) => glazes[glaze].price + system.offset;
+const keyOf = (system,glaze) => system.sku + ':' + glaze;
+const bySku = sku => systems.find(item => item.sku === sku);
+function parseKey(key){
+  if(typeof key !== 'string') return null;
+  const [sku,glaze,...rest] = key.split(':');
+  const system = bySku(sku);
+  return system && Object.hasOwn(glazes,glaze) && !rest.length ? {system,glaze} : null;
+}
+const boardKey='monolith.board.v1';
+const requestKey='monolith.request.v1';
+const storageIssues=new Map();
+function setStorageIssue(key,message){
+  if(message) storageIssues.set(key,message);
+  else storageIssues.delete(key);
+  $('storageStatus').textContent=[...storageIssues.values()].join(' · ') || 'Local sample board';
+}
+function load(key){
+  try{return JSON.parse(localStorage.getItem(key));}
+  catch{
+    setStorageIssue(key,key===boardKey?'Sample board unavailable':'Stored request unavailable');
+    return null;
+  }
+}
+function save(key,value){
+  try{
+    if(value===null) localStorage.removeItem(key);
+    else localStorage.setItem(key,JSON.stringify(value));
+    setStorageIssue(key,null);
+    return true;
+  }catch{
+    const message=key===boardKey?'Board not saved · changes held in this tab':
+      value===null?'Request deletion failed':'Request not saved · held in this tab';
+    setStorageIssue(key,message);
+    return false;
+  }
+}
+const stored=load(boardKey);
+const board=new Set(Array.isArray(stored)?stored.filter(parseKey):[]);
+let selected=systems[0];
+let finish=selected.glaze;
+let activeView='catalogue';
+let savedRequest=load(requestKey);
+let pendingRequest=null;
+if(!savedRequest || typeof savedRequest.text!=='string' || typeof savedRequest.project!=='string') savedRequest=null;
+
+// A periodic height field supplies analytical slopes for diffuse and specular lighting.
+function renderRelief(canvas,system,glaze,azimuth=-48,elevation=32,roughness=glazes[glaze].rough){
+  const ctx=canvas.getContext('2d',{alpha:false});
+  const w=canvas.width,h=canvas.height;
+  const image=ctx.createImageData(w,h),pixels=image.data;
+  const base=glazes[glaze].rgb;
+  const az=azimuth*Math.PI/180,el=elevation*Math.PI/180;
+  const lx=Math.sin(az)*Math.cos(el),ly=-Math.sin(el),lz=Math.cos(az)*Math.cos(el);
+  const halfLength=Math.hypot(lx,ly,1+lz);
+  const gloss=1-roughness/100;
+  const exponent=8+gloss*gloss*110;
+  const columns=canvas.id==='cover'?3:2;
+  const tileWidth=w/columns,tileHeight=h*.76;
+  const tau=Math.PI*2;
+  const wave=system.shape==='wave';
+  const slopes=new Float32Array(w*2);
+  const heights=new Float32Array(w*2);
+  for(let x=0;x<slopes.length;x++){
+    const phase=tau*system.ribs*x/tileWidth;
+    const sine=Math.sin(phase),cosine=Math.cos(phase);
+    let slope=sine,height=.5+.5*cosine;
+    if(system.shape==='facet'){
+      slope=Math.tanh(sine*7);height=1-Math.acos(cosine)/Math.PI;
+    }else if(system.shape==='cove'){
+      height=1-Math.sqrt(Math.max(0,1-cosine*.49-.49));
+      slope=sine/Math.sqrt(1.1-cosine);
+    }
+    slopes[x]=slope*system.depth;heights[x]=height;
+  }
+  let seed=127;
+  for(let y=0;y<h;y++){
+    const v=(y+tileHeight*.23)%tileHeight;
+    const row=Math.floor((y+tileHeight*.23)/tileHeight);
+    const offset=Math.round(tileWidth*(.17+.08*(row%2)+(wave?.06*Math.sin(y*tau/h):0)));
+    const verticalSlope=wave?.06*tileWidth*tau/h*Math.cos(y*tau/h):0;
+    for(let x=0;x<w;x++){
+      const index=(y*w+x)*4;
+      const sx=x+offset,u=sx%tileWidth;
+      const joint=Math.min(u,tileWidth-u,v,tileHeight-v);
+      const dx=slopes[sx],dy=dx*verticalSlope;
+      const inv=1/Math.hypot(dx,dy,1);
+      const diffuse=Math.max(0,(dx*lx+dy*ly+lz)*inv);
+      const halfDot=Math.max(0,(dx*lx+dy*ly+1+lz)*inv/halfLength);
+      const sheen=(.12+.6*gloss)*Math.pow(halfDot,exponent);
+      const ambient=.35+.16*heights[sx];
+      const shadow=joint<1.6?.24:joint<4?.53+.11*(joint-1.6):1;
+      const light=(ambient+.82*diffuse)*shadow*(.93+.09*x/w-.06*y/h);
+      seed=(Math.imul(seed,1664525)+1013904223)>>>0;
+      const grain=((seed>>>24)/255-.5)*(8+roughness*.15);
+      for(let c=0;c<3;c++) pixels[index+c]=base[c]*light+sheen*(240-c*20)*shadow+grain;
+      pixels[index+3]=255;
+    }
+  }
+  ctx.putImageData(image,0,0);
+}
+function createButton(text,action){
+  const button=document.createElement('button');button.type='button';button.textContent=text;button.addEventListener('click',action);return button;
+}
+function makeSwatch(system,glaze,width=480,height=290){
+  const canvas=document.createElement('canvas');canvas.width=width;canvas.height=height;
+  canvas.setAttribute('aria-label',system.name+' in '+glazes[glaze].name);
+  renderRelief(canvas,system,glaze);return canvas;
+}
+function changeView(view){
+  if(!['catalogue','studio','estimator','samples'].includes(view)) return;
+  activeView=view;
+  document.querySelectorAll('[data-panel]').forEach(panel=>panel.hidden=panel.id!==view);
+  document.querySelectorAll('[data-view]').forEach(tab=>tab.setAttribute('aria-pressed',String(tab.dataset.view===view)));
+  if(view==='studio') updateStudio();
+  if(view==='estimator') updateEstimate();
+  window.scrollTo(0,0);
+}
+document.querySelectorAll('[data-view]').forEach(tab=>tab.addEventListener('click',()=>changeView(tab.dataset.view)));
+function choose(system,glaze=system.glaze){
+  selected=system;finish=glaze;
+  $('profile').value=system.sku;$('glaze').value=finish;
+  $('roughness').value=glazes[finish].rough;
+  updateStudio();updateEstimate();syncButtons();
+}
+function buildCatalogue(){
+  for(const system of systems){
+    const item=document.createElement('article');item.className='record';
+    const cost=price(system,system.glaze);
+    Object.assign(item.dataset,{testid:'ceramic-item',sku:system.sku,dimensions:system.dimensions,price:String(cost),finish:system.finish});
+    const swatch=document.createElement('div');swatch.className='swatch';swatch.append(makeSwatch(system,system.glaze));
+    const body=document.createElement('div');body.className='record-body';
+    body.innerHTML=`<div class="between mono"><span>${system.sku}</span><span>${system.finish}</span></div><h3>${system.name}</h3><p>${system.dimensions} · ${glazes[system.glaze].name}</p><strong>${yen(cost)} / box</strong>`;
+    const actions=document.createElement('div');actions.className='actions';
+    const study=createButton('Study',()=>{choose(system);changeView('studio');});
+    study.setAttribute('aria-label','Study '+system.name);
+    const sample=createButton('Add sample',()=>toggleSample(system,system.glaze));
+    sample.dataset.testid='sample-toggle';sample.dataset.sample=keyOf(system,system.glaze);
+    actions.append(study,sample);body.append(actions);item.append(swatch,body);$('records').append(item);
+    $('profile').add(new Option(system.name+' · '+system.sku,system.sku));
+  }
+}
+document.querySelectorAll('[data-filter]').forEach(chip=>chip.addEventListener('click',()=>{
+  const filter=chip.dataset.filter;let count=0;
+  document.querySelectorAll('[data-filter]').forEach(button=>button.setAttribute('aria-pressed',String(button===chip)));
+  document.querySelectorAll('.record').forEach(item=>{
+    item.hidden=filter!=='All'&&item.dataset.finish!==filter;
+    if(!item.hidden) count++;
+  });
+  $('results').textContent=count+' systems'+(filter==='All'?'':' / '+filter);
+}));
+function syncButtons(){
+  for(const id of ['studioSample','estimateSample']) $(id).dataset.sample=keyOf(selected,finish);
+  document.querySelectorAll('[data-sample]').forEach(button=>{
+    const inBoard=board.has(button.dataset.sample);
+    const {system,glaze}=parseKey(button.dataset.sample);
+    button.textContent=inBoard?'Remove sample':'Add sample';
+    button.setAttribute('aria-pressed',String(inBoard));
+    button.setAttribute('aria-label',button.textContent+' · '+system.name+' '+glazes[glaze].name);
+  });
+}
+function toggleSample(system,glaze){
+  const key=keyOf(system,glaze);
+  if(board.has(key)) board.delete(key);else board.add(key);
+  save(boardKey,[...board]);renderBoard();syncButtons();
+}
+function renderBoard(){
+  $('count').textContent=board.size;$('tray').replaceChildren();$('saveRequest').disabled=!board.size;
+  if(!board.size){
+    const empty=document.createElement('div');empty.className='empty';
+    empty.textContent='Your board is empty. Add a finish from the catalogue or customise one in the light studio.';
+    $('tray').append(empty);return;
+  }
+  for(const key of board){
+    const {system,glaze}=parseKey(key);
+    const row=document.createElement('div');row.className='sample-row';
+    const details=document.createElement('div');
+    details.innerHTML=`<strong>${system.name}</strong><p>${glazes[glaze].name} · ${system.sku}</p><p>${system.dimensions}</p><p>${yen(price(system,glaze))} / box</p>`;
+    const remove=createButton('Remove',()=>toggleSample(system,glaze));
+    remove.setAttribute('aria-label','Remove '+system.name+' '+glazes[glaze].name);
+    row.append(makeSwatch(system,glaze,180,180),details,remove);$('tray').append(row);
+  }
+}
+let frameId=0;
+function updateStudio(){
+  const az=Number($('azimuth').value),el=Number($('elevation').value),rough=Number($('roughness').value);
+  $('azValue').textContent=az+'°';$('elValue').textContent=el+'°';$('roughValue').textContent=rough+'%';
+  $('azimuth').setAttribute('aria-valuetext',az+' degrees');
+  $('elevation').setAttribute('aria-valuetext',el+' degrees');
+  $('roughness').setAttribute('aria-valuetext',rough+' percent');
+  $('preview').dataset.glaze=finish;$('relief').dataset.glaze=finish;
+  $('sceneName').textContent=selected.name+' / '+glazes[finish].name;
+  $('scenePrice').textContent=yen(price(selected,finish))+' / box';
+  $('relief').setAttribute('aria-label',selected.name+' in '+glazes[finish].name+', sun azimuth '+az+' degrees, elevation '+el+' degrees');
+  cancelAnimationFrame(frameId);
+  if(activeView==='studio') frameId=requestAnimationFrame(()=>renderRelief($('relief'),selected,finish,az,el,rough));
+}
+for(const id of ['azimuth','elevation','roughness']) $(id).addEventListener('input',updateStudio);
+$('profile').addEventListener('change',event=>choose(bySku(event.target.value)));
+$('glaze').addEventListener('change',event=>choose(selected,event.target.value));
+$('resetLight').addEventListener('click',()=>{
+  $('azimuth').value=-48;$('elevation').value=32;$('roughness').value=glazes[finish].rough;updateStudio();
+});
+$('relief').addEventListener('pointermove',event=>{
+  if(!(event.buttons&1))return;
+  const rect=event.currentTarget.getBoundingClientRect();
+  $('azimuth').value=Math.round((event.clientX-rect.left)/rect.width*160-80);updateStudio();
+});
+$('openStudio').addEventListener('click',()=>{choose(systems[0]);changeView('studio');});
+$('priceWall').addEventListener('click',()=>changeView('estimator'));
+$('changeFinish').addEventListener('click',()=>changeView('studio'));
+$('moreSamples').addEventListener('click',()=>changeView('catalogue'));
+for(const id of ['studioSample','estimateSample']) $(id).addEventListener('click',()=>toggleSample(selected,finish));
+function updateEstimate(){
+  const area=$('area').valueAsNumber;
+  const valid=Number.isFinite(area)&&$('area').validity.valid;
+  const cost=price(selected,finish);
+  $('estimateSku').textContent=selected.sku+' / '+glazes[finish].name;
+  $('estimateName').textContent=selected.name;
+  $('spec').textContent=selected.dimensions+' · '+yen(cost)+' per box';
+  $('areaError').hidden=valid;$('area').setAttribute('aria-invalid',String(!valid));
+  if(!valid){
+    for(const id of ['boxes','coverage','bags','total']) $(id).textContent='—';
+    $('breakdown').textContent='Enter a valid area to calculate materials.';return;
+  }
+  const boxes=Math.ceil((area*1.15)/0.81);
+  const mortar=Math.ceil(area*Number($('mortar').value)/20);
+  $('boxes').textContent=boxes.toLocaleString('en-US');
+  $('coverage').textContent=(boxes*.81).toFixed(2)+' m²';
+  $('bags').textContent=mortar.toLocaleString('en-US');
+  $('total').textContent=yen(boxes*cost);
+  $('breakdown').textContent=boxes+' boxes × '+yen(cost);
+}
+$('area').addEventListener('input',updateEstimate);$('mortar').addEventListener('change',updateEstimate);
+const form=$('request');
+function displayRequest(){
+  const current=pendingRequest || savedRequest;
+  $('receipt').hidden=!current;
+  $('retryRequest').hidden=!pendingRequest;
+  $('discardRequest').hidden=!pendingRequest;
+  $('deleteRequest').hidden=!savedRequest || Boolean(pendingRequest);
+  $('requestError').hidden=true;
+  $('requestError').textContent='';
+  if(pendingRequest){
+    const previous=savedRequest?' The previous request remains on this device.':'';
+    $('receiptText').textContent='Request not saved · available in this tab only.'+previous+'\nRetry this specification or download a copy.\n'+pendingRequest.text;
+  }else{
+    $('receiptText').textContent=current?'Saved request · '+current.project+'\n'+current.text:'';
+  }
+}
+function persistRequest(request){
+  if(save(requestKey,request)){
+    savedRequest=request;
+    pendingRequest=null;
+    const fields=new FormData(form);
+    if(['project','email','address'].every(name=>fields.get(name).trim()===request[name])) form.reset();
+  }else{
+    pendingRequest=request;
+  }
+  displayRequest();
+}
+form.elements.address.addEventListener('input',()=>form.elements.address.setCustomValidity(''));
+form.addEventListener('submit',event=>{
+  event.preventDefault();if(!board.size)return;
+  const data=new FormData(form);
+  const project=data.get('project').trim(),email=data.get('email').trim(),address=data.get('address').trim();
+  if(address.length<8){form.elements.address.setCustomValidity('Enter a complete delivery address.');form.elements.address.reportValidity();return;}
+  const lines=[...board].map(key=>{
+    const {system,glaze}=parseKey(key);
+    return [system.sku,system.name,glazes[glaze].name,system.dimensions,yen(price(system,glaze))+' / box'].join(' · ');
+  });
+  const text=['MONOLITH / SAMPLE REQUEST',new Date().toISOString(),project,email,address,'',...lines,'','One sample of each listed finish.'].join('\n');
+  persistRequest({project,email,address,text});
+});
+$('retryRequest').addEventListener('click',()=>{
+  if(pendingRequest) persistRequest(pendingRequest);
+});
+$('discardRequest').addEventListener('click',()=>{
+  pendingRequest=null;
+  setStorageIssue(requestKey,null);
+  form.reset();
+  form.elements.address.setCustomValidity('');
+  displayRequest();
+});
+$('download').addEventListener('click',()=>{
+  const current=pendingRequest || savedRequest;
+  if(!current)return;
+  const url=URL.createObjectURL(new Blob([current.text],{type:'text/plain;charset=utf-8'}));
+  const link=document.createElement('a');link.href=url;link.download='monolith-sample-request.txt';link.click();
+  setTimeout(()=>URL.revokeObjectURL(url),1000);
+});
+$('deleteRequest').addEventListener('click',()=>{
+  if(!savedRequest || pendingRequest)return;
+  if(save(requestKey,null)){
+    savedRequest=null;
+    displayRequest();
+  }else{
+    $('requestError').textContent='Deletion failed. Your request and contact details remain stored. Try deleting again.';
+    $('requestError').hidden=false;
+  }
+});
+renderRelief($('cover'),systems[0],'terracotta',-57,26,56);
+buildCatalogue();choose(systems[0]);renderBoard();displayRequest();
+</script>
+</body>
+</html>

@@ -3,6 +3,9 @@ name: component-studio
 description: Discover how distinctive interface elements are made, draw original alternatives, prototype their rendering or interaction, and transfer their design principles to a product.
 ---
 # Constructing a visual language · 1
+
+For a complete design or product request, start with the [AppForge coordinator](../appforge/SKILL.md#required-on-every-invocation). This specialist guide covers its assigned stage only. When given an agent packet, complete just that assignment and return it to the coordinator.
+
 ## Investigation
 Before choosing a visual language, find the hardest moment of use. What information must remain fixed? What can the user change? Which action must work almost without attention? Which error would interrupt a long task? If the product is read rather than operated, inquire into the reading path, annotation, hierarchy or imagery. Work on an element that changes the experience.
 

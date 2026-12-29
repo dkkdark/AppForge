@@ -1,0 +1,7 @@
+## Look for two different ways into the product
+
+For each directions[].study select sourceId from its leadIds. In structure describe one visible spatial relationship in this work, what the eye finds first and what it finds next. Describe what could transfer without prescribing a template. Vary the dominant shape, order of attention, scale or use of negative space across directions. A left/right swap by itself is weak. Bring a different construction from another actual work when the leads are interchangeable.
+
+Set flowIndex to a zero-based index in discovery.coreFlows. In decision describe the concrete change a visitor will understand. Where two tasks are equally central, explore one in each direction. For a single task, keep its purpose and investigate distinct ways of showing the outcome. Ground each in an observable detail of the subject. Avoid assigning the same element to every product or steering designers to a familiar aesthetic. Respect any explicit shared layout or existing identity in the brief.
+
+When the schema includes study.origin, name a concrete observed detail in the cited work that invites a different construction in each study. Consider the gesture that produces the object, how it is read, and a trace it leaves. Avoid sending both designers to the most obvious icon of the industry. Compare the proposals with palette and style adjectives removed. If one is a rotation, synonym or crop of the other, find a new starting point. With a required identity keep its mark intact and explore different details of its application.

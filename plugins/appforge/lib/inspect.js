@@ -550,6 +550,7 @@ function scanSource(dir, brief = '', { production = false } = {}) {
   const multiColorHeadings = []
   const cartoonSvgClipart = []
   const microEyebrowSpam = []
+  const brandIconStamps = []
   const hardShadowButtons = []
   const cssHexColors = new Set()
   let totalSourceBytes = 0
@@ -602,8 +603,14 @@ function scanSource(dir, brief = '', { production = false } = {}) {
         for (const m of css.matchAll(/#([0-9a-f]{6})\b/gi)) {
           cssHexColors.add('#' + m[1].toLowerCase())
         }
-        if (/\.(?:kicker|eyebrow|overline)\b[^{]*\{[^}]*text-transform\s*:\s*uppercase[^}]*letter-spacing\s*:\s*(?:0?\.(?:0[89]|[1-9]\d*)em|[1-9](?:\.\d+)?px)/i.test(css)) {
-          microEyebrowSpam.push(rel + ': tracked ALL-CAPS micro-eyebrow kicker')
+        for (const { selectors, body } of cssLeafRules(css.replace(/\/\*[\s\S]*?\*\//g, ''))) {
+          if (!/\.[\w-]*(?:kicker|eyebrow|overline)\b/i.test(selectors)) continue
+          const spacing = /letter-spacing\s*:\s*([\d.]+)(em|px)\b/i.exec(body)
+          if (spacing && Number(spacing[1]) >= (spacing[2].toLowerCase() === 'em' ? 0.04 : 0.5) &&
+              /text-transform\s*:\s*uppercase/i.test(body)) {
+            microEyebrowSpam.push(rel + ': tracked ALL-CAPS micro-eyebrow kicker')
+            break
+          }
         }
         if (/(?:button|\.btn|\.pill|\.cta|\.primary)\b[^{]*\{[^}]*box-shadow\s*:\s*(?:0|[1-6]px)\s+[2-8]px\s+0(?:px)?\s+(?:#|rgb)/i.test(css)) {
           hardShadowButtons.push(rel + ': Era-3 hard offset shadow sticker button (0 blur solid offset)')
@@ -639,6 +646,31 @@ function scanSource(dir, brief = '', { production = false } = {}) {
       const visible = raw
         .replace(/<!--[\s\S]*?-->/g, '')
         .replace(/<(script|style)\b[^>]*>[\s\S]*?<\/\1>/gi, '')
+      if (/^\.html?$/i.test(ext) && /<header\b/i.test(visible) && /[·|•]/.test(visible)) {
+        // Conservative source hint. The browser checks visibility, separators
+        // painted by CSS, and content added after the initial HTML.
+        const { parse } = require('parse5')
+        const pending = [parse(visible)]
+        while (pending.length) {
+          const node = pending.pop()
+          if (node.attrs?.some(a => ['hidden', 'aria-live', 'aria-haspopup'].includes(a.name) ||
+              (a.name === 'role' && ['button', 'status'].includes(a.value)))) continue
+          if (['button', 'select', 'time', 'main'].includes(node.tagName)) continue
+          const children = node.childNodes || []
+          if (node.tagName === 'a' && children.some(c => ['img', 'svg'].includes(c.tagName))) {
+            const labels = children.filter(c => ['span', 'small'].includes(c.tagName))
+              .map(c => c.childNodes.filter(n => n.nodeName === '#text').map(n => n.value).join('').trim())
+              .filter(Boolean)
+            let parent = node.parentNode
+            while (parent && parent.tagName !== 'header') parent = parent.parentNode
+            if (parent && labels.length >= 2 && labels.slice(1).some(l => /[·|•]/.test(l))) {
+              brandIconStamps.push(rel + ': check mark, name and static descriptor together')
+              break
+            }
+          }
+          pending.push(...children)
+        }
+      }
       sectionCount += [...visible.matchAll(/<(?:section|header|footer|aside|article|nav|main)\b/gi)].length
       h2Count += [...raw.matchAll(/<h2\b/gi)].length
       for (const fm of visible.matchAll(/<footer\b[^>]*>([\s\S]*?)<\/footer>/gi)) {
@@ -704,7 +736,7 @@ function scanSource(dir, brief = '', { production = false } = {}) {
     multiColorHeadings: [...new Set(multiColorHeadings)].slice(0, 8),
     cartoonSvgClipart: [...new Set(cartoonSvgClipart)].slice(0, 8),
     hardShadowButtons: [...new Set(hardShadowButtons)].slice(0, 8),
-    brandIconStamps: [],
+    brandIconStamps,
     splitHeroViolations: [],
     aiBuzzwords: [],
     microEyebrowSpam: [...new Set(microEyebrowSpam)].slice(0, 8),

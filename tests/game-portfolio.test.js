@@ -218,13 +218,12 @@ function drawDistinctGamePng(file, { width = 640, height = 360, variant = 'pastu
   return file
 }
 
-function makeFastGameAuthor(folder, tag, displayFont, seedBase) {
-  const edDir = path.join(folder, 'editable')
-  fs.mkdirSync(edDir, { recursive: true })
-  const fontUrl = `https://fonts.googleapis.com/css2?family=${encodeURIComponent(displayFont)}:wght@600;800&family=Onest:wght@400;600&display=swap`
-  const richHtml = `<!doctype html><html lang="en"><head><meta charset="utf-8">
-<link rel="stylesheet" href="${fontUrl}">
-<style>
+function gameStyle(displayFont) {
+  return `@font-face { font-family:'${displayFont}'; src:local('${displayFont}') }
+  @font-face { font-family:'Onest'; src:local('Onest') }
+  .chestnut { background:#c8553d }
+  .palomino { background:#f4d58d }
+  .smoky { background:#1d2538 }
   body { margin:0; font-family:'Onest',sans-serif; background:#f5ecdf; color:#1d2538; }
   h1, h2 { font-family:'${displayFont}',sans-serif; }
   .hud-bar { display:grid; grid-template-columns:repeat(5,1fr); gap:8px; padding:12px; background:#1d2538; color:#f5ecdf; }
@@ -232,17 +231,22 @@ function makeFastGameAuthor(folder, tag, displayFont, seedBase) {
   .pedigree-tree { display:grid; grid-template-columns:repeat(3,1fr); gap:14px; padding:16px; }
   .coat-swatch { display:inline-block; width:24px; height:24px; border:2px solid #1d2538; }
   .roster-strip { display:flex; gap:10px; padding:12px; }
-</style></head><body>
+`
+}
+function makeFastGameAuthor(folder, tag, displayFont, seedBase, receipt) {
+  const edDir = path.join(folder, 'editable')
+  const richHtml = `<!doctype html><html lang="en"><head><meta charset="utf-8">
+<link rel="stylesheet" href="style.css"></head><body>
 <header class="hud-bar"><h1>${tag}</h1><span>Spring · Year 1</span><span>Treasury 2,400</span><span>Stalls 6/8</span></header>
 <main>
   <section class="roster-strip">${Array.from({ length: 6 }, (_, i) => `<article><h3>Horse #${i + 1}</h3><div class="meter"></div><span>Speed ${72 + i * 3} / Stamina ${70 + i * 4}</span></article>`).join('\n')}</section>
   <section class="pedigree-tree">
     <div><h2>Sire Lineage</h2><p>G1: Copper Ridge × Starlight · G2: Ironclad × Meadow Lark · Alleles Ee Aa Dd</p></div>
-    <div><h2>Coat Probability</h2><span class="coat-swatch" style="background:#c8553d"></span><span>Chestnut 45%</span><span class="coat-swatch" style="background:#f4d58d"></span><span>Palomino 30%</span><span class="coat-swatch" style="background:#1d2538"></span><span>Smoky Black 25%</span></div>
+    <div><h2>Coat Probability</h2><span class="coat-swatch chestnut"></span><span>Chestnut 45%</span><span class="coat-swatch palomino"></span><span>Palomino 30%</span><span class="coat-swatch smoky"></span><span>Smoky Black 25%</span></div>
     <div><h2>Projected Foal Stats</h2><div class="meter"></div><div class="meter"></div><div class="meter"></div><div class="meter"></div><div class="meter"></div></div>
   </section>
 </main></body></html>`.padEnd(5600, ' ')
-  fs.writeFileSync(path.join(edDir, 'index.html'), richHtml)
+  craftFixture.assemble(edDir, receipt, richHtml)
 
   const variant = seedBase === 10 ? 'pasture' : 'folio'
   drawDistinctGamePng(path.join(folder, 'screen.png'), { width: 640, height: 360, variant, seed: seedBase + 1 })
@@ -361,7 +365,7 @@ function makeFastGameAuthor(folder, tag, displayFont, seedBase) {
   }
 }
 
-test('fast game studio end-to-end: two major references, withheld rationale, independent roughs and declared font checks, blind jury, and choice gallery', (t) => {
+test('fast game studio end-to-end: two major references, withheld rationale, independent kits and declared font checks, blind jury, and choice gallery', (t) => {
   const dir = temp(t)
   const root = path.join(dir, 'run')
   const folder = path.join(dir, 'work')
@@ -372,8 +376,8 @@ test('fast game studio end-to-end: two major references, withheld rationale, ind
     return submit(root, id, file, actor)
   }
 
-  // Fresh game defaults to fast studio mode with portfolio: true
-  start(root, 'create a game horses breeding simulator')
+  // Explicit fast studio mode with portfolio: true for games
+  start(root, 'create a game horses breeding simulator', { preview: 'fast' })
   const s0 = load(root)
   assert.equal(s0.preview, 'fast')
   assert.equal(s0.game.portfolio, true)
@@ -439,10 +443,6 @@ test('fast game studio end-to-end: two major references, withheld rationale, ind
     gaps: ['Motion timing deferred to Godot build'],
   }
 
-  for (const i of [0,1]) {
-    drawPng(path.join(folder, 'draft-'+i+'.png'), {width:300, seed:i})
-    drawPng(path.join(folder, 'phone-'+i+'.png'), {width:165,height:300, seed:i})
-  }
   craftFixture.focused(researchData,true)
   const repeated=structuredClone(researchData)
   repeated.portfolio.sources[1].image=repeated.portfolio.sources[0].image
@@ -451,14 +451,36 @@ test('fast game studio end-to-end: two major references, withheld rationale, ind
   tooMany.portfolio.sources.push(...tooMany.portfolio.sources)
   assert.throws(()=>send('research',tooMany),/more than 3/)
   const afterResearch = send('research', researchData)
-  assert.equal(afterResearch.stage, 'author')
-  assert.deepEqual(afterResearch.pending, ['author-1', 'author-2'])
+  assert.equal(afterResearch.stage, 'kit')
+  assert.deepEqual(afterResearch.pending, ['kit-1', 'kit-2'])
+  const prompts = [
+    'Frame the projected foal with both pedigrees. Check the inherited coat beside both parents.',
+    'Keep the growing foal in view as seasons change. Test the mature coat on mobile.',
+  ]
+  for (const [i, id] of afterResearch.pending.entries()) {
+    const { inquiry, evidence } = packet(root, id).data
+    const baseDir = path.join(folder, id)
+    const kit = craftFixture.prepareKit(baseDir, evidence, 'game', gameStyle(inquiry.displayFamily), prompts[i])
+    send(id, kit, baseDir)
+  }
+  assert.deepEqual(load(root).pending, ['inspect-1', 'inspect-2'])
+  for (const id of load(root).pending) {
+    const { data } = packet(root, id)
+    assert.equal(data.order.components.length, 9)
+    assert.equal(data.views, undefined)
+    send(id, craftFixture.benchmark(data))
+  }
+  assert.deepEqual(load(root).pending, ['author-1', 'author-2'])
+  const first = packet(root, 'author-1').data.kit
+  const second = packet(root, 'author-2').data.kit
+  assert.deepEqual([first.prompt, second.prompt], prompts)
+  assert.equal(first.kind, 'game')
 
-  // 3. Parallel authors: enforce >= 5000 bytes editable game code, distinct cleanPlay, AND accurate font declaration
+  // Parallel authors must use the assigned components and declared display face.
   const a1Dir = path.join(folder, 'author1')
   const a2Dir = path.join(folder, 'author2')
-  const a1Payload = makeFastGameAuthor(a1Dir, 'Meadow Pixel Ranch', 'Silkscreen', 10)
-  const a2Payload = makeFastGameAuthor(a2Dir, 'Copperplate Studbook', 'Fraunces', 30)
+  const a1Payload = makeFastGameAuthor(a1Dir, 'Meadow Pixel Ranch', 'Silkscreen', 10, first)
+  const a2Payload = makeFastGameAuthor(a2Dir, 'Copperplate Studbook', 'Fraunces', 30, second)
 
   craftFixture.focused(a1Payload,true)
   craftFixture.focused(a2Payload,true)
@@ -473,6 +495,14 @@ test('fast game studio end-to-end: two major references, withheld rationale, ind
   sameClean.cleanPlay = 'screen.png'
   assert.throws(() => send('author-1', sameClean, a1Dir, 'artist-1'), /cleanPlay must differ/)
 
+  const ed = path.join(a1Dir, 'editable')
+  const css = path.join(ed, 'style.css')
+  const approved = fs.readFileSync(css)
+  fs.appendFileSync(css, '.meter { height:1px }')
+  craftFixture.refreshReferences(ed, 'game')
+  assert.throws(() => send('author-1', a1Payload, a1Dir, 'artist-1'), /Changed approved component/)
+  fs.writeFileSync(css, approved)
+  craftFixture.refreshReferences(ed, 'game')
   // Valid author-1 passes
   send('author-1', a1Payload, a1Dir, 'artist-1')
 
@@ -490,7 +520,7 @@ test('fast game studio end-to-end: two major references, withheld rationale, ind
   assert.deepEqual(jPkt.data.sequence,['screen (play)','mobile','setup','outcome','cleanPlay'])
   assert.deepEqual(Object.keys(jPkt.data).sort(),['brief','candidates','sequence','sharedCase'])
   assert.equal(jPkt.data.candidates.A.length,5)
-  const afterJury = send('jury', {
+  let afterJury = send('jury', {
     choice: 'A',
     distinctPremises: true,
     layoutDiversityPassed: true,
@@ -527,6 +557,17 @@ test('fast game studio end-to-end: two major references, withheld rationale, ind
     },
   }, folder, 'jury-1')
 
+  assert.deepEqual(afterJury.pending, ['compare-1', 'compare-2'])
+  for (const id of afterJury.pending) {
+    const { data, instructions } = packet(root, id)
+    assert.match(instructions, /benchmark.md/)
+    assert.deepEqual(Object.keys(data.views), ['screen', 'mobile', 'setup', 'outcome', 'cleanPlay'])
+    const slot = id.replace('compare-', 'author-')
+    const concept = load(root).concepts[slot]
+    for (const [view, file] of Object.entries(data.views)) assert.equal(file, concept[view])
+    assert(!JSON.stringify(data).includes(prompts[id === 'compare-1' ? 1 : 0]))
+    afterJury = send(id, craftFixture.benchmark(data))
+  }
   // 5. Choice exposes gallery (Setup / Gameplay / Outcome / HUD off / Mobile / Controls) + Visual Portfolio link!
   assert.equal(afterJury.stage, 'choice')
   assert(afterJury.portfolio && fs.existsSync(afterJury.portfolio.index))
@@ -536,6 +577,48 @@ test('fast game studio end-to-end: two major references, withheld rationale, ind
   assert.match(galleryHtml, /Outcome/)
   assert.match(galleryHtml, /HUD off/)
   assert.match(galleryHtml, /Controls and details/)
+  assert.equal(submit(root, 'select', 'A').stage, 'build')
+  const build = packet(root, 'build')
+  assert.deepEqual(build.data.kit, load(root).kits[load(root).selectedId])
+  const product = path.join(folder, 'product')
+  fs.cpSync(build.data.selected.editable, product, { recursive: true })
+  fs.appendFileSync(path.join(product, 'style.css'), '.meter { height:1px }')
+  const buildResponse = {
+    source: 'product', entry: 'index.html',
+    implemented: { breed: 'parent picker', raise: 'season control' },
+    implementedFlows: { pair: 'pair parents' },
+    realViewsBuilt: ['select', 'breed', 'register'],
+    realItemCount: 6, persistenceVerified: true,
+    fidelityNotes: 'Match parent strips', inferredOutcome: 'Traits stay visible',
+    proofs: [], limitations: [], blocked: [],
+    tools: [{ name: 'Godot', usedFor: 'runtime', license: 'MIT', cost: 'free' }],
+  }
+  assert.throws(() => send('build', buildResponse, folder, 'compare-1'), /Reviewer cannot implement/)
+  assert.throws(() => send('build', buildResponse), /Changed approved component/)
+
+  // Isolate the production review contract from the external engine trial.
+  const production = load(root)
+  production.stage = 'review'
+  production.pending = ['art', 'technical']
+  production.candidate = { visual: { views: [{ file: production.selected.screen }] } }
+  fs.writeFileSync(path.join(root, 'session.json'), JSON.stringify(production))
+  const art = packet(root, 'art')
+  assert.match(art.instructions, /benchmark.md/)
+  assert.deepEqual(art.data.kit, build.data.kit)
+  assert.deepEqual(art.data.baseline, production.benchmark.inspect[production.selectedId].report)
+  assert.deepEqual(art.data.evidence, production.field.evidence)
+  const report = {
+    ...craftFixture.subjectReview(true),
+    verdict: 'accept', fidelity: true, antiSlopPassed: true, craftCohesion: true,
+    findings: [{ region: 'stable', observation: 'Forecast visible', consequence: 'Parent choice clear' }],
+    actions: [], uncertainty: 'Synthetic review contract',
+  }
+  assert.throws(() => send('art', report), /benchmark/)
+  report.benchmark = craftFixture.benchmark(art.data, 'unknown')
+  assert.throws(() => send('art', report), /unresolved craft repair/)
+  report.verdict = 'revise'
+  assert.deepEqual(send('art', report).pending, ['technical'])
+  assert.match(load(root).reviews.art.actions.join(' '), /Keep the quantity/)
 })
 
 test('legacy quick game runs keep portfolio schema compatibility and backwards support', () => {

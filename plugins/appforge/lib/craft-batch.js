@@ -28,6 +28,8 @@ function evaluate(item, root) {
     direction.witness(data.antiSlopCheck, plan.directions[0].prediction)
   }
   direction.trace(plan, item.transfers)
+  if (item.editable)
+    require('./decisions').requirePass(inside(root,item.editable),kind,plan.sources)
   const game = kind === 'game'
   const views = [
     'screen',

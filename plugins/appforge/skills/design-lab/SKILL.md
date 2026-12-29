@@ -3,6 +3,9 @@ name: design-lab
 description: Discover, prototype, test, retrieve and version transferable AppForge techniques and inspect rendered design evidence.
 ---
 # Technique lab · 2
+
+For a complete design or product request, start with the [AppForge coordinator](../appforge/SKILL.md#required-on-every-invocation). This specialist guide covers its assigned stage only. When given an agent packet, complete just that assignment and return it to the coordinator.
+
 ## Retrieval
 Resolve forge.js two directories above this skill folder. Run with Node. Use `search "english problem terms" [PRIVATE_LIBRARY]` for up to five principles, limits and relevant implementation paths. Use your own queries, including purpose, object, modality and constraint. Open only relevant sources. Reject mechanisms without a task benefit. No match is a research opportunity.
 ## Experiment design

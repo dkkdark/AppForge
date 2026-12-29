@@ -10,7 +10,9 @@ const {
   snapshot,
   png,
 } = require('./files')
-const probe = require('./probe')
+// Component trials use a byte-pinned verifier for both new and archived trials.
+// Website evidence capture evolves separately from this trial format.
+const probe = require('./trial-probe-v1')
 const built = path.join(__dirname, '..', 'techniques')
 const text = (v) => typeof v === 'string' && v.trim().length
 const words = (str) => new Set(str.toLowerCase().match(/[\p{L}\d]{3,}/gu) || [])
@@ -107,7 +109,7 @@ async function trial(folder, out) {
     id: spec.id,
     version: spec.version,
     files: files(out),
-    probe: hash(fs.readFileSync(require.resolve('./probe'))),
+    probe: hash(fs.readFileSync(require.resolve('./trial-probe-v1'))),
   }
   write(path.join(out, 'trial.json'), record)
   return {
@@ -129,7 +131,7 @@ function inspect(dir, { skipRetired = false } = {}) {
   )
   // Older immutable versions can coexist in a private library. Never return
   // a retired verifier's result as current evidence or admit it for a build.
-  const current = hash(fs.readFileSync(require.resolve('./probe')))
+  const current = hash(fs.readFileSync(require.resolve('./trial-probe-v1')))
   if (skipRetired && trial.probe !== current) return null
   assert(trial.probe === current, 'Repeat with current verifier')
   const { spec } = validate(path.join(dir, 'experiment'))

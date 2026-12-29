@@ -61,6 +61,17 @@ async function expect(page,check){
  const actual=check.attribute?await el.getAttribute(check.attribute):check.value!==undefined?await el.inputValue():(await el.innerText()).trim()
  if(check.equals!==undefined||check.value!==undefined)assert(actual===(check.equals??check.value),check.selector+' expected '+(check.equals??check.value)+' got '+actual)
 }
+async function serveLocal(context,source,entry,manifest){
+   await context.routeWebSocket('**/*',ws=>ws.close())
+   await context.route('**/*',route=>{
+    try{
+     const url=new URL(route.request().url()),rel=decodeURIComponent(url.pathname.slice(1))||entry
+     if(url.origin+'/'!==origin||!Object.hasOwn(manifest,rel))return route.abort()
+     return route.fulfill({path:inside(source,rel),contentType:mime[path.extname(rel)]||'application/octet-stream'})
+    }catch{return route.abort()}
+   })
+   return origin+entry
+}
 async function run(source,plan,out,{browser,remote=false}={}){
  const own=!browser
  assert(plan.steps?.length>0 && plan.steps.length<=64,'Specify 1–64 checkpoints')
@@ -80,14 +91,7 @@ async function run(source,plan,out,{browser,remote=false}={}){
   page.setDefaultTimeout(4000)
   page.on('pageerror',err=>report.errors.push(err.message))
   if(!remote){
-   await context.routeWebSocket('**/*',ws=>ws.close())
-   await context.route('**/*',route=>{
-    try{
-     const url=new URL(route.request().url()),rel=decodeURIComponent(url.pathname.slice(1))||entry
-     if(url.origin+'/'!==origin||!Object.hasOwn(manifest,rel))return route.abort()
-     return route.fulfill({path:inside(source,rel),contentType:mime[path.extname(rel)]||'application/octet-stream'})
-    }catch{return route.abort()}
-   })
+   await serveLocal(context,source,entry,manifest)
   }
   try{
    await page.goto(remote?source:origin+entry,{waitUntil:'domcontentloaded',timeout:20000})
@@ -119,11 +123,19 @@ async function run(source,plan,out,{browser,remote=false}={}){
      if(step.maxMs)assert(row.outcomeMs<=step.maxMs,'Exceeded response budget')
     }catch(e){report.errors.push(step.id+' '+e.message.slice(0,400))}
     Object.assign(row,await page.evaluate(observe))
+    if(!remote){
+      if(step.region)row.region=step.region
+      else{
+        row.fullPage=!!step.fullPage
+        row.parts=await page.evaluate(require('./screen-evidence').measure,row.fullPage)
+      }
+    }
     if(row.overflow||row.boxes.some(b=>b.clipped))report.errors.push(step.id+' overflow or clipped region at '+width)
     row.file='view-'+report.states.length+'.png'
     const options={path:path.join(out,row.file)}
     const bytes=step.region?await page.locator(step.region).screenshot(options):await page.screenshot({...options,fullPage:!!step.fullPage})
     row.digest=hash(bytes)
+    if(row.parts)row.partsDigest=hash(JSON.stringify([row.digest,row.parts]))
     if(!remote && !reduced && opening && !step.region){
       opening=false
       const file='structure-'+report.states.length+'.png'
@@ -149,4 +161,4 @@ async function run(source,plan,out,{browser,remote=false}={}){
  write(path.join(out,'report.json'),report)
  return report
 }
-module.exports={run,launch}
+module.exports={run,launch,serveLocal}

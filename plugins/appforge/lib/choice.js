@@ -21,6 +21,7 @@ function present(s, dest, recommendation) {
     const ballotLabel = keys.find((k) => s.ballot[k] === id)
     const files = s.publicViews[ballotLabel]
     const option = { number: i + 1, label }
+    if(s.trace)option.decisions=s.concepts[id].decisionFile
     const viewIndices =
       s.preview === 'fast' && s.game
         ? {
@@ -35,6 +36,10 @@ function present(s, dest, recommendation) {
         : s.preview === 'fast'
           ? { desktop: 0, controls: 1, mobile: 2, detail: 3 }
           : { desktop: 0, mobile: 2, detail: 4, controls: 1 }
+    if (s.wholeProduct && !s.game) {
+      const extra = Object.keys(s.concepts[id].productViews || {})
+      extra.forEach((key, index) => { viewIndices[key] = index + 4 })
+    }
     for (const [name, index] of Object.entries(viewIndices)) {
       if (!files[index]) continue
       const file = path.join(folder, label + '-' + name + '.png')
@@ -176,6 +181,9 @@ function page(options, mobile, folder) {
   const views = ['desktop', 'mobile', 'detail', 'controls']
     .map((key, i) => ({ key, title: titles[i] }))
     .filter((v) => options.every((o) => o[v.key]))
+  for (const key of Object.keys(options[0]))
+    if (/^view-[a-z][a-z0-9-]*$/.test(key) && options.every(o => o[key]))
+      views.push({key, title: key.slice(5).replaceAll('-', ' ')})
   if (mobile) {
     views[0].title = 'Tablet'
     const extra = Object.keys(options[0])
