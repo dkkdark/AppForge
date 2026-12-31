@@ -10,6 +10,11 @@ const session = require('./lib/session'),
 async function main(cmd, ...args) {
   const [a, b, c, d] = args
   switch (cmd) {
+    case 'sheet-render':
+      assert(!d||d==='--sample','Use sheet-render DIR ENTRY NEW_DIR [--sample]')
+      return require('./lib/sheet-render').render(a,b,c,{sample:d==='--sample'})
+    case 'visual-review':
+      return require('./lib/design-review').inspect(a,b || 'index.html',c)
     case 'reading-list':
       return require('./lib/reading-list').select(a)
     case 'ui-lessons':
@@ -40,6 +45,8 @@ async function main(cmd, ...args) {
     }
     case 'start':
       return session.start(path.resolve(a), b, c ? read(c) : {}, true)
+    case 'add-media':
+      return session.addMedia(path.resolve(a),read(b))
     case 'assign':
       return session.assign(path.resolve(a),b,c)
     case 'reassign':
@@ -51,13 +58,16 @@ async function main(cmd, ...args) {
       return session.pack(path.resolve(a), b)
     case 'check': {
       const packet = read(a), response = read(b)
+      assert(!c || (packet.artDirection && packet.role==='research'), 'Extra output is for new research crops only')
       const validate = new (require('ajv'))({ allErrors: true }).compile(packet.schema)
       if (!validate(response))
         throw Error(JSON.stringify(validate.errors.slice(0, 8)))
       if (packet.version === 3 && packet.role === 'brand') {
-        require('./lib/brand-board').checkPacket(packet, response, path.dirname(b))
-        return { valid: true, boardArtifacts: true }
+        const diagnostics=require('./lib/brand-board').checkPacket(packet, response, path.dirname(b))
+        return { valid: true, boardArtifacts: true, ...(diagnostics ? {diagnostics} : {}) }
       }
+      if (packet.artDirection)
+        return require('./lib/studio-v3').checkCommission(packet,response,path.dirname(b),c)
       return { valid: true }
     }
     case 'next':
@@ -66,6 +76,8 @@ async function main(cmd, ...args) {
       return session.submit(a, b, c, d)
     case 'explore':
       return session.submit(a, 'explore', b)
+    case 'retry':
+      return session.submit(a, 'retry', b, c)
     case 'revise':
       return session.submit(a, 'revise', b, c, d)
     case 'choose':
@@ -86,6 +98,7 @@ async function main(cmd, ...args) {
       return {
         review,
         entry: path.join(b, s.best.entry),
+        ...(s.best.run ? {run:s.best.run} : {}),
         digest: hash(JSON.stringify(manifest)),
         limitations: s.best.limitations,
         proofs: s.best.proofs,
@@ -179,6 +192,13 @@ async function main(cmd, ...args) {
       if (!result.passed) process.exitCode = 1
       return result
     }
+    case 'type-study': {
+      const result = await require('./lib/type-study').run(a, b)
+      if (!result.passed) process.exitCode = 1
+      return result
+    }
+    case 'icon-fetch':
+      return require('./lib/icon-fetch').download(a, b, c, d)
     case 'font-search':
     case 'font-fetch':
       return require('./lib/font-fetch').cli(cmd, args)
@@ -188,6 +208,11 @@ async function main(cmd, ...args) {
       return require('./lib/media-fetch').cli(cmd, args)
     case 'inspect-ref':
       return require('./lib/ref-inspect').inspectRef(a)
+    case 'polish': {
+      const result = await require('./lib/polish').capture(a, b, c, d)
+      if (!result.passed && d) process.exitCode = 1
+      return result
+    }
     case 'studio-check': {
       const result = await require('./lib/studio-check').run(a, b || 'index.html', {
         requireWebfont: !args.includes('--allow-system-fonts'),
@@ -199,6 +224,7 @@ async function main(cmd, ...args) {
     case 'kit-canvas-check': {
       const result = await require('./lib/studio-check').checkKitCanvas(a, b || 'index.html', {
         requireWebfont: !args.includes('--allow-system-fonts'),
+        reading: args.includes('--reading'),
         medium: args.includes('--game') ? 'game' : 'web',
       })
       if (!result.passed) process.exitCode = 1
@@ -206,6 +232,8 @@ async function main(cmd, ...args) {
     }
     case 'figma-plan':
       return session.figmaPlan(path.resolve(a), b)
+    case 'figma-board':
+      return require('./lib/figma-board').assemble(session.load(a), b, c,d,args[4])
     case 'record-figma':
       return session.recordFigma(path.resolve(a), b, c, d, args[4])
     case 'craft-web': {
@@ -263,18 +291,28 @@ async function main(cmd, ...args) {
       const figmaMcp = [
         path.join(require('node:os').homedir(), '.gemini/config/plugins/figma/mcp.json'),
       ].find((p) => fs.existsSync(p))
-      return {
-        version: require('./.codex-plugin/plugin.json').version,
-        directory: __dirname,
-        engineDigest: hash(JSON.stringify(files(path.join(__dirname, 'lib')))),
+      const chrome = probe.binary() || null
+      const local = {
+        ...require('./lib/runtime').runtime(process.cwd(), a==='--brief'?b:undefined),
         node: process.version,
+        chrome,
+        blender: require('./lib/blender').binary() || null,
+        inkscape: which('inkscape', ['/opt/homebrew/bin/inkscape', '/usr/local/bin/inkscape']),
+        figmaDesktop: figmaApp,
+        godot: require('./lib/godot').binary() || null,
+      }
+      if (a==='--brief') return {
+        ...local,
+        ...(chrome ? {} : {browserHelp:'Verify Chromium or install Chrome and set APPFORGE_CHROME to its executable.'}),
+        figmaAccess:'Confirm connected write tools separately. Local HTML/SVG authoring works without Figma.',
+      }
+      return {
+        ...local,
+        engineDigest: hash(JSON.stringify(files(path.join(__dirname, 'lib')))),
         platform: process.platform,
         host: 'current session',
         modelOverride: false,
-        blender: require('./lib/blender').binary() || null,
-        inkscape: which('inkscape', ['/opt/homebrew/bin/inkscape', '/usr/local/bin/inkscape']),
         figma: figmaApp || figmaMcp ? { app: figmaApp, mcpConfig: figmaMcp || null } : null,
-        godot: require('./lib/godot').binary() || null,
         playwright: require('playwright-core/package.json').version,
         agents: fs.readdirSync(path.join(__dirname, 'agents')),
         techniques: fs
@@ -287,7 +325,7 @@ async function main(cmd, ...args) {
     }
     default:
       throw Error(
-        'Use font-search, font-fetch, media-search, media-fetch, inspect-ref, studio-check, blender-preview, reading-list, ui-lessons, ui-audit, start, next, pack, assign, reassign, check, send, workflow, explore, choose, revise, export, export-design, probe, field, measure, board-proof, fingerprint, visual-audit, visual-verdict, reference-audit, game-depth, inspect-pair, inspect-board, study, sample, contrast, compare, search, trial, publish, digest, bench, schema or doctor',
+        'Use visual-review, add-media, sheet-render, figma-board, review-copy, font-search, font-fetch, media-search, media-fetch, inspect-ref, studio-check, blender-preview, reading-list, ui-lessons, ui-audit, start, next, pack, assign, reassign, check, send, workflow, explore, choose, revise, export, export-design, probe, field, measure, board-proof, fingerprint, visual-audit, visual-verdict, reference-audit, game-depth, inspect-pair, inspect-board, study, sample, contrast, compare, search, trial, publish, digest, bench, schema or doctor',
       )
   }
 }

@@ -1,10 +1,19 @@
 const {chromium}=require('playwright-core')
 const {hash,read,write,assert,inside,files}=require('./files')
 const path=require('node:path'),fs=require('node:fs')
-const mime={'.html':'text/html; charset=utf-8','.css':'text/css','.js':'text/javascript','.mjs':'text/javascript','.json':'application/json','.png':'image/png','.svg':'image/svg+xml','.webp':'image/webp','.jpg':'image/jpeg','.woff2':'font/woff2','.mp3':'audio/mpeg','.wav':'audio/wav','.wasm':'application/wasm'}
+const mime={'.html':'text/html; charset=utf-8','.css':'text/css','.js':'text/javascript','.mjs':'text/javascript','.json':'application/json','.png':'image/png','.svg':'image/svg+xml','.webp':'image/webp','.jpg':'image/jpeg','.jpeg':'image/jpeg','.avif':'image/avif','.woff2':'font/woff2','.woff':'font/woff','.ttf':'font/ttf','.otf':'font/otf','.mp3':'audio/mpeg','.wav':'audio/wav','.wasm':'application/wasm'}
 const origin='https://product.invalid/'
+function binary(){
+ const candidates=process.env.APPFORGE_CHROME ? [process.env.APPFORGE_CHROME] : [
+  '/Applications/Google Chrome.app/Contents/MacOS/Google Chrome','/Applications/Chromium.app/Contents/MacOS/Chromium',
+  '/usr/bin/google-chrome','/usr/bin/chromium','/usr/bin/chromium-browser',
+  'C:/Program Files/Google/Chrome/Application/chrome.exe',chromium.executablePath(),
+ ]
+ return candidates.find(f=>fs.existsSync(f)&&fs.statSync(f).isFile())
+}
 async function launch(){
- const bin=process.env.APPFORGE_CHROME||['/Applications/Google Chrome.app/Contents/MacOS/Google Chrome','/usr/bin/google-chrome','/usr/bin/chromium'].find(f=>fs.existsSync(f))
+ const bin=binary()
+ if(process.env.APPFORGE_CHROME)assert(bin,'Set APPFORGE_CHROME to the Chrome or Chromium executable')
  return chromium.launch({executablePath:bin,chromiumSandbox:true})
 }
 // This function executes in the page. Store structured observations separately from judgments.
@@ -54,12 +63,19 @@ async function action(page,s,phone){
  default:throw Error('Unknown action '+s.action)
  }
 }
-async function expect(page,check){
+async function expect(page,check,fullPage){
  const el=page.locator(check.selector)
  await el.waitFor({state:check.hidden?'hidden':'visible'})
- if(check.hidden)return
+ if(check.hidden)return false
  const actual=check.attribute?await el.getAttribute(check.attribute):check.value!==undefined?await el.inputValue():(await el.innerText()).trim()
  if(check.equals!==undefined||check.value!==undefined)assert(actual===(check.equals??check.value),check.selector+' expected '+(check.equals??check.value)+' got '+actual)
+ // Playwright's visible state can include transparent or off-screen content.
+ // Record whether an assertion was visible in the actual capture.
+ return el.evaluate((element,full)=>{
+  const b=element.getBoundingClientRect()
+  return element.checkVisibility({opacityProperty:true,visibilityProperty:true}) &&
+   b.right>0&&b.left<innerWidth&&(full||b.bottom>0&&b.top<innerHeight)
+ },!!fullPage)
 }
 async function serveLocal(context,source,entry,manifest){
    await context.routeWebSocket('**/*',ws=>ws.close())
@@ -118,12 +134,14 @@ async function run(source,plan,out,{browser,remote=false}={}){
       assert(reduced?total<0.01:total>0&&Math.max(...jumps)/total<0.85,'Motion continuity or reduced-motion failure')
      }
      if(step.waitMs)await page.waitForTimeout(Math.min(5000,step.waitMs))
-     for(const check of row.assertions)await expect(page,check)
+     row.visibleAssertions=[]
+     for(const check of row.assertions)row.visibleAssertions.push(await expect(page,check,step.fullPage))
      row.outcomeMs=Date.now()-start
      if(step.maxMs)assert(row.outcomeMs<=step.maxMs,'Exceeded response budget')
     }catch(e){report.errors.push(step.id+' '+e.message.slice(0,400))}
     Object.assign(row,await page.evaluate(observe))
     if(!remote){
+      row.presentation=await require('./design-review').product(page,step)
       if(step.region)row.region=step.region
       else{
         row.fullPage=!!step.fullPage
@@ -161,4 +179,4 @@ async function run(source,plan,out,{browser,remote=false}={}){
  write(path.join(out,'report.json'),report)
  return report
 }
-module.exports={run,launch,serveLocal}
+module.exports={run,launch,serveLocal,binary}

@@ -4,7 +4,7 @@ description: Translate a selected AppForge direction into a complete, usable app
 ---
 # Product engineering · 2
 
-For a complete design or product request, start with the [AppForge coordinator](../appforge/SKILL.md#required-on-every-invocation). This specialist guide covers its assigned stage only. When given an agent packet, complete just that assignment and return it to the coordinator.
+For a complete design or product request, start with the [AppForge coordinator](../appforge/SKILL.md#required-on-every-invocation). With an `artDirection` packet, use only its current role instructions and output schema. Return the result to the coordinator. Familiar conventions may be the best fit. Use the [craft guide](../appforge/craft.md) for an optical issue or a predictable combination of effects. The procedures below support other assignments and saved journals.
 
 ## Plan and implement
 For each editor transfer preserve the proposed outcome through design, real input and persistence. Check the content range using actual entries. If a runtime trial exposes a better way to achieve it within the approved design, propose the change, implement it and record the observed consequence. Include new user constraints in regression tests.

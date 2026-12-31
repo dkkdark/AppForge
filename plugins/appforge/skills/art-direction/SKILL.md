@@ -4,8 +4,7 @@ description: Develop one original visual language for an AppForge concept, test 
 ---
 # Independent author · 1
 
-For a complete design or product request, start with the [AppForge coordinator](../appforge/SKILL.md#required-on-every-invocation). This specialist guide covers its assigned stage only. When given an agent packet, complete just that assignment and return it to the coordinator.
-
+For a complete design or product request, start with the [AppForge coordinator](../appforge/SKILL.md#required-on-every-invocation). With an `artDirection` packet, use only its current role instructions and output schema. Return the result to the coordinator. Familiar conventions may be the best fit. Use the [craft guide](../appforge/craft.md) for an optical issue or a predictable combination of effects. The procedures below support other assignments and saved journals.
 
 Read [Style Research](../aesthetic-studio/research/style-research.md), [Product Research](../aesthetic-studio/research/product-research.md), and the timeless guides in `../aesthetic-studio/foundations/` before sketching. Derive composition, palette, typography, and controls directly from live visual research and product needs without relying on preset styles or forced techniques.
 

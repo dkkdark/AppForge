@@ -83,6 +83,23 @@ function packed(s, folder) {
   }
   s.workflow.state = checkpoint(s)
 }
+// A returning maker can continue their own work. An independent judgement
+// always requires a fresh context. Resolve compose against the choice at
+// assignment time, since a later screen revision can change that choice.
+function workGroup(s, id) {
+  if (!s.workflow || !s.artDirection) return
+  if (id === 'research' || id === 'build') return id
+  const slot = id === 'compose' ? s.selectedKitId : id
+  if (/^(?:brand|kit)-\d+$/.test(slot)) return slot.replace('kit-', 'brand-')
+}
+function canContinue(s, id, entry) {
+  const group = workGroup(s, id)
+  return Boolean(group && group === entry.workGroup)
+}
+function previousAgent(s, id) {
+  return s.log.findLast((e) => canContinue(s,id,e) &&
+    !s.workflow.events.some(v => normalize(v.replacedAgent) === normalize(e.actor)))?.actor
+}
 function assign(s, id, actor, reason) {
   const a = s.workflow?.assignments[id]
   assert(
@@ -97,7 +114,7 @@ function assign(s, id, actor, reason) {
       !['root', '/root', 'self', 'coordinator', 'manual', 'parent'].includes(
         name,
       ) &&
-      !s.log.some((e) => normalize(e.actor) === name) &&
+      !s.log.some((e) => normalize(e.actor) === name && !canContinue(s, id, e)) &&
       !s.workflow.events.some((e) => normalize(e.replacedAgent) === name) &&
       !Object.values(s.workflow.assignments).some(
         (e) => normalize(e.actor) === name,
@@ -116,6 +133,8 @@ function assign(s, id, actor, reason) {
       time: new Date().toISOString(),
     })
   a.actor = actor.trim()
+  const group = workGroup(s, id)
+  if (group) a.workGroup = group
   a.assignedAt = new Date().toISOString()
   s.workflow.state = checkpoint(s)
   return { id, agent: a.actor, packet: a.file }
@@ -140,11 +159,17 @@ function record(s, id, before) {
     const a = w.assignments[id]
     assert(a?.actor === entry.actor, 'Missing agent assignment')
     Object.assign(entry, { packet: a.packet, assignedAt: a.assignedAt })
+    if (a.workGroup) entry.workGroup = a.workGroup
     delete w.assignments[id]
     s.head = stamp(entry)
   }
   w.events.push({
     id,
+    ...(id==='retry' ? {reason:s.resumeNote} : {}),
+    ...(s.artDirection && id==='select' ? {
+      choice: s.stage==='kit' ? s.explicitKitChoice : 'approve',
+      board: s.selectedBrand.digest,
+    } : {}),
     head: s.head,
     stage: s.stage,
     pending: [...s.pending],
@@ -289,21 +314,29 @@ function audit(s) {
     'Missing coordinated workflow',
   )
   const steps = s.log.map(
-    ({ id, actor, assignedAt, packet, time, digest }) => ({
+    ({ id, actor, assignedAt, packet, time, digest, workGroup }) => ({
       id,
       actor,
+      ...(workGroup ? {workGroup} : {}),
       assignedAt,
       packet,
       time,
       digest,
     }),
   )
-  const unique = new Set(steps.map((e) => normalize(e.actor)))
-  assert(
-    unique.size === steps.length &&
-      steps.every((e) => e.packet && e.assignedAt && normalize(e.actor)),
-    'Missing or reused agent',
-  )
+  const seen = new Map()
+  for (const step of steps) {
+    const actor = normalize(step.actor)
+    if (step.workGroup) {
+      const expected = step.id === 'compose' ? /^brand-[1-6]$/.test(step.workGroup)
+        : workGroup(s, step.id) === step.workGroup
+      assert(s.artDirection && expected, 'Unexpected worker role')
+    }
+    assert(step.packet && step.assignedAt && actor &&
+      (!seen.has(actor) || (step.workGroup && seen.get(actor) === step.workGroup)),
+      'Missing or reused agent')
+    seen.set(actor, step.workGroup)
+  }
   const done =
     s.stage === (s.scope === 'design' ? 'design-ready' : 'complete') &&
     s.pending.length === 0
@@ -336,7 +369,13 @@ function audit(s) {
       previous = requireStep('critic', previous)
       if (s.manual) {
         const selects = s.workflow.events.filter((e) => e.id === 'select')
-        assert(selects.length >= 2, 'Missing explicit user approvals for Stage 1 (kit) and Stage 2 (key screen)')
+        if (s.artDirection) {
+          const chosen = selects.filter(e=>e.board===s.selectedBrand.digest)
+          assert(chosen.some(e=>e.stage==='kit' && e.choice===s.explicitKitChoice &&
+            s.brandComparison.map[e.choice]===s.selectedKitId.replace('kit-','brand-')), 'Missing user selection of the reviewed identity')
+          if (s.screenApproval) assert(chosen.at(-1)?.choice==='approve','Missing requested screen approval')
+          if (s.scope==='product') assert(s.best.coverage && fs.existsSync(s.best.coverage),'Missing runtime coverage')
+        } else assert(selects.length >= 2, 'Missing explicit user approvals for Stage 1 (kit) and Stage 2 (key screen)')
       }
     } else if (s.preview === 'studio') {
       previous = requireStep('research', previous)
@@ -399,6 +438,8 @@ function audit(s) {
   }
   return {
     done,
+    ...(s.artDirection && s.best?.coverage ? {coverage:s.best.coverage} : {}),
+    ...(done && s.artDirection>=3 ? { comparisons:require('./task-comparison').handoff(s) } : {}),
     stage: s.stage,
     pending: s.pending,
     portfolio: s.portfolioIndex,
@@ -417,8 +458,26 @@ function deliver(s, dest) {
     'Use a fresh export and review destination',
   )
   fs.mkdirSync(folder, { recursive: true })
+  if (s.artDirection) {
+    snapshot(s.selectedBrand.editable, path.join(folder,'identity'))
+    const b = s.selectedBrand
+    // Keep an intelligible handoff next to the files, with no paths into the journal.
+    write(path.join(folder, 'identity.json'), {
+      name: b.name, idea: b.idea, signatureRule: b.signatureRule, exception: b.exception,
+      source: 'identity', entry: b.artwork.entry, tool: b.artwork.tool, mark: b.mark,
+      palette: b.palette, type: b.typeProof, inputs: b.artwork.inputs, interaction: b.interaction,
+      board: 'spec/brand-board.png',
+      ...(b.uses ? {uses:'spec/applications.png',provisional:b.provisional} : {}),
+    })
+    if (report.coverage) {
+      snapshot(path.dirname(report.coverage),path.join(folder,'coverage'))
+      report.coverage = 'coverage/index.html'
+    }
+  }
   if (report.portfolio) {
     snapshot(path.dirname(report.portfolio), path.join(folder, 'portfolio'))
+    if (s.artDirection >= 2 && s.plannedModes)
+      write(path.join(folder, 'portfolio', 'product.json'), s.discovery)
     if (s.portfolioReview) write(path.join(folder, 'editor.json'), s.portfolioReview)
     report.portfolio = 'portfolio/index.html'
   }
@@ -427,14 +486,28 @@ function deliver(s, dest) {
     snapshot(path.dirname(report.decisions), path.join(folder, sub))
     report.decisions = sub + '/index.html'
     const page = path.join(folder, report.portfolio)
-    fs.writeFileSync(
-      page,
-      fs.readFileSync(page, 'utf8').replace('</h1>', `</h1><p><a href="../${sub}/index.html">${s.preview === 'studio' || s.preview === 'staged' ? 'System Design Spec and visual iterations' : 'Screen decisions and sources'}</a></p>`),
-    )
+    const html = fs.readFileSync(page, 'utf8')
+    if (s.artDirection) {
+      const tr = (ru, en) => /[а-яё]/i.test(s.brief) ? ru : en
+      const links = [
+        ['spec/index.html', tr('Айдентика и экран', 'Identity and key screen')],
+        ['identity.json', tr('Исходники и лицензии', 'Sources and licences')],
+        ...(report.coverage ? [[report.coverage, tr('Проверка продукта', 'Runtime evidence')]] : []),
+      ]
+      const nav = links.map(([href, title]) => `<a href="../${href}">${title}</a>`).join('')
+      fs.writeFileSync(page, html.replace('<div class="contents">', '<div class="contents">' + nav))
+    } else {
+      fs.writeFileSync(page, html.replace('</h1>', `</h1><p><a href="../${sub}/index.html">${s.preview === 'studio' || s.preview === 'staged' ? 'System Design Spec and visual iterations' : 'Screen decisions and sources'}</a></p>`))
+    }
   }
   write(path.join(folder, 'workflow.json'), report)
   return {
     report: path.join(folder, 'workflow.json'),
+    ...(s.artDirection ? {
+      identity: path.join(folder,'identity'), identityGuide: path.join(folder, 'identity.json'),
+      productMap: path.join(folder,'portfolio','product.html'),
+    } : {}),
+    ...(report.coverage ? {coverage:path.join(folder,report.coverage)} : {}),
     ...(report.decisions ? { decisions: path.join(folder, report.decisions) } : {}),
     portfolio: report.portfolio && path.join(folder, report.portfolio),
   }
@@ -447,6 +520,8 @@ module.exports = {
   initialize,
   check,
   packed,
+  previousAgent,
+  canContinue,
   assign,
   verify,
   record,

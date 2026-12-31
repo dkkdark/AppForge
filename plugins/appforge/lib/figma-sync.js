@@ -1,8 +1,6 @@
-// Automatic Figma integration for AppForge 3.0 (staged): generates ready-to-run
-// Figma Plugin API (`use_figma`) scripts from real Stage 1 Craft Kits
-// (`tokens.json` -> Figma Variable Collections + Auto-Layout Token/Control
-// Specimen Frames) and Stage 2 Key Screen Compositions, and records synced
-// Figma URLs back into the session & HTML comparison galleries.
+// Local transfer plans. New commissions use only the supplied originals and
+// fresh Figma pages. Upload and destination checks belong to the connected host.
+// The two older script builders remain for archived packet formats.
 const fs = require('node:fs')
 const path = require('node:path')
 const { assert, read, write } = require('./files')
@@ -350,32 +348,87 @@ return { stage: "compose", pageId: page.id, boardNodeId: board.id, referenceCoun
 }
 
 function generatePlan(root, s, stage = 'kit') {
+  if (s.artDirection) reviewedStage(s, stage)
   const outDir = path.join(root, 'figma')
   fs.mkdirSync(outDir, { recursive: true })
   const existingFileKey = s.figma?.fileKey || null
-  if (stage === 'brand' || (stage === 'kit' && s.brandFirst)) {
+  if (stage === 'brand' || (stage === 'kit' && s.brandFirst) || (stage === 'compose' && s.artDirection)) {
     const isBrand = stage === 'brand'
+    const isScreen = stage === 'compose'
     const images = []
     const frames = []
     const collections = []
+    const vectors = []
+    const editable = []
     const addFrame = (name, file, key) => {
       const png = fs.readFileSync(file)
       frames.push({ name, key, width: png.readUInt32BE(16), height: png.readUInt32BE(20) })
     }
-    const ids = isBrand ? require('./brand-board').slots(s) : [s.selectedKitId]
+    const ids = isBrand
+      ? s.artDirection && s.stage !== 'choice-kit'
+        ? [s.selectedKitId.replace('kit-', 'brand-')]
+        : require('./brand-board').slots(s)
+      : [s.selectedKitId]
     for (const slot of ids) {
-      const item = isBrand ? s.brands?.[slot] : s.kits?.[slot]
+      const item = isBrand ? s.brands?.[slot] : isScreen ? s.compose : s.kits?.[slot]
       assert(item, 'Missing archived ' + stage + ' ' + slot)
       const label = String.fromCharCode(64 + Number(slot.split('-')[1]))
       const name = label + ' · ' + (isBrand ? item.name : item.posture)
-      if (isBrand) {
+      if (isScreen) {
+        const captures = { desktop: item.screen, mobile: item.mobile, secondary: item.secondary }
+        if (item.mobileSecondary) captures.mobileSecondary = item.mobileSecondary
+        if (item.cleanPlay) captures.cleanPlay = item.cleanPlay
+        images.push({ slot, label, ...captures })
+        for (const [role, file] of Object.entries(captures))
+          addFrame(name + ' · ' + role, file, 'UPLOAD_' + role.toUpperCase())
+      } else if (isBrand) {
         addFrame(name, item.board, 'UPLOAD_' + label)
-        images.push({ slot, label, board: item.board })
+        if (item.uses)
+          addFrame(
+            name + ' · ' + (/[а-яё]/i.test(s.brief) ? 'В работе' : 'In use'),
+            item.uses,
+            'UPLOAD_' + label + '_USES',
+          )
+        images.push({ slot, label, board: item.board, ...(item.uses ? { uses: item.uses } : {}) })
         collections.push({
           name,
-          colors: item.palette.map((hex, i) => [String(i + 1), hexToFigmaRgb(hex)]),
+          colors:
+            s.artDirection >= 2
+              ? item.palette.map((hex, i) => {
+                  const roles = s.styleTargets[Number(slot.split('-')[1]) - 1].colors
+                  const role = roles.find((c) => c.value.toLowerCase() === hex.toLowerCase())?.role
+                  return [role || String(i + 1), hexToFigmaRgb(hex)]
+                })
+              : s.artDirection
+                ? s.styleTargets[Number(slot.split('-')[1]) - 1].colors.map((c) => [
+                    c.role,
+                    hexToFigmaRgb(c.value),
+                  ])
+                : item.palette.map((hex, i) => [String(i + 1), hexToFigmaRgb(hex)]),
           radii: [],
         })
+        if (s.artDirection) {
+          editable.push({
+            label,
+            entry: path.join(item.editable, item.artwork.entry),
+            ...(/\.html?$/i.test(item.artwork.entry)
+              ? { import: 'figma-board RUN ' + label + ' OUTPUT.html', selector: '[data-sheet]' }
+              : {}),
+            ...(item.uses && /\.html?$/i.test(item.artwork.entry)
+              ? { uses: { import: 'figma-board RUN ' + label + ' USES.html uses', selector: '[data-uses]' } }
+              : {}),
+          })
+          if (/\.svg$/i.test(item.mark)) {
+            const svg = fs.readFileSync(path.join(item.editable, item.mark), 'utf8')
+            if (
+              svg.length < 150000 &&
+              !/<(?:script|image|foreignObject)|\bon\w+\s*=|(?:href|src)\s*=\s*["'](?!#)|url\(\s*["']?(?!#)/i.test(
+                svg,
+              )
+            )
+              vectors.push({ name: name + ' · ' + (/[а-яё]/i.test(s.brief) ? 'Знак' : 'Mark'), svg })
+          }
+        }
       } else {
         const tokens = read(path.join(item.kitDir, 'tokens.json'))
         images.push({ slot, label, desktop: item.desktop, mobile: item.mobile })
@@ -398,9 +451,10 @@ function generatePlan(root, s, stage = 'kit') {
       scriptPath,
       `const frames = ${JSON.stringify(frames)};
 const collections = ${JSON.stringify(collections)};
+const vectors = ${JSON.stringify(vectors)};
 if (frames.some(f=>f.key.startsWith("UPLOAD_") || !figma.getImageByHash(f.key))) throw Error("Upload the PNGs first");
 const page=figma.createPage();
-page.name="${isBrand ? '01 · Brand boards' : '02 · Selected kit'}";
+page.name="${isBrand ? '01 · Brand boards' : isScreen ? '03 · Key screen' : '02 · Selected kit'}";
 await figma.setCurrentPageAsync(page);
 let x=0;
 for(const f of frames){
@@ -409,6 +463,12 @@ for(const f of frames){
   n.resize(f.width,f.height);
   n.x=x; x+=f.width+120;
   n.fills=[{type:"IMAGE",scaleMode:"FIT",imageHash:f.key}];
+}
+let position=0;
+const baseline=Math.max(...frames.map(f=>f.height))+120;
+for(const v of vectors){
+  const mark=figma.createNodeFromSvg(v.svg);
+  mark.name=v.name; mark.x=position; mark.y=baseline; position+=mark.width+120;
 }
 for(const {name,colors,radii} of collections){
   const col=figma.variables.createVariableCollection(page.name+" / "+name);
@@ -431,8 +491,9 @@ return {stage:"${stage}",pageId:page.id,boardNodeId:page.children[0].id,createdN
       existingFileKey,
       scriptPath,
       images,
+      ...(editable.length ? { editable } : {}),
       instructions:
-        'Use figma-use. Upload original renders to the target Figma file, replace the image keys ' +
+        'Use only with permission to write to the target Figma file. For editable HTML layers prepare the indicated standalone file and use html_to_figma with its selector. Verify fonts and geometry. For preview images and variables use figma-use. Upload original renders, replace the image keys ' +
         frames.map((f) => f.key).join(', ') +
         ' with their respective image hashes in the script and run via use_figma. Verify the sheet previews and record-figma RUN FILE_KEY URL ' +
         stage +
@@ -497,9 +558,37 @@ return {stage:"${stage}",pageId:page.id,boardNodeId:page.children[0].id,createdN
   throw Error('Unknown figma-plan stage (use brand, kit or compose): ' + stage)
 }
 
+function reviewedStage(s, stage) {
+  const ready = {
+    brand:
+      s.brandComparison &&
+      !['brand', 'curator'].includes(s.stage) &&
+      (s.stage === 'choice-kit' || s.selectedBrand),
+    kit: s.selectedKit && !['kit', 'brand', 'curator', 'choice-kit'].includes(s.stage),
+    compose:
+      s.compose &&
+      s.criticReview?.decision === 'pass' &&
+      ['choice-screen', 'build', 'review', 'design-ready', 'complete'].includes(s.stage),
+  }
+  assert(Object.hasOwn(ready, stage) && ready[stage], 'Use a reviewed brand, kit or compose stage')
+}
 function recordFigma(root, s, fileKey, url, stage = 'kit', nodeId = '') {
   assert(fileKey && /^[a-zA-Z0-9_-]{6,64}$/.test(fileKey), 'Provide a valid Figma file key')
   assert(url && /^https:\/\/(www\.)?figma\.com\//i.test(url), 'Provide a valid https://www.figma.com/... URL')
+  if (s.artDirection) {
+    reviewedStage(s, stage)
+    const target = new URL(url)
+    assert(
+      target.pathname.match(/^\/(?:design|file)\/([^/]+)/)?.[1] === fileKey,
+      'Use the actual Figma design URL for this file key',
+    )
+    assert(
+      /^\d+:\d+$/.test(nodeId) &&
+        (!target.searchParams.has('node-id') ||
+          target.searchParams.get('node-id').replace('-', ':') === nodeId),
+      'Provide the verified Figma page or node id',
+    )
+  }
   s.figma = {
     ...(s.figma || {}),
     fileKey,

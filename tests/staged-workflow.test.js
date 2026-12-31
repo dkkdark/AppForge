@@ -13,6 +13,18 @@ const mediaFetch = require('../plugins/appforge/lib/media-fetch')
 const blender = require('../plugins/appforge/lib/blender')
 const { write } = require('../plugins/appforge/lib/files')
 
+// Exercise the exact stored 3.3 packet contract even as the default evolves.
+// Only the fixture removes new flags, never a user's saved run.
+function saved33(run, brief, options, coordinated) {
+  const status = session.start(run, brief, options, coordinated)
+  const state = session.load(run)
+  delete state.artDirection
+  delete state.screenApproval
+  workflow.syncState(state)
+  write(path.join(run, 'session.json'), state)
+  return status
+}
+
 function drawPng(file, w, h, seed, tint = null) {
   const img = new PNG({ width: w, height: h })
   for (let y = 0; y < h; y++) {
@@ -475,7 +487,7 @@ test('AppForge 3.3 staged pipeline runs full 3-gate web product workflow with au
   const run = path.join(dir, 'run')
 
   const ref = drawReference(path.join(dir, 'reference.png'), 1, false)
-  const st0 = session.start(
+  const st0 = saved33(
     run,
     'Сайт кофейного обжарщика в Москве',
     {
@@ -842,7 +854,7 @@ test('AppForge 3.3 staged pipeline supports Games (Stage 1 Model+HUD Kit -> Stag
   t.after(() => fs.rmSync(dir, { recursive: true, force: true }))
   const run = path.join(dir, 'run')
 
-  const st0 = session.start(run, '3D tactical puzzle game in Godot', { scope: 'design', manual: true }, true)
+  const st0 = saved33(run, '3D tactical puzzle game in Godot', { scope: 'design', manual: true }, true)
   assert.equal(st0.stage, 'discover')
   assert.equal(session.load(run).preview, 'staged')
   assert.ok(session.load(run).game)

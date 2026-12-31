@@ -1,5 +1,5 @@
-// Pick a single color/type source during research. The designer receives measured
-// targets, not a list of palettes to choose from after the drawing is finished.
+// Measure before drawing. New commissions can use separate sources for colour
+// and type. Saved single-source journals keep their original tolerances.
 const fs = require('node:fs')
 const path = require('node:path')
 const { execFileSync } = require('node:child_process')
@@ -233,8 +233,9 @@ function lineSample(im, spec, file) {
   fs.writeFileSync(file, PNG.sync.write(result))
   return result
 }
-function measure(file, spec, dir) {
+function measure(file, spec, dir, typeFile = file) {
   const im = decode(file)
+  const typeImage = file === typeFile ? im : decode(typeFile)
   fs.mkdirSync(dir, { recursive: true })
   const colors = spec.colors.map((c) => chip(im, c))
   assert(new Set(colors.map((c) => c.value)).size === colors.length, 'Sample distinct colors')
@@ -246,32 +247,70 @@ function measure(file, spec, dir) {
     field: spec.field,
     shares: proportions(cut(im, spec.field, fieldFile), colors),
   }
+  if (spec.typeSource) {
+    const [x, y, w, h] = spec.field
+    target.typeSource = spec.typeSource
+    target.rationale = spec.rationale
+    target.colors = colors.map((c) => {
+      const [u, v, a, b] = c.rect
+      assert(
+        u >= x && v >= y && u + a <= x + w && v + b <= y + h,
+        'Sample inside the assigned colour field: ' + c.role,
+      )
+      const value = (c.applied || c.value).toUpperCase()
+      assert(
+        dist(lab(rgb(value)), lab(rgb(c.value))) <= 0.15,
+        'Use a related adjustment or find a closer sample for ' + c.role,
+      )
+      return { ...c, sampled: c.value, value }
+    })
+    assert(
+      new Set(target.colors.map((c) => c.value)).size === colors.length,
+      'Preserve distinct production colours',
+    )
+    assert(new Set(colors.map((c) => normalize(c.role))).size === colors.length, 'Use distinct colour roles')
+  }
   for (const role of ['display', 'body']) {
     const crop = path.join(dir, role + '-source.png')
     const fg = spec[role].inkRole
     const paint = fg && colors.find((c) => c.role === fg)?.value
     assert(!fg || paint, 'Use an existing palette role for type ink')
-    target[role] = { ...spec[role], ...ink(lineSample(im, spec[role], crop), paint), crop }
+    target[role] = { ...spec[role], ...ink(lineSample(typeImage, spec[role], crop), paint), crop }
   }
   target.reference = path.join(dir, 'reference.png')
   fs.writeFileSync(target.reference, PNG.sync.write(im))
+  if (spec.typeSource) {
+    target.typeReference = typeFile === file ? target.reference : path.join(dir, 'type-reference.png')
+    if (typeFile !== file) fs.writeFileSync(target.typeReference, PNG.sync.write(typeImage))
+  }
   write(path.join(dir, 'target.json'), target)
   return target
 }
 function prepare(s, dir, index, dest) {
   const spec = dir.style
-  let image
-  if (/^user:/.test(spec.source)) {
+  function resolve(id) {
+    if (!/^user:/.test(id)) {
+      assert(dir.leadIds.includes(id), 'Anchor style to an assigned lead: ' + id)
+      return s.field.scouting.find((r) => r.id === id).image
+    }
     assert(s.referenceMode !== 'structure', 'Select an assigned work when references specify format only')
     const n = s.brandReferences.length
-    const match = /^user:([1-9]\d*)$/.exec(spec.source)
+    const match = /^user:([1-9]\d*)$/.exec(id)
     assert(match && Number(match[1]) <= n, 'Use a supplied visual anchor, e.g. user:1')
-    image = s.brandReferences[Number(match[1]) - 1]
-  } else {
-    assert(dir.leadIds.includes(spec.source), 'Anchor style to an assigned lead')
-    image = s.field.scouting.find((r) => r.id === spec.source)?.image
+    return s.brandReferences[Number(match[1]) - 1]
   }
-  return measure(image, spec, path.join(dest, 'style-' + (index + 1)))
+  if (s.artDirection) {
+    if (s.referenceMode === 'identity')
+      assert(!spec.colors.some((c) => c.applied), 'Preserve prescribed identity colours')
+    else if (s.artDirection < 2)
+      assert(spec.typeSource !== spec.source, 'Study colour and type in separate compatible works')
+  }
+  return measure(
+    resolve(spec.source),
+    spec,
+    path.join(dest, 'style-' + (index + 1)),
+    resolve(spec.typeSource || spec.source),
+  )
 }
 const normalize = (name) =>
   name
@@ -294,24 +333,44 @@ function similarColors(a, b) {
 }
 function validateSet(s) {
   const targets = s.styleTargets
-  const supplied = new Set(targets.map((t) => t.source).filter((id) => id.startsWith('user:')))
+  const supplied = new Set(
+    targets.flatMap((t) => [t.source, t.typeSource]).filter((id) => id?.startsWith('user:')),
+  )
   const n = s.brandReferences.length
   if (s.referenceMode === 'identity') {
     assert(
-      targets.every((t) => t.source === targets[0].source) && (!n || supplied.size === 1),
+      targets.every((t) => t.source === targets[0].source && t.typeSource === targets[0].typeSource) &&
+        (!n || (s.artDirection ? supplied.size > 0 : supplied.size === 1)),
       'Use one specified identity across directions',
     )
+    if (s.artDirection) {
+      const fixed = (t) =>
+        JSON.stringify([
+          t.colors.map((c) => c.value).sort(),
+          ...['display', 'body'].map((k) => [t[k].match, normalize(t[k].sourceName)]),
+        ])
+      assert(
+        targets.every((t) => fixed(t) === fixed(targets[0])),
+        'Keep the same prescribed palette and type across applications',
+      )
+    }
     return
   }
+  if (s.artDirection >= 4 && require('./commission').publicPage(s.discovery?.baseline?.arrival)) return
   if (s.referenceMode !== 'structure')
     assert(
-      supplied.size === Math.min(n, targets.length),
+      supplied.size >= Math.min(n, targets.length),
       'Use distinct supplied references before adding other leads',
     )
+  // A shared face, ink or ground can be right for the job. Inspect the
+  // first reading and use, rather than demanding cosmetic variation.
+  if (s.artDirection >= 2) return
   for (let i = 1; i < targets.length; i++)
     for (const other of targets.slice(0, i)) {
       const t = targets[i]
       assert(t.source !== other.source, 'Select a different style source per direction')
+      if (s.artDirection)
+        assert(t.typeSource !== other.typeSource, 'Study a different lettering source for each direction')
       assert(!similarColors(t, other), 'Color roles and coverage too similar. Find another visual source')
       assert(
         t.display.match !== 'exact' ||
@@ -321,22 +380,68 @@ function validateSet(s) {
       )
     }
 }
-function inspect(target, d, sheet, editable, dest) {
+// A palette observed in a poster need not include a readable text colour.
+// Allow one low-chroma utility ink with sufficient contrast against an actual
+// working colour. Runtime tests still check every painted pair.
+function relatedPalette(palette, colors, allowInk = false, allowAccent = false) {
+  const tones = palette.map((c) => lab(rgb(c)))
+  const unrelated = tones
+    .map((tone, i) => ({ tone, i }))
+    .filter(({ tone }) => !colors.some((sample) => dist(tone, lab(rgb(sample.value))) <= 0.15))
+  if (!unrelated.length) return true
+  if (!allowInk || unrelated.length !== 1) return false
+  const {
+    tone: [, a, b],
+    i,
+  } = unrelated[0]
+  // A new accent may accompany a recognisable ground and ink. A tinted
+  // duplicate of the ground is not a second anchor.
+  if (allowAccent && tones.some((x, j) => j !== i && tones.some((y, k) => k !== i && dist(x, y) > 0.3)))
+    return true
+  if (Math.hypot(a, b) > 0.06) return false
+  const values = palette.map((hex) => {
+    const [r, g, b] = rgb(hex)
+    return 0.2126 * linear[r] + 0.7152 * linear[g] + 0.0722 * linear[b] + 0.05
+  })
+  return values.some((v) => Math.max(v, values[i]) / Math.min(v, values[i]) >= 4.5)
+}
+function inspect(
+  target,
+  d,
+  sheet,
+  editable,
+  dest,
+  interpret = false,
+  frames = {},
+  flexible = false,
+  byRole = false,
+  allowAccent = false,
+) {
   const palette = d.palette.map((c) => c.toUpperCase())
-  assert(
-    palette.length === target.colors.length && target.colors.every((c) => palette.includes(c.value)),
-    'Use the measured anchor palette. Check target.colors[].value',
-  )
+  if (flexible) {
+    assert(
+      new Set(palette).size === palette.length && relatedPalette(palette, target.colors, byRole, allowAccent),
+      'Derive the working inks from the chosen material or research. Treat image colours separately',
+    )
+  } else
+    assert(
+      palette.length === target.colors.length && target.colors.every((c) => palette.includes(c.value)),
+      'Use the measured anchor palette. Check target.colors[].value',
+    )
   fs.copyFileSync(target.fieldFile, path.join(dest, 'field.png'))
   const shares = proportions(sheet, target.colors)
   const errors = []
   let drift = 0
   target.shares.forEach((v, i) => {
     drift += Math.max(0, v - shares[i])
+    // Keep recorded proportions for comparison. A printed reference or
+    // cover does not prescribe the amount of ink in an application.
+    if (byRole) return
     if (v >= 2 && shares[i] < v * 0.15) errors.push('Missing visible area for ' + target.colors[i].role)
     if (shares[i] > v + 18) errors.push('Overused ' + target.colors[i].role)
   })
-  if (drift > 25) errors.push('Color coverage deviates by ' + Math.round(drift) + ' percentage points')
+  if (!byRole && drift > 25)
+    errors.push('Color coverage deviates by ' + Math.round(drift) + ' percentage points')
   const info = { shares, drift: Math.round(drift * 10) / 10 }
   for (const role of ['display', 'body']) {
     const chosen = d.typeProof[role],
@@ -359,14 +464,17 @@ function inspect(target, d, sheet, editable, dest) {
         !vector && family.toLowerCase() === source.sourceName.toLowerCase(),
         'Restore the named ' + role + ' face ' + source.sourceName,
       )
-    const metric = ink(cut(sheet, chosen.rect, path.join(dest, role + '-result.png')))
+    const metric = ink(cut(frames[role] || sheet, chosen.rect, path.join(dest, role + '-result.png')))
     const delta = metric.density - source.density
-    if (Math.abs(delta) > Math.max(10, source.density * 0.45))
+    if (!byRole && Math.abs(delta) > Math.max(10, source.density * 0.45))
       errors.push(role + ' ink density ' + metric.density + '% vs ' + source.density + '%')
     info[role] = { ...metric, assetHash: hash(bytes), vector }
     fs.copyFileSync(source.crop, path.join(dest, role + '-source.png'))
   }
-  assert(!errors.length, 'Compare rendered pixels with the reference: ' + errors.join(', '))
+  if (interpret) {
+    if (!flexible) assert(shares.filter((v) => v > 0).length >= 2, 'Use the studied colours in the artwork')
+    info.review = errors
+  } else assert(!errors.length, 'Compare rendered pixels with the reference: ' + errors.join(', '))
   write(path.join(dest, 'comparison.json'), info)
   return info
 }
@@ -384,6 +492,7 @@ function verifyKit(b, tokens, manifest) {
   }
 }
 module.exports = {
+  relatedPalette,
   validateSet,
   normalize,
   schema,

@@ -1,13 +1,12 @@
 ---
 name: game-studio
-description: Design and verify original games in an installed engine, including native Godot touch trials, mobile game art and playable feedback. Use with AppForge game packets.
+description: Design and verify original games in the selected browser or engine, including native Godot touch trials, mobile game art and playable feedback. Use with AppForge game packets.
 ---
 # Game studio
 
-For a complete design or product request, start with the [AppForge coordinator](../appforge/SKILL.md#required-on-every-invocation). This specialist guide covers its assigned stage only. When given an agent packet, complete just that assignment and return it to the coordinator.
+For a complete design or product request, start with the [AppForge coordinator](../appforge/SKILL.md#required-on-every-invocation). With an `artDirection` packet, use only its current role instructions and output schema. Return the result to the coordinator. Familiar conventions may be the best fit. Use the [craft guide](../appforge/craft.md) for an optical issue or a predictable combination of effects. The procedures below support other assignments and saved journals.
 
-
-For new designs use [independent component preparation](../aesthetic-studio/foundations/before-drawing.md) before any product rendering. Use fresh agents for source research, each component direction, each author and the blind reading. The component director writes the assignment for the author.
+For legacy component assignments use [independent component preparation](../aesthetic-studio/foundations/before-drawing.md) before any product rendering. Use fresh agents for source research, each component direction, each author and the blind reading. The component director writes the assignment for the author.
 
 Use [game evidence](play-evidence.md) for the appropriate medium. Require [evidence for each decision](../aesthetic-studio/foundations/decisions.md) before handoff. Keep the evidence out of the blind jury.
 

@@ -4,10 +4,9 @@ description: Investigate, draw and compare original identity, lettering, wayfind
 ---
 # Identity studio
 
-For a complete design or product request, start with the [AppForge coordinator](../appforge/SKILL.md#required-on-every-invocation). This specialist guide covers its assigned stage only. When given an agent packet, complete just that assignment and return it to the coordinator.
+For a complete design or product request, start with the [AppForge coordinator](../appforge/SKILL.md#required-on-every-invocation). With an `artDirection` packet, use only its current role instructions and output schema. Return the result to the coordinator. Familiar conventions may be the best fit. Use the [craft guide](../appforge/craft.md) for an optical issue or a predictable combination of effects. The procedures below support other assignments and saved journals.
 
-
-For staged brand-N packets follow [the brand board brief](../../agents/brand.md) and its live schema. When data.styleTarget is present, follow [the source and task checks](../../agents/brand-style.md). When data.study exists, [follow the composition study](../../agents/brand-composition.md) and check its assigned flow. Treat the composition, forms and state changes as a fresh design problem for the current product. Compare actual rendered glyphs and color areas to the assigned image. The studies below belong to older identity packets.
+For 3.0–3.3 staged brand-N packets follow [the brand board brief](../../agents/brand.md) and its live schema. When data.styleTarget is present, follow [the source and task checks](../../agents/brand-style.md). When data.study exists, [follow the composition study](../../agents/brand-composition.md) and check its assigned flow. Treat the composition, forms and state changes as a fresh design problem for the current product. Compare actual rendered glyphs and color areas to the assigned image. The studies below belong to older identity packets.
 
 Start from data.atlas.study when supplied. Match size optically in the two type studies. Check the actual script and subject-specific detail. Test the type against the actual authorized image or modeled object.
 

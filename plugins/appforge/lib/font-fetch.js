@@ -1,6 +1,5 @@
 // Discover, download, verify and bundle open-source webfonts locally from:
-//   1. Live Google Fonts full catalog (~1,700+ families) with cliché filtering
-//      (`--niche` / default excludes top overused LLM defaults unless queried)
+//   1. Live Google Fonts catalogue with optional narrower discovery via --niche
 //   2. Curated independent open-source foundries (Velvetyne, Fontshare, Uncut,
 //      Collletttivo, Open Foundry, Paratype/Type.today open releases)
 //   3. Direct HTTP(S) .woff2/.ttf URLs (`--url`) for any open foundry release
@@ -12,8 +11,7 @@ const { assert, write, hash } = require('./files')
 const CHROME_UA =
   'Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36'
 
-// Overused LLM/AI default fonts deprioritized by default in `font-search`
-// unless explicitly queried by name or `--include-cliches` is passed.
+// Legacy exclusion list retained for deliberate --niche searches only.
 const CLICHE_FONTS = new Set([
   'inter',
   'roboto',
@@ -47,8 +45,7 @@ const INDIE_FOUNDRIES = [
   { foundry: 'TypeType / Paratype Open (GitHub OFL)', url: 'https://github.com/google/fonts', license: 'OFL', scripts: ['cyrillic', 'latin'], note: 'Extended Cyrillic open families including lesser-known cuts (Golos UI, Commissioner, Podkova, Bellota Text, Cormorant Infant, Spectral, Rubik, Sofia Sans Condensed, Jura, Kelly Slab, Neucha, Arsenal, Ysabeau, Bad Script, Russo One, Cuprum, Jost, Bitter, Literata, Oranienbaum, Forum, Prata, El Messiri)' },
 ]
 
-// Broad offline fallback catalog (distinct, non-cliché contemporary faces first)
-// used when `--offline` is set or live Google Fonts metadata is unreachable.
+// Offline search hints. Confirm actual scripts and weights on the supplied or fetched files.
 const CATALOG = [
   { family: 'Ysabeau', category: 'sans', scripts: ['latin', 'cyrillic'], weights: '200..900', vibe: 'garamond-inspired humanist sans crisp architectural' },
   { family: 'Commissioner', category: 'sans', scripts: ['latin', 'cyrillic'], weights: '200..900', vibe: 'variable humanist grotesque clean swiss neutral' },
@@ -85,6 +82,13 @@ const CATALOG = [
   { family: 'Syne', category: 'display', scripts: ['latin'], weights: '400..800', vibe: 'avant-garde art studio wide' },
   { family: 'Bricolage Grotesque', category: 'display', scripts: ['latin'], weights: '300..800', vibe: 'expressive neo-grotesque studio' },
   { family: 'Newsreader', category: 'serif', scripts: ['latin'], weights: '300..800', vibe: 'optical journalism refined' },
+  // https://github.com/google/fonts/tree/main/ofl — each family's METADATA.pb
+  { family: 'Inter', category: 'sans', scripts: ['latin', 'cyrillic', 'greek'], weights: '100..900', vibe: 'interface ui optical' },
+  { family: 'Golos Text', category: 'sans', scripts: ['latin', 'cyrillic'], weights: '400..900', vibe: 'reading interface ui' },
+  { family: 'Cormorant Garamond', category: 'serif', scripts: ['latin', 'cyrillic', 'vietnamese'], weights: '300..700', vibe: 'editorial display' },
+  { family: 'DM Sans', category: 'sans', scripts: ['latin'], weights: '100..1000', vibe: 'optical interface ui' },
+  { family: 'Source Serif 4', category: 'serif', scripts: ['latin', 'cyrillic', 'greek', 'vietnamese'], weights: '200..900', vibe: 'optical editorial reading' },
+  { family: 'Barlow Semi Condensed', category: 'sans', scripts: ['latin', 'vietnamese'], weights: '100;200;300;400;500;600;700;800;900', vibe: 'condensed compact' },
 ]
 
 function slugify(name) {
@@ -102,7 +106,7 @@ function parseFlags(args) {
     if (a.startsWith('--')) {
       const key = a.slice(2)
       const next = args[i + 1]
-      if (!next || next.startsWith('--')) {
+      if (!next || next.startsWith('--') || ['niche','include-cliches','fresh','foundries','offline','no-specimen'].includes(key)) {
         flags[key] = true
       } else {
         flags[key] = next
@@ -160,7 +164,7 @@ async function search({
   script = '',
   category = '',
   limit = 16,
-  includeCliches = false,
+  includeCliches = true,
   fresh = false,
   offline = false,
   foundries = false,
@@ -184,7 +188,8 @@ async function search({
   if (!offline && typeof fetcher === 'function') {
     try {
       pool = await fetchLiveGoogleMetadata(fetcher)
-      if (pool && pool.length > 50) sourceMode = 'live-google-fonts-catalog'
+      if (pool?.length) sourceMode = 'live-google-fonts-catalog'
+      else pool = null
     } catch {
       pool = null
     }
@@ -203,17 +208,13 @@ async function search({
     return tokens.every((t) => hay.includes(t))
   })
 
-  if (sourceMode === 'live-google-fonts-catalog') {
-    if (fresh) {
-      matches.sort((a, b) => String(b.dateAdded).localeCompare(String(a.dateAdded)))
-    } else {
-      // Favor variable, non-cliché distinctive fonts (popularity rank 35..600) over overused top-25 defaults
-      matches.sort((a, b) => {
-        const score = (x) => (x.variable ? -200 : 0) + (x.popularity < 35 ? 800 + x.popularity : x.popularity)
-        return score(a) - score(b)
-      })
-    }
-  }
+  // Exact family before similar names or keywords. Popularity is not a fit metric.
+  const fit = (f) => !q ? 0 : f.family.toLowerCase() === q ? 0 : explicitNameMatch(f.family) ? 1 : 2
+  matches.sort((a, b) => {
+    const order = fit(a) - fit(b)
+    if (order || !fresh) return order
+    return String(b.dateAdded || '').localeCompare(String(a.dateAdded || ''))
+  })
 
   const sliced = matches.slice(0, Number(limit) || 16)
   return {
@@ -483,7 +484,7 @@ async function cli(cmd, args) {
       script: flags.script || '',
       category: flags.category || '',
       limit: flags.limit || 16,
-      includeCliches: Boolean(flags['include-cliches']),
+      includeCliches: !flags.niche || Boolean(flags['include-cliches']),
       fresh: Boolean(flags.fresh),
       offline: Boolean(flags.offline),
       foundries: Boolean(flags.foundries),

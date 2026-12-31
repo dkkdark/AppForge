@@ -4,7 +4,7 @@ description: Discover, prototype, test, retrieve and version transferable AppFor
 ---
 # Technique lab · 2
 
-For a complete design or product request, start with the [AppForge coordinator](../appforge/SKILL.md#required-on-every-invocation). This specialist guide covers its assigned stage only. When given an agent packet, complete just that assignment and return it to the coordinator.
+For a complete design or product request, start with the [AppForge coordinator](../appforge/SKILL.md#required-on-every-invocation). With an `artDirection` packet, use only its current role instructions and output schema. Return the result to the coordinator. Familiar conventions may be the best fit. Use the [craft guide](../appforge/craft.md) for an optical issue or a predictable combination of effects. The procedures below support other assignments and saved journals.
 
 ## Retrieval
 Resolve forge.js two directories above this skill folder. Run with Node. Use `search "english problem terms" [PRIVATE_LIBRARY]` for up to five principles, limits and relevant implementation paths. Use your own queries, including purpose, object, modality and constraint. Open only relevant sources. Reject mechanisms without a task benefit. No match is a research opportunity.

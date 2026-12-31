@@ -4,7 +4,7 @@ description: Discover how distinctive interface elements are made, draw original
 ---
 # Constructing a visual language · 1
 
-For a complete design or product request, start with the [AppForge coordinator](../appforge/SKILL.md#required-on-every-invocation). This specialist guide covers its assigned stage only. When given an agent packet, complete just that assignment and return it to the coordinator.
+For a complete design or product request, start with the [AppForge coordinator](../appforge/SKILL.md#required-on-every-invocation). With an `artDirection` packet, use only its current role instructions and output schema. Return the result to the coordinator. Familiar conventions may be the best fit. Use the [craft guide](../appforge/craft.md) for an optical issue or a predictable combination of effects. The procedures below support other assignments and saved journals.
 
 ## Investigation
 Before choosing a visual language, find the hardest moment of use. What information must remain fixed? What can the user change? Which action must work almost without attention? Which error would interrupt a long task? If the product is read rather than operated, inquire into the reading path, annotation, hierarchy or imagery. Work on an element that changes the experience.

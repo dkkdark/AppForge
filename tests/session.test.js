@@ -1332,6 +1332,7 @@ test('local edits, archived sessions and release ballots do not require new cont
   const { inventory, ...edit } = product
   assert.equal(send('discover', edit).stage, 'plan')
   assert.equal(packet(root, 'plan').data.editorial, undefined)
+  assert.match(packet(root, 'plan').instructions,/visual-review before and after/)
   const { live } = require('../plugins/appforge/lib/contracts')
   assert(
     !live('jury', true, false, false, inventory, {
@@ -1677,15 +1678,17 @@ test('stacked control and type treatments repeated on phones need a real edit ex
 test('product pauses by default, requested automation, edit and design-only keep their own scopes', (t) => {
   for (const [options, manual] of [
     [{}, true],
-    [{ scope: 'design' }, false],
+    [{ scope: 'design' }, true],
+    [{ scope: 'design', preview: 'quick' }, false],
     [{ scope: 'edit' }, false],
-    [{ manual: false }, false],
+    [{ manual: false, preview: 'quick' }, false],
     [{ scope: 'design', manual: true }, true],
   ]) {
     const { root } = setup(t, options)
     assert.equal(load(root).manual, manual)
   }
   assert.throws(() => setup(t, { manual: 'false' }), /boolean/)
+  assert.throws(() => setup(t, { manual: false }), /user to select/)
   const { root, send, ballot } = reviewFixture(t, {
     scope: 'product',
     manual: false,

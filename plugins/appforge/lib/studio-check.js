@@ -4,7 +4,7 @@
 const fs = require('node:fs')
 const path = require('node:path')
 const { PNG } = require('pngjs')
-const { files, inside, read } = require('./files')
+const { files, inside, read, hash } = require('./files')
 const { launch } = require('./probe')
 const { renderChecks } = require('./render-checks')
 
@@ -291,6 +291,12 @@ async function run(source, entry = 'index.html', options = {}) {
           () => [...document.fonts].filter((f) => f.status === 'error').length,
         )
         state.renderChecks = await page.evaluate(renderChecks)
+        if (isV3) {
+          state.presentation = await require('./design-review').product(page)
+          for (const issue of state.presentation.issues)
+            advisoryIssues.push({width,code:issue.code,detail:issue.evidence})
+        }
+        if (options.capture) await options.capture(page, state)
         states.push(state)
 
         if (state.overflow)
@@ -305,7 +311,10 @@ async function run(source, entry = 'index.html', options = {}) {
           })
 
         for (const issue of state.renderChecks.issues) {
-          if (BLOCKING_RENDER_FLAGS.has(issue.name)) {
+          // A visibly deliberate native control or a link underline may be essential.
+          // In the studio these are review prompts. Broken rendering still blocks delivery.
+          const reviewStyle = isV3 && ['inspect-underlined-chrome','check-native-control-leak'].includes(issue.name)
+          if (BLOCKING_RENDER_FLAGS.has(issue.name) && !reviewStyle) {
             blockingIssues.push({ width, code: issue.name, count: issue.count, examples: issue.examples })
           } else if (isV3 && (AI_TELL_FLAGS.has(issue.name) || issue.name === 'inspect-composited-text')) {
             // In v3, style bans are retired and composited text is verified by real pixel contrast below.
@@ -424,7 +433,7 @@ async function run(source, entry = 'index.html', options = {}) {
             advisoryIssues.push({
               width: 1440,
               code: 'advisory-static-controls',
-              detail: 'Zero interactive controls define CSS transitions or animations — check if the UI feels overly dry/static.',
+              detail: 'Check whether the controls show the result of an action clearly. Motion is optional.',
             })
           }
 
@@ -496,6 +505,8 @@ async function run(source, entry = 'index.html', options = {}) {
 
   return {
     mode,
+    source: hash(JSON.stringify(manifest)),
+    entry,
     passed: blockingIssues.length === 0,
     blockingCount: blockingIssues.length,
     advisoryCount: advisoryIssues.length,
@@ -512,11 +523,11 @@ async function run(source, entry = 'index.html', options = {}) {
   }
 }
 
-// Verify a Stage 1 Craft Kit (Element Canvas): checks objective rendering at
-// desktop & mobile widths, bundled tokens.json + tokens.css, real webfonts,
-// interactive states, and zero broken media.
+// The journal checks the declared reading mode against the actual journeys.
 async function checkKitCanvas(source, entry = 'index.html', options = {}) {
   const { requireWebfont = true, medium = 'web' } = options
+  const reading = options.reading === true
+  if (reading && medium !== 'web') throw Error('Use --reading only for a reading-only web kit')
   const res = await run(source, entry, {
     requireWebfont,
     mode: 'v3',
@@ -534,11 +545,11 @@ async function checkKitCanvas(source, entry = 'index.html', options = {}) {
       const tok = read(tokensJsonPath)
       const colors = tok?.colors && typeof tok.colors === 'object' ? Object.keys(tok.colors).length : 0
       const type = tok?.typography && typeof tok.typography === 'object' ? Object.keys(tok.typography).length : 0
-      if (colors < 3 || type < 2) {
+      if (colors < 2 || type < 2) {
         kitBlocking.push({
           width: 1440,
           code: 'incomplete-tokens-json',
-          detail: 'tokens.json must define at least 3 color tokens and 2 typography roles',
+          detail: 'tokens.json must define at least 2 color tokens and 2 typography roles',
         })
       }
       tokenSummary = { colors, typography: type, hasRadii: Boolean(tok?.radii), hasMotion: Boolean(tok?.motion) }
@@ -549,7 +560,7 @@ async function checkKitCanvas(source, entry = 'index.html', options = {}) {
   if (medium === 'web' && !fs.existsSync(tokensCssPath)) {
     kitBlocking.push({ width: 1440, code: 'missing-tokens-css', detail: 'Web Stage 1 Craft Kit must include tokens.css' })
   }
-  if (medium === 'web' && (res.keyboardCheck?.interactiveCount || 0) < 1) {
+  if (medium === 'web' && !reading && (res.keyboardCheck?.interactiveCount || 0) < 1) {
     kitBlocking.push({
       width: 1440,
       code: 'sparse-kit-controls',
@@ -560,6 +571,7 @@ async function checkKitCanvas(source, entry = 'index.html', options = {}) {
     ...res,
     kitCanvas: true,
     medium,
+    ...(reading ? { reading: true } : {}),
     tokenSummary,
     passed: kitBlocking.length === 0,
     blockingCount: kitBlocking.length,

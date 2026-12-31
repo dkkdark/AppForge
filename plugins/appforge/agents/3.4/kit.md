@@ -1,0 +1,7 @@
+# System designer
+
+Open the chosen board, its editable sources, state comparison, constraints and steering notes. Translate the winning idea into a small, reusable working kit. Derive controls and hierarchy from the task. Avoid importing unchosen visual ideas. The brand can be vivid in one place and recede for reading or accuracy. Inspect the approved sheet beside your render, especially type, spacing, material and feedback.
+
+Build the kit as local HTML/CSS and original assets. Include tokens.json with named colors (all approved hex values), typography (display and body with family and numeric weight), spacing and any relevant dimensions, tokens.css and reusable styles. Include licensed fonts and actual production artwork. Preserve the mark, both type files and all necessary assets. Use at least four specific elements already needed by the product. Demonstrate the chosen action with real sample data, the consequence, a way back, keyboard and touch. No generic component catalogue, home page or unnecessary controls. For a game include reusable scene assets, state/impact cues and HUD at play size. Keep native sources ready for the target engine.
+
+Capture desktop and portrait phone PNGs after loading fonts, at the same state on both. Inspect both. Run node "$FORGE" kit-canvas-check kit index.html (add --game for games) and save JSON outside kit. Confirm no failed measurements. Use entry and mediaProof.assets paths relative to kitDir. A revision starts from previousKit with the requested fix.

@@ -1,0 +1,345 @@
+// Private, offline reading copies. Native screenshots stay uncropped and never enter the product.
+const fs = require('node:fs')
+const path = require('node:path')
+const { write } = require('./files')
+const esc = (s) => String(s).replace(/[&<>"']/g, (c) => '&#' + c.charCodeAt(0) + ';')
+const translator = (brief) => (ru, en) => (/[а-яё]/i.test(brief) ? ru : en)
+const css = `
+*{box-sizing:border-box}html{scroll-padding-top:18px}body{max-width:1700px;margin:0 auto 80px;padding:0 4vw;background:#faf9f6;color:#181919;font:clamp(15px,1.15vw,18px)/1.5 system-ui,sans-serif;overflow-wrap:anywhere}
+h1,h2,h3{line-height:1.13;font-weight:550;letter-spacing:-.032em}h1{font-size:clamp(32px,4vw,62px);margin:.7em 0 .45em}
+h2{font-size:clamp(22px,2.1vw,36px);margin:1.7em 0 .5em}h3{font-size:1.25em;margin:.45em 0}
+a,summary{color:#254974;text-decoration:none;font-weight:510}a:hover,summary:hover,button:hover{color:#101924;background:#edf2f6}:focus-visible{outline:2px solid;outline-offset:3px}
+p{margin:.5em 0;max-width:76ch}p.lead{font-size:1.2em;line-height:1.4;max-width:68ch}
+small,.meta{color:#515456;font-size:.86em}.meta,nav,.line{display:flex;align-items:baseline;gap:8px 18px;flex-wrap:wrap}
+.meta,.line{justify-content:space-between}nav{margin:1em 0 1.5em}
+button{color:#254974;border:0;padding:12px 0;background:none;font:inherit;cursor:pointer}
+button[aria-pressed=true]{color:#151515;font-weight:730}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,360px),1fr));gap:36px 2vw}
+article{min-width:0}article p{font-size:.94em}img{background:#eeedea;display:block;width:100%;height:clamp(260px,22vw,370px);object-fit:contain;cursor:pointer;margin-bottom:.75em}
+details{margin:.75em 0}summary{cursor:pointer;list-style:none}summary::-webkit-details-marker{display:none}details[open]>summary{color:#111;font-weight:660}dt{font-weight:550;margin-top:.7em}dd{margin:0}
+section.row{display:grid;grid-template-columns:1fr 1.5fr 1.25fr;gap:3vw;padding:1.25em 0}section.row h3{margin:.25em 0}
+aside{padding:1em 0;margin:1.8em 0 0}aside h2{margin:.4em 0}aside p{max-width:86ch}
+@media(max-width:800px){section.row{display:block}section.row div{margin-bottom:10px}img{height:auto;max-height:80vw}nav{gap:0 1em}}
+@media print{body{font-size:11pt}nav{display:none}section,article{break-inside:avoid}article[hidden]{display:block}}
+header{display:grid;grid-template-columns:1fr minmax(270px,37%);gap:18px 4vw;align-items:end;margin:2.5em 0 1.65em}
+header h1,header p.lead{margin:0}header p.lead{font-size:1em;line-height:1.42}
+.contents{display:flex;flex-wrap:wrap;gap:12px 24px;align-items:baseline}.contents a{font-size:.92em}
+.index{font-variant-numeric:tabular-nums;letter-spacing:.04em}
+.map{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:1em 4vw}
+.map details{margin:0;padding:12px 0}.map summary{text-decoration:none;font-weight:550}
+.map ul{padding-left:1.2em;margin-bottom:0}.map li{white-space:pre-line}.map li+li{margin-top:.6em}
+.context{display:grid;grid-template-columns:1fr 1fr;gap:4vw;margin:1.5em 0}
+@media(max-width:850px){header,.context,.map{grid-template-columns:1fr}header{margin-top:1.4em}.context,.map{gap:0}.contents{gap:8px 16px}.grid{gap:32px 3vw}}
+`
+function page(tr, title, purpose, content) {
+  return (
+    '<!doctype html><html lang="' +
+    tr('ru', 'en') +
+    '"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>' +
+    title +
+    '</title><style>' +
+    css +
+    '</style><body><main><header><h1>' +
+    title +
+    '</h1><p class="lead">' +
+    esc(purpose) +
+    '</p></header>' +
+    content +
+    '</main></body></html>'
+  )
+}
+function product(brief, d, dest, links = '') {
+  const tr = translator(brief)
+  const sections = [
+    [tr('Для кого', 'Audience'), d.audience],
+    [tr('Ограничения', 'Constraints'), d.constraints],
+    [tr('Предположения', 'Assumptions'), d.assumptions],
+    [tr('Что уточнить', 'Open questions'), d.unknowns],
+  ]
+    .filter(([, values]) => values.length)
+    .map(
+      ([title, values]) =>
+        '<details><summary>' +
+        title +
+        '&ensp;' +
+        values.length +
+        '</summary><ul>' +
+        values.map((v) => '<li>' + esc(v) + '</li>').join('') +
+        '</ul></details>',
+    )
+    .join('')
+  const journeys = new Map(d.journeys.map((j) => [j.id, j.goal]))
+  const row = (a, b, c) =>
+    '<section class="row"><div>' + a + '</div><div>' + b + '</div><div>' + c + '</div></section>'
+  const label = (title, text) => '<small>' + title + '</small><p>' + esc(text) + '</p>'
+  const kinds = {
+    page: 'Страница',
+    section: 'Раздел',
+    screen: 'Экран',
+    scene: 'Сцена',
+    state: 'Состояние',
+    level: 'Уровень',
+  }
+  const body =
+    '<div class="contents">' +
+    links +
+    '<a href="#inventory">' +
+    tr('Состав продукта', 'Product inventory') +
+    '&ensp;' +
+    d.inventory.length +
+    '</a><a href="#paths">' +
+    tr('Сценарии', 'Journeys') +
+    '&ensp;' +
+    d.journeys.length +
+    '</a></div>' +
+    '<div class="context"><p>' +
+    esc(d.context) +
+    '</p><p>' +
+    esc(d.distinction) +
+    '</p></div>' +
+    (d.baseline?.firstQuestion
+      ? '<div class="context"><div>' +
+        label(tr('При первом посещении', 'On arrival'), d.baseline.firstQuestion) +
+        '</div></div>'
+      : '') +
+    (d.baseline
+      ? '<div class="context"><div>' +
+        label(tr('Что должно быть привычным', 'What should feel familiar'), d.baseline.expected) +
+        '</div><div>' +
+        label(tr('Где уместен характер', 'Room for expression'), d.baseline.freedom) +
+        '</div></div>'
+      : '') +
+    '<div class="map">' +
+    sections +
+    '</div>' +
+    (d.gameSpec
+      ? '<p>' +
+        esc(
+          [d.gameSpec.engine, d.gameSpec.inputMode, d.gameSpec.coreLoop, d.gameSpec.progression].join('<br>'),
+        ) +
+        '</p>'
+      : '') +
+    '<h2 id="paths">' +
+    tr('Сценарии', 'Journeys') +
+    '</h2>' +
+    d.journeys
+      .map((j) =>
+        row(
+          '<h3>' + esc(j.goal) + '</h3>',
+          label(tr('Результат', 'Success'), j.success),
+          label(tr('Возврат и исправление', 'Recovery'), j.recovery),
+        ),
+      )
+      .join('') +
+    '<h2 id="inventory">' +
+    tr('Состав продукта', 'Product inventory') +
+    '&ensp;' +
+    d.inventory.length +
+    '</h2>' +
+    d.inventory
+      .map((v, i) =>
+        row(
+          '<small>' +
+            (d.baseline ? '' : i + 1 + ' / ') +
+            tr(kinds[v.kind], v.kind) +
+            '</small><h3>' +
+            esc(v.title) +
+            '</h3><small>' +
+            v.journeys.map((id) => esc(journeys.get(id))).join('<br>') +
+            '</small>',
+          label(tr('Как попасть', 'Entry'), v.entry) + '<p>' + esc(v.content) + '</p>',
+          label(tr('Что видно в итоге', 'Visible outcome'), v.outcome),
+        ),
+      )
+      .join('')
+  const out = path.join(dest, 'product.html')
+  fs.writeFileSync(out, page(tr, tr('Карта продукта', 'Product map'), d.purpose, body))
+  return out
+}
+function save(s, dest, { comparison = false } = {}) {
+  const dir = path.join(dest, 'portfolio')
+  const tr = translator(s.brief)
+  const { scouting: rows, moodBoard, signal, directions } = s.field
+  const peers = s.field.peerTests?.map(({ crop, phone, ...t }, i) => {
+    const file = 'peer-' + (i + 1) + '.png'
+    fs.copyFileSync(crop, path.join(dir, file))
+    if (phone) {
+      t.phone = 'phone-' + (i + 1) + '.png'
+      fs.copyFileSync(phone, path.join(dir, t.phone))
+    }
+    return { ...t, crop: file }
+  })
+  const compare = peers
+    ? '<section id="peers"><h2>' +
+      tr('Как сравниваем с другими продуктами', 'Comparing the core task') +
+      '</h2><p>' +
+      esc(s.discovery.journeys.find((j) => j.id === s.discovery.baseline.journey).goal) +
+      '</p><div class="context">' +
+      peers
+        .map((t) => {
+          const r = rows.find((r) => r.id === t.sourceId)
+          return (
+            '<div><h3><a href="' +
+            esc(r.url) +
+            '">' +
+            esc(r.title) +
+            '</a></h3><a href="' +
+            t.crop +
+            '"><img src="' +
+            t.crop +
+            '" alt="' +
+            esc(t.cue) +
+            '"></a><p>' +
+            esc(t.check) +
+            '</p>' +
+            (t.appearance
+              ? '<p>' + esc(t.appearance.layout) + '</p><p>' + esc(t.appearance.navigation) + '</p>'
+              : '') +
+            (t.phone ? '<a href="' + t.phone + '">' + tr('На телефоне', 'Phone view') + '</a>' : '') +
+            '</div>'
+          )
+        })
+        .join('') +
+      '</div></section>'
+    : ''
+  const shortlist = new Map(moodBoard.map((row) => [row.id, row.craftDnaSummary]))
+  const groups = {
+    all: tr('Все работы', 'All works'),
+    short: tr('Отбор', 'Shortlist'),
+    direct: tr('По теме', 'Products'),
+    adjacent: tr('Смежные сферы', 'Adjacent disciplines'),
+    social: tr('Соцсети', 'Creator posts'),
+  }
+  const labels = {
+    current: tr('Текущая тенденция', 'Current pattern'),
+    forecast: tr('Прогноз', 'Forecast'),
+    aesthetic: tr('Эстетика', 'Visual affinity'),
+  }
+  const buttons = Object.entries(groups)
+    .map(
+      ([key, title]) =>
+        '<button type="button" aria-pressed="' +
+        (key === 'all') +
+        '" data-filter="' +
+        key +
+        '">' +
+        title +
+        '&ensp;' +
+        (key === 'all'
+          ? rows.length
+          : key === 'short'
+            ? shortlist.size
+            : rows.filter((r) => r.category === key).length) +
+        '</button>',
+    )
+    .join('')
+  const local = rows.map((r) => ({ ...r, image: 'scouting/' + path.basename(r.image) }))
+  const cards = local
+    .map((r, i) => {
+      const lead = shortlist.get(r.id)
+      const credit =
+        esc(r.creator) + ', ' + (r.date === 'archive' ? tr('дата не указана', 'undated') : esc(r.date))
+      return (
+        '<article data-category="' +
+        r.category +
+        '" data-picked="' +
+        !!lead +
+        '"><a href="' +
+        r.image +
+        '"><img src="' +
+        r.image +
+        '" alt="' +
+        esc(r.title) +
+        '"></a>' +
+        '<div class="meta"><span>' +
+        groups[r.category] +
+        ', ' +
+        esc(r.sector) +
+        (peers ? '' : '</span><span class="index">' + String(i + 1).padStart(2, '0')) +
+        '</span></div>' +
+        '<h3><a href="' +
+        esc(r.url) +
+        '" target="_blank" rel="noopener noreferrer">' +
+        esc(r.title) +
+        '</a></h3><small>' +
+        credit +
+        '</small>' +
+        '<p>' +
+        esc(r.observation) +
+        '</p><p><b>' +
+        tr('Для проекта', 'Transfer') +
+        '</b>  ' +
+        esc(r.transfer) +
+        '</p>' +
+        '<details><summary>' +
+        tr('Границы заимствования', 'Limits of transfer') +
+        '</summary>' +
+        (lead ? '<p>' + esc(lead) + '</p>' : '') +
+        '<p>' +
+        esc(r.avoid) +
+        '</p></details></article>'
+      )
+    })
+    .join('')
+  const citations = signal.sources
+    .map((id) => local.find((r) => r.id === id))
+    .map((r) => '<a href="' + esc(r.url) + '">' + esc(r.title) + '</a>')
+    .join('<br>')
+  const signals =
+    '<aside id="signal"><h2>' +
+    labels[signal.kind] +
+    '</h2><small>' +
+    citations +
+    '</small><p>' +
+    esc(signal.observation) +
+    '</p><p><b>' +
+    (signal.decision === 'use' ? tr('Берём в работу', 'Adopt') : tr('Оставляем за рамками', 'Leave out')) +
+    '</b>  ' +
+    esc(signal.reason) +
+    '</p></aside>'
+  const boards = comparison
+    ? '<a href="../index.html">' + tr('Сравнение направлений', 'Brand boards') + '</a>'
+    : ''
+  const intro =
+    '<div class="contents">' +
+    boards +
+    '<a href="product.html">' +
+    tr('Карта продукта', 'Product map') +
+    '</a>' +
+    (peers ? '<a href="#peers">' + tr('Сравнение с конкурентами', 'Comparable products') + '</a>' : '') +
+    '<a href="#signal">' +
+    labels[signal.kind] +
+    '</a></div>'
+  const filter =
+    '<script>for(const b of document.querySelectorAll("button"))b.onclick=()=>{const f=b.dataset.filter;for(const t of document.querySelectorAll("button"))t.setAttribute("aria-pressed",String(t===b));for(const a of document.querySelectorAll("article"))a.hidden=!(f==="all"||a.dataset.category===f||f==="short"&&a.dataset.picked==="true")}</script>'
+  const index = path.join(dir, 'index.html')
+  product(
+    s.brief,
+    s.discovery,
+    dir,
+    boards + '<a href="index.html">' + tr('Портфолио референсов', 'Reference portfolio') + '</a>',
+  )
+  write(path.join(dir, 'product.json'), s.discovery)
+  const studies = directions.map(({ study, ...other }) => {
+    const { subjectCrop, ...details } = study
+    return { ...other, study: details }
+  })
+  write(path.join(dir, 'mood-board.json'), {
+    ...(peers ? { peerTests: peers } : {}),
+    shortlist: moodBoard,
+    signal,
+    directions: studies,
+    works: local,
+  })
+  fs.writeFileSync(
+    index,
+    page(
+      tr,
+      tr('Визуальное исследование', 'Visual research'),
+      s.discovery.purpose,
+      intro + '<nav>' + buttons + '</nav><div class="grid">' + cards + '</div>' + compare + signals + filter,
+    ),
+  )
+  return index
+}
+module.exports = { product, save }

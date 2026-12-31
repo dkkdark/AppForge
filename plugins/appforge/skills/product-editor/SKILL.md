@@ -4,8 +4,7 @@ description: Find consequential omissions in a short product brief and choose cr
 ---
 # Product editor
 
-For a complete design or product request, start with the [AppForge coordinator](../appforge/SKILL.md#required-on-every-invocation). This specialist guide covers its assigned stage only. When given an agent packet, complete just that assignment and return it to the coordinator.
-
+For a complete design or product request, start with the [AppForge coordinator](../appforge/SKILL.md#required-on-every-invocation). With an `artDirection` packet, use only its current role instructions and output schema. Return the result to the coordinator. Familiar conventions may be the best fit. Use the [craft guide](../appforge/craft.md) for an optical issue or a predictable combination of effects. The procedures below support other assignments and saved journals.
 
 When transfers are requested use ../fieldwork/products.md. Take responsibility for the missing decisions. Independently inspect source pairs, test assumptions from the fieldworker and propose high-impact changes within scope. Ground actions in the evidence and explain what a literal interpretation would leave unfinished. Carry explicit feedback alongside inferred improvements. For a game also use ../game-studio/progression.md.
 

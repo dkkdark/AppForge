@@ -1,9 +1,6 @@
-// AppForge 3.3 staged workflow (`preview: "staged"`,
-// `protocol: "appforge/3"`). Works symmetrically for websites, apps, and games:
-//   0. Discover + Focused Benchmark (6–14 curated high-craft references + Craft DNA)
-//   1. Stage 1: Brand boards and curator (3.0 journals use kits) -> User Gate #1 (`choice-kit`)
-//   2. Stage 2: Key Screen / First Scene Composition (ONLY approved direction) + Craft Critic -> User Gate #2 (`choice-screen`)
-//   3. Stage 3: Full Product Assembly / Engine Build (inherits 100% of Stage 1 + Stage 2) + Art/Tech Review
+// Staged workflow, protocol appforge/3. The artDirection flag preserves the
+// recorded contracts of older journals. New runs require a board selection.
+// The second approval is opt-in. Runtime proof traces back to discovery.
 const fs = require('node:fs')
 const path = require('node:path')
 const Ajv = require('ajv')
@@ -13,6 +10,10 @@ const composition = require('./board-composition')
 const scouting = require('./scouting')
 const { platforms } = require('./balance')
 const figmaSync = require('./figma-sync')
+const commission = require('./commission')
+const { productionSchema } = require('./direction-task')
+const release = require('./directed-release')
+const artwork = require('./artwork')
 
 const ajv = new Ajv({ allErrors: true })
 const text = { type: 'string', pattern: '\\S', maxLength: 6000 }
@@ -268,8 +269,9 @@ function composeSchema(isGame) {
   )
 }
 
-function criticSchema() {
-  return obj({
+function criticSchema(edition) {
+  const schema = obj({
+    ...require('./task-comparison').fields(edition),
     leagueParity: {
       enum: ['matches-or-exceeds', 'close-with-gaps', 'below-references'],
     },
@@ -285,7 +287,12 @@ function criticSchema() {
     decision: { enum: ['pass', 'revise'] },
     artDirectionFix: { type: 'string', maxLength: 6000 },
   })
+  if (edition >= 2) schema.properties.repairStage = { enum: ['kit', 'compose'] }
+  return schema
 }
+
+const readingOnly = (s) =>
+  !s.game && s.discovery.journeys.length > 0 && s.discovery.journeys.every((j) => j.mode === 'reading')
 
 function buildSchema() {
   return obj({
@@ -309,8 +316,8 @@ function reviewSchema() {
   })
 }
 
-function checkBenchmarkScouting(rows, root) {
-  assert(Array.isArray(rows) && rows.length >= 6, 'Provide 6–14 curated high-craft references in scouting')
+function checkBenchmarkScouting(rows, root, directed = false) {
+  assert(Array.isArray(rows) && rows.length >= 6, 'Provide at least six inspected works in scouting')
   const counts = { direct: 0, adjacent: 0, social: 0 }
   const topics = new Set()
   const networks = new Set()
@@ -329,11 +336,11 @@ function checkBenchmarkScouting(rows, root) {
     const host = u.hostname.replace(/^www\./, '')
     assert(/^https?:$/.test(u.protocol) && !u.username && !u.password, 'Use a public work URL: ' + r.id)
     assert(
-      !UTILITARIAN_DOC_HOSTS.some((re) => re.test(host)),
+      directed || !UTILITARIAN_DOC_HOSTS.some((re) => re.test(host)),
       `Do not use utilitarian government portals or developer docs (${host}) as visual references (${r.id}).`,
     )
     once('id', r.id)
-    once('url', host + u.pathname.replace(/\/+$/, ''))
+    once('url', directed ? commission.workKey(r.url) : host + u.pathname.replace(/\/+$/, ''))
     once('observation', norm(r.observation))
     once('transfer', norm(r.transfer))
     const frame = png(inside(root, r.image))
@@ -373,6 +380,136 @@ function validateV3Report(report, widths = [320, 390, 768, 1440]) {
   )
 }
 
+// Check local files without updating the coordinator's journal.
+function checkCommission(p, d, src, cropDir) {
+  if (p.artDirection >= 3 && p.role === 'curator') {
+    composition.review(
+      {
+        artDirection: p.artDirection,
+        field: { peerTests: p.data.peerTests },
+        brief: p.data.brief,
+        distinctMotifs: true,
+        referenceMode: p.data.referenceMode,
+        brandReferences: p.data.userReferences,
+        brands: Object.fromEntries(p.data.boards.map((b) => [b.slot, b])),
+      },
+      d,
+    )
+    return { valid: true }
+  }
+  if (p.artDirection >= 3) require('./task-comparison').check(p.role, p.data.peerTests, d)
+  if (p.artDirection >= 2 && p.role === 'kit') {
+    release.kitScope(read(inside(src, d.kitCheck)), p.data.medium, p.data.readingOnly)
+    release.presentation(read(inside(src, d.kitCheck)), p.data.brief)
+    return { valid: true }
+  }
+  if (p.artDirection >= 2 && p.role === 'compose') {
+    release.presentation(
+      read(inside(src, d.engineeringCheck)),
+      p.data.brief,
+      p.data.productContext || p.data.discovery,
+      undefined,
+      undefined,
+      p.data,
+    )
+    release.screenFrames({
+      screen: inside(src, d.screen),
+      secondary: inside(src, d.secondary),
+      mobile: inside(src, d.mobile),
+      mobileSecondary: inside(src, d.mobileSecondary),
+    })
+    return { valid: true }
+  }
+  if (p.role === 'build') {
+    const dir = fs.mkdtempSync(path.join(require('node:os').tmpdir(), 'forge-build-'))
+    try {
+      const { coverage } = release.evidence(
+        p.data.discovery,
+        p.data.game,
+        d,
+        src,
+        inside(src, d.source),
+        path.join(dir, 'coverage'),
+        p.data.brief,
+        undefined,
+        undefined,
+        p.data,
+      )
+      return { valid: true, destinations: coverage.items.length, journeys: coverage.journeys.length }
+    } finally {
+      fs.rmSync(dir, { recursive: true, force: true })
+    }
+  }
+  if (p.role === 'discover') {
+    const plan = commission.discover(d, p.data.game)
+    return { valid: true, destinations: plan.inventory.length, journeys: plan.journeys.length }
+  }
+  if (p.role !== 'research') return { valid: true }
+  if (p.data.revisit) {
+    const { revisit, ...data } = p.data
+    return require('./revisit').materialize(revisit, d, src, (field, dir) =>
+      checkCommission({ ...p, data }, field, dir, cropDir),
+    )
+  }
+  const { referenceMode, userReferences: brandReferences, discovery } = p.data
+  const stats = checkBenchmarkScouting(d.scouting, src, true)
+  commission.validateResearch(d, stats)
+  commission.matchArrival(d, discovery, referenceMode)
+  const field = {
+    ...d,
+    directions: structuredClone(d.directions),
+    ...(d.peerTests ? { peerTests: structuredClone(d.peerTests) } : {}),
+    scouting: d.scouting.map((r) => ({ ...r, image: inside(src, r.image) })),
+  }
+  const state = {
+    artDirection: p.artDirection || 1,
+    distinctMotifs: true,
+    referenceMode,
+    brandReferences,
+    discovery,
+    field,
+  }
+  composition.checkStudies(state)
+  const dir = cropDir
+    ? path.resolve(cropDir)
+    : fs.mkdtempSync(path.join(require('node:os').tmpdir(), 'forge-research-'))
+  if (cropDir) fs.mkdirSync(dir)
+  let success = false
+  try {
+    require('./opening-views').archivePhones(field.peerTests, src, dir)
+    commission.subjects(field, dir)
+    const style = require('./reference-style')
+    state.styleTargets = d.directions.map((v, i) => style.prepare(state, v, i, dir))
+    style.validateSet(state)
+    success = true
+    return {
+      valid: true,
+      stats,
+      ...(cropDir && field.peerTests ? { peers: field.peerTests.map((t) => t.crop) } : {}),
+      ...(cropDir && field.peerTests?.some((t) => t.phone)
+        ? { phones: field.peerTests.map((t) => t.phone || null) }
+        : {}),
+      measurements: state.styleTargets.map((t, i) => ({
+        colors: t.colors.map((c) => c.value),
+        display: t.display.density,
+        body: t.body.density,
+        ...(cropDir
+          ? {
+              crops: {
+                subject: field.directions[i].study.subjectCrop,
+                field: t.fieldFile,
+                display: t.display.crop,
+                body: t.body.crop,
+              },
+            }
+          : {}),
+      })),
+    }
+  } finally {
+    if (!cropDir || !success) fs.rmSync(dir, { recursive: true, force: true })
+  }
+}
+
 function buildMoodBoardHtml(s, moodBoard, dest) {
   const dir = path.join(dest, 'portfolio')
   fs.mkdirSync(dir, { recursive: true })
@@ -396,7 +533,7 @@ function buildMoodBoardHtml(s, moodBoard, dest) {
       (r) => `<article class="card">
         <a href="${r.image}" target="_blank" rel="noopener"><img src="${r.image}" alt="${escape(r.title)}"></a>
         <div class="meta"><small>${escape(r.sector)} · ${escape(r.creator)}</small>
-        <h2><a href="${escape(r.url)}" target="_blank" rel="noopener">${escape(r.title)} ↗</a></h2>
+        <h2><a href="${escape(r.url)}" target="_blank" rel="noopener">${escape(r.title)}</a></h2>
         <p><b>Why this sets the bar:</b> ${escape(r.whyStrong)}</p>
         <p><b>Craft DNA:</b> ${escape(r.craftDnaSummary)}</p>
         <p><b>Craft lesson:</b> ${escape(r.craftLesson)}</p>
@@ -420,7 +557,7 @@ function buildMoodBoardHtml(s, moodBoard, dest) {
   .meta a{color:inherit;text-decoration:none}.meta p{margin:7px 0;color:#d6d8de;font-size:14px}
 </style>
 <h1>Benchmark &amp; Craft DNA</h1>
-<p class="sub">${escape(s.brief)} · <a href="scouting/index.html">Browse all ${s.scoutCounts.total} curated works →</a></p>
+<p class="sub">${escape(s.brief)} · <a href="scouting/index.html">Browse all ${s.scoutCounts.total} curated works</a></p>
 <div class="grid">${cards}</div></html>`,
   )
   s.portfolioIndex = index
@@ -515,7 +652,7 @@ function buildKitComparisonHtml(root, s) {
   p{color:#353a3f;margin:12px 0 6px}small{color:#666d74}
 </style>
 <h1>${copy.title}</h1>
-<p class="sub">${copy.sub}${figmaUrl ? ` <a href="${escape(figmaUrl)}" target="_blank" rel="noopener">${copy.figma} ↗</a>` : ''}</p>
+<p class="sub">${copy.sub}${figmaUrl ? ` <a href="${escape(figmaUrl)}" target="_blank" rel="noopener">${copy.figma}</a>` : ''}</p>
 <input type="radio" name="view" id="desk" checked><label for="desk">${copy.desk}</label>
 <input type="radio" name="view" id="mob"><label for="mob">${copy.mob}</label>
 <main>${cards}</main></html>`,
@@ -525,26 +662,44 @@ function buildKitComparisonHtml(root, s) {
   return s.kitComparison
 }
 
+// A refocused direction may have new leads outside the original shortlist.
+function screenReferences(s) {
+  if (!(s.artDirection >= 2)) return s.field.moodBoard
+  const index = Number(s.selectedKitId.split('-')[1]) - 1
+  const shortlist = new Map(s.field.moodBoard.map((row) => [row.id, row]))
+  const sources = new Map(s.field.scouting.map((row) => [row.id, row]))
+  return s.field.directions[index].leadIds.map(
+    (id) => shortlist.get(id) || { id, craftDnaSummary: sources.get(id).transfer },
+  )
+}
+
+function materialNote(s) {
+  const note = s.artDirection >= 2 && s.selectedKit.mediaProof?.summary
+  return note ? '<p class="sub">' + escape(note) + '</p>' : ''
+}
+
 function buildCraftBoard(root, s) {
   const dir = path.join(root, 'league-board')
   fs.rmSync(dir, { recursive: true, force: true })
   fs.mkdirSync(dir, { recursive: true })
   const byId = new Map(s.field.scouting.map((r) => [r.id, r]))
-  const refs = s.field.moodBoard.map((m, i) => {
+  const refs = screenReferences(s).map((m, i) => {
     const ref = byId.get(m.id)
     const img = `ref-${i + 1}.png`
     fs.copyFileSync(ref.image, path.join(dir, img))
-    return { ...m, title: ref.title, img }
+    return { ...m, title: ref.title, img, whyStrong: m.whyStrong || ref.observation }
   })
   const c = s.compose
   const kitImg = 'approved-kit.png'
   const desk = 'screen-desktop.png'
   const mob = 'screen-mobile.png'
   const sec = 'screen-secondary.png'
+  const phoneAfter = c.mobileSecondary ? 'screen-mobile-secondary.png' : null
   fs.copyFileSync(s.selectedKit.desktop, path.join(dir, kitImg))
   fs.copyFileSync(c.screen, path.join(dir, desk))
   fs.copyFileSync(c.mobile, path.join(dir, mob))
   fs.copyFileSync(c.secondary, path.join(dir, sec))
+  if (phoneAfter) fs.copyFileSync(c.mobileSecondary, path.join(dir, phoneAfter))
   let clean = null
   if (c.cleanPlay) {
     clean = 'screen-clean-play.png'
@@ -569,13 +724,13 @@ function buildCraftBoard(root, s) {
   figure{margin:0 0 18px;background:#181a1f;padding:12px;border-radius:10px}
   img{width:100%;display:block;border-radius:6px;margin-bottom:8px}
   .cand{background:#181a1f;padding:18px;border-radius:12px}.shots{display:grid;grid-template-columns:2fr 1fr;gap:12px}
-  .shots img:nth-child(n+3){grid-column:1/-1}
+  .shots img:nth-child(n+${phoneAfter ? 5 : 3}){grid-column:1/-1}
 </style>
 <h1>Stage 2 · Key Screen vs. Benchmark References</h1>
 <div class="layout">
   <div class="refs"><h2>Benchmark References</h2>${refHtml}<h2>Approved Stage 1 Craft Kit</h2><figure><img src="${kitImg}" alt="Approved Kit"></figure></div>
   <div class="cand"><h2>Stage 2 Key Screen — ${escape(c.posture)}</h2><p>${escape(c.thesis)}</p>
-    <div class="shots"><img src="${desk}" alt="Desktop"><img src="${mob}" alt="Mobile"><img src="${sec}" alt="Interactive state">${clean ? `<img src="${clean}" alt="Clean play">` : ''}</div>
+    <div class="shots"><img src="${desk}" alt="Desktop"><img src="${mob}" alt="Mobile"><img src="${sec}" alt="Changed state">${phoneAfter ? `<img src="${phoneAfter}" alt="Changed phone state">` : ''}${clean ? `<img src="${clean}" alt="Clean play">` : ''}</div>
   </div>
 </div></html>`,
   )
@@ -585,6 +740,7 @@ function buildCraftBoard(root, s) {
     screen: path.join(dir, desk),
     mobile: path.join(dir, mob),
     secondary: path.join(dir, sec),
+    ...(phoneAfter ? { mobileSecondary: path.join(dir, phoneAfter) } : {}),
     ...(clean ? { cleanPlay: path.join(dir, clean) } : {}),
   }
   return s.craftBoard
@@ -598,19 +754,21 @@ function buildScreenReviewHtml(root, s) {
   const desk = path.join(dir, 'desktop.png')
   const mob = path.join(dir, 'mobile.png')
   const sec = path.join(dir, 'secondary.png')
+  const phoneAfter = c.mobileSecondary ? path.join(dir, 'mobile-secondary.png') : null
   fs.copyFileSync(c.screen, desk)
   fs.copyFileSync(c.mobile, mob)
   fs.copyFileSync(c.secondary, sec)
+  if (phoneAfter) fs.copyFileSync(c.mobileSecondary, phoneAfter)
   const figmaUrl = s.figma?.stages?.compose?.url || s.figma?.url || ''
   const copy = ru
     ? {
-        title: 'Этап 2 · Композиция 1-й страницы',
-        sub: 'Проверьте композицию, воздух, типографику и интерактивность первого экрана перед сборкой остальных секций.',
-        open: 'Открыть живую страницу',
-        kit: 'Утверждённый Craft Kit',
+        title: 'Ключевой экран',
+        sub: 'Попробуйте основное действие и сравните результат на большом экране и телефоне. Укажите, что изменить, или подтвердите экран в чате.',
+        open: 'Открыть рабочий макет',
+        kit: 'Элементы интерфейса',
         board: 'Сравнение с референсами',
         figma: 'Открыть в Figma',
-        gap: 'Честное замечание критика (где референс ещё сильнее):',
+        gap: 'На что обратить внимание',
       }
     : {
         title: 'Stage 2 · Key Screen Composition',
@@ -619,9 +777,19 @@ function buildScreenReviewHtml(root, s) {
         kit: 'Approved Craft Kit',
         board: 'Reference Comparison Board',
         figma: 'Open in Figma',
-        gap: 'Honest critic note (where top reference still leads):',
+        gap: 'What to watch',
       }
 
+  if (s.artDirection >= 2) {
+    copy.title = ru ? 'Ключевой экран' : 'Key screen'
+    copy.sub = readingOnly(s)
+      ? ru
+        ? 'Сравните, как читается текст на большом экране и телефоне. Проверьте, легко ли вернуться к нужной строке.'
+        : 'Compare reading on desktop and phone. Check whether you can return to the same line.'
+      : ru
+        ? copy.sub
+        : 'Try the task on desktop and phone. Reply in chat with your approval or any changes.'
+  }
   const index = path.join(dir, 'index.html')
   fs.writeFileSync(
     index,
@@ -642,16 +810,18 @@ function buildScreenReviewHtml(root, s) {
 </style>
 <h1>${copy.title} — ${escape(c.posture)}</h1>
 <p class="sub">${copy.sub}</p>
+${materialNote(s)}
 <nav>
   <a class="primary" href="${relLink(dir, path.join(c.composeDir, c.entry))}" target="_blank" rel="noopener">${copy.open}</a>
   <a href="${relLink(dir, path.join(s.selectedKit.kitDir, s.selectedKit.entry))}" target="_blank" rel="noopener">${copy.kit}</a>
   <a href="${relLink(dir, s.craftBoard.html)}" target="_blank" rel="noopener">${copy.board}</a>
-  ${figmaUrl ? `<a href="${escape(figmaUrl)}" target="_blank" rel="noopener">${copy.figma} ↗</a>` : ''}
+  ${figmaUrl ? `<a href="${escape(figmaUrl)}" target="_blank" rel="noopener">${copy.figma}</a>` : ''}
 </nav>
 <div class="grid">
   <a href="desktop.png"><img src="desktop.png" alt="Desktop"></a>
   <a href="mobile.png"><img src="mobile.png" alt="Mobile"></a>
-  <a class="full" href="secondary.png"><img src="secondary.png" alt="Interactive state"></a>
+  <a${phoneAfter ? '' : ' class="full"'} href="secondary.png"><img src="secondary.png" alt="Changed desktop state"></a>
+  ${phoneAfter ? '<a href="mobile-secondary.png"><img src="mobile-secondary.png" alt="Changed phone state"></a>' : ''}
 </div>
 ${s.criticReview?.strongestReferenceGap ? `<div class="gap"><b>${copy.gap}</b> ${escape(s.criticReview.strongestReferenceGap)}</div>` : ''}
 </html>`,
@@ -661,6 +831,7 @@ ${s.criticReview?.strongestReferenceGap ? `<div class="gap"><b>${copy.gap}</b> $
     desktop: desk,
     mobile: mob,
     secondary: sec,
+    ...(phoneAfter ? { mobileSecondary: phoneAfter } : {}),
     liveHtml: path.join(c.composeDir, c.entry),
     kitHtml: path.join(s.selectedKit.kitDir, s.selectedKit.entry),
     craftBoard: s.craftBoard.html,
@@ -674,16 +845,28 @@ function buildSpecHtml(s, dest) {
   fs.mkdirSync(dir, { recursive: true })
   const c = s.compose
   const k = s.selectedKit
+  const ru = s.artDirection && /[а-яё]/i.test(s.brief)
+  const tr = (r, en) => (ru ? r : en)
+  const axis = {
+    spatialSystem: tr('Композиция', 'Composition'),
+    elementFidelity: tr('Детали', 'Details'),
+    mediaAndLight: tr('Изображения и свет', 'Images and light'),
+    typographyAndRhythm: tr('Шрифт и ритм', 'Typography and rhythm'),
+    signatureInteraction: tr('Действие и результат', 'Action and outcome'),
+  }
+  const title = tr('Айдентика и ключевой экран', 'Design System &amp; Key Screen Spec')
   if (s.selectedBrand) fs.copyFileSync(s.selectedBrand.board, path.join(dir, 'brand-board.png'))
+  if (s.selectedBrand?.uses) fs.copyFileSync(s.selectedBrand.uses, path.join(dir, 'applications.png'))
   const iterRows = c.iterations
     .map((it, i) => {
       const name = `iter-${i + 1}.png`
       fs.copyFileSync(it.screen, path.join(dir, name))
-      return `<article><h3>Round ${it.round}</h3><img src="${name}" alt="Round ${it.round}"><p><b>Critique vs references:</b> ${escape(it.critiqueAgainstRefs)}</p><p><b>Upgrade:</b> ${escape(it.upgradeApplied)}</p></article>`
+      const label = tr('Версия', 'Round') + ' ' + it.round
+      return `<article><h3>${label}</h3><a href="${name}"><img src="${name}" alt="${label}"></a><p>${escape(it.critiqueAgainstRefs)}</p><p>${escape(it.upgradeApplied)}</p></article>`
     })
     .join('')
   const notes = Object.entries(c.compositionNotes)
-    .map(([key, val]) => `<div><dt>${escape(key)}</dt><dd>${escape(val)}</dd></div>`)
+    .map(([key, val]) => `<div><dt>${escape(axis[key] || key)}</dt><dd>${escape(val)}</dd></div>`)
     .join('')
   const file = path.join(dir, 'index.html')
   write(path.join(dir, 'spec.json'), {
@@ -692,6 +875,9 @@ function buildSpecHtml(s, dest) {
       ? {
           identity: {
             board: 'brand-board.png',
+            ...(s.selectedBrand.uses
+              ? { uses: 'applications.png', provisional: s.selectedBrand.provisional }
+              : {}),
             name: s.selectedBrand.name,
             signatureRule: s.selectedBrand.signatureRule,
           },
@@ -705,28 +891,54 @@ function buildSpecHtml(s, dest) {
     compositionNotes: c.compositionNotes,
     figma: s.figma || null,
   })
+  const screens = []
+  if (s.artDirection) {
+    for (const [image, name, label] of [
+      [c.mobile, 'phone.png', tr('На телефоне', 'Phone')],
+      [c.secondary, 'changed.png', tr('Изменение на компьютере', 'Changed desktop view')],
+      [c.mobileSecondary, 'phone-changed.png', tr('Изменение на телефоне', 'Changed phone view')],
+      [c.cleanPlay, 'play.png', tr('Игровая сцена', 'Play scene')],
+    ]) {
+      if (!image) continue
+      fs.copyFileSync(image, path.join(dir, name))
+      screens.push(
+        `<article><h3>${label}</h3><a href="${name}"><img src="${name}" alt="${label}"></a></article>`,
+      )
+    }
+  }
   fs.writeFileSync(
     file,
-    `<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>AppForge 3.0 · Design System &amp; Composition Spec</title>
+    `<!doctype html><html lang="${tr('ru', 'en')}"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>${title}</title>
 <style>
   *{box-sizing:border-box}body{margin:0 auto;max-width:1240px;padding:40px 28px;background:#faf9f6;color:#17181a;font:16px/1.55 system-ui,sans-serif}
   h1{font-size:34px;letter-spacing:-.03em;margin:0 0 8px}dl{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:16px}
   dl>div{background:#fff;border:1px solid #e3e1da;border-radius:12px;padding:16px}dt{font-weight:700;font-size:12px;text-transform:uppercase;color:#62666f;margin-bottom:6px}dd{margin:0}
   .iters{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,360px),1fr));gap:20px}.iters img{width:100%;border-radius:10px;border:1px solid #ddd}
 </style>
-<h1>Design System &amp; Key Screen Spec — ${escape(c.posture)}</h1>
+  <style>body{overflow-wrap:anywhere}.screens{display:flex;flex-wrap:wrap;gap:24px}.screens article{flex:1 1 270px}.screens img{max-width:100%;max-height:480px}a{color:inherit}</style>
+<h1>${title} — ${escape(c.posture)}</h1>
 <p>${escape(c.thesis)}</p>
 ${s.selectedBrand ? '<img style="max-width:100%" src="brand-board.png" alt="Approved identity">' : ''}
-<h2>5 Composition Craft Axes</h2><dl>${notes}</dl>
-<h2>Visual Iterations</h2><div class="iters">${iterRows}</div></html>`,
+${s.selectedBrand?.uses ? '<img style="max-width:100%" src="applications.png" alt="' + tr('Применение', 'In use') + '">' + (s.selectedBrand.provisional || []).map((x) => '<p>' + escape(x) + '</p>').join('') : ''}
+${s.artDirection ? '<p>' + escape(s.selectedBrand.signatureRule) + '</p><p>' + escape(s.selectedBrand.exception) + '</p>' : ''}
+${materialNote(s)}
+<h2>${tr('Решения в макете', 'Composition decisions')}</h2><dl>${notes}</dl>
+<h2>${tr('Проверка экрана', 'Visual Iterations')}</h2><div class="iters">${iterRows}</div><div class="screens">${screens.join('')}</div></html>`,
   )
   return file
 }
 
 function packet(root, id, s, base) {
+  const task = studioPacket(root, id, s, base)
+  if (s.artDirection >= 2 && ['kit', 'compose', 'critic'].includes(task.role))
+    task.data.readingOnly = readingOnly(s)
+  return s.artDirection ? require('./direction-task').prepare(s, task) : task
+}
+
+function studioPacket(root, id, s, base) {
   const role = id.split('-')[0]
-  const readGuide = (rel) => fs.readFileSync(path.join(base, rel), 'utf8')
+  const readGuide = (rel) => (s.artDirection ? '' : fs.readFileSync(path.join(base, rel), 'utf8'))
   const tools = { directory: base }
   const isGame = Boolean(s.game)
 
@@ -901,21 +1113,29 @@ function packet(root, id, s, base) {
       id,
       role,
       tools,
-      schema: criticSchema(),
+      schema: criticSchema(s.artDirection),
       instructions: readGuide('agents/craft-critic.md'),
       data: {
         brief: s.brief,
         ...(s.brandFirst ? { approvedBrand: s.selectedBrand, userSteeringNotes: s.kitNotes } : {}),
         medium: isGame ? 'game' : 'web',
         craftBoard: b.html,
-        moodBoard: s.field.moodBoard,
+        moodBoard: screenReferences(s),
         approvedKitImage: b.kitImage,
+        ...(s.artDirection >= 2 ? { approvedKit: s.selectedKit } : {}),
         candidate: {
           posture: s.compose.posture,
           thesis: s.compose.thesis,
           screen: b.screen,
           mobile: b.mobile,
           secondary: b.secondary,
+          ...(s.artDirection >= 2
+            ? {
+                mobileSecondary: b.mobileSecondary,
+                composeDir: s.compose.composeDir,
+                entry: s.compose.entry,
+              }
+            : {}),
           ...(b.cleanPlay ? { cleanPlay: b.cleanPlay } : {}),
           compositionNotes: s.compose.compositionNotes,
           engineeringDiagnostics: {
@@ -982,7 +1202,11 @@ function accept(s, role, id, d, source, dest, actor, root, archive, helpers) {
   const isGame = Boolean(s.game)
 
   if (role === 'discover') {
-    checkSchema(discoverSchema(s.directions, isGame, s.brandFirst), d, 'discover')
+    if (s.artDirection) {
+      checkSchema(commission.discoverySchema(s.game, s.artDirection), d, 'discover')
+      d = commission.discover(d, s.game)
+      s.productMap = require('./portfolio').product(s.brief, d, dest)
+    } else checkSchema(discoverSchema(s.directions, isGame, s.brandFirst), d, 'discover')
     if (!s.brandFirst) {
       const names = new Set(d.postures.map((p) => norm(p.name)))
       const archetypes = new Set(d.postures.map((p) => p.archetype))
@@ -999,12 +1223,46 @@ function accept(s, role, id, d, source, dest, actor, root, archive, helpers) {
   }
 
   if (role === 'research') {
-    checkSchema(
-      researchSchema(s.directions, s.brandFirst, s.referenceStyle, s.distinctBoards, s.distinctMotifs),
-      d,
-      'research',
+    const schema = researchSchema(
+      s.directions,
+      s.brandFirst,
+      s.referenceStyle,
+      s.distinctBoards,
+      s.distinctMotifs,
     )
-    const stats = checkBenchmarkScouting(d.scouting, source)
+    if (s.researchRequest) {
+      const revisit = require('./revisit')
+      const request = revisit.context(s)
+      checkSchema(
+        revisit.schema(commission.researchSchema(schema, s.directions, s.artDirection), request.slots),
+        d,
+        'revised research',
+      )
+      delete s.researchRequest
+      return revisit.materialize(request, d, source, (field, dir) => {
+        accept(s, role, id, field, dir, dest, actor, root, archive, { ...helpers, retake: request.slots })
+        return next(s, 'brand', request.slots)
+      })
+    }
+    const research = s.artDirection ? commission.researchSchema(schema, s.directions, s.artDirection) : schema
+    // Early first-visit studies recorded a page role but no control counts.
+    // Revisiting one author must preserve the other author's original sources.
+    // New sources and new commissions always supply the full comparison.
+    if (
+      helpers.retake &&
+      s.artDirection >= 4 &&
+      s.field?.peerTests?.every((t) => t.arrival && !t.appearance) &&
+      d.peerTests?.every((t, i) => t.sourceId === s.field.peerTests[i]?.sourceId && !t.appearance)
+    ) {
+      const peer = research.properties.peerTests.items
+      peer.required = peer.required.filter((key) => key !== 'appearance')
+    }
+    checkSchema(research, d, 'research')
+    const stats = checkBenchmarkScouting(d.scouting, source, s.artDirection)
+    if (s.artDirection) {
+      commission.validateResearch(d, stats)
+      commission.matchArrival(d, s.discovery, s.referenceMode)
+    }
     s.scoutCounts = stats
     const byId = new Map(d.scouting.map((r) => [r.id, r]))
     const moodIds = new Set()
@@ -1018,11 +1276,12 @@ function accept(s, role, id, d, source, dest, actor, root, archive, helpers) {
         'Cite registered scouted IDs in direction.leadIds',
       )
     }
-    assert(
-      d.directions[0].leadIds[0] !== d.directions[1].leadIds[0],
-      'Assign different primary visual leads to Direction 1 and Direction 2',
-    )
-    if (s.brandFirst) {
+    if (!(s.artDirection >= 3))
+      assert(
+        d.directions[0].leadIds[0] !== d.directions[1].leadIds[0],
+        'Assign different primary visual leads to Direction 1 and Direction 2',
+      )
+    if (s.brandFirst && !s.artDirection) {
       const first = d.directions.map((dir) => dir.leadIds[0])
       assert(
         first.every((k) => byId.get(k).category === 'social') && new Set(first).size === first.length,
@@ -1039,12 +1298,21 @@ function accept(s, role, id, d, source, dest, actor, root, archive, helpers) {
       image: path.join(scoutingDir, r.image),
     }))
     s.field = d
+    if (s.artDirection) {
+      require('./opening-views').archivePhones(d.peerTests, source, dest)
+      commission.subjects(d, dest)
+    }
     if (s.distinctBoards) composition.checkStudies(s)
     if (s.referenceStyle) {
-      s.styleTargets = d.directions.map((dir, i) => require('./reference-style').prepare(s, dir, i, dest))
+      s.styleTargets = d.directions.map((dir, i) =>
+        helpers.retake && !helpers.retake.includes('brand-' + (i + 1))
+          ? s.styleTargets[i]
+          : require('./reference-style').prepare(s, dir, i, dest),
+      )
       require('./reference-style').validateSet(s)
     }
-    buildMoodBoardHtml(s, d.moodBoard, dest)
+    if (s.artDirection) s.portfolioIndex = require('./portfolio').save(s, dest)
+    else buildMoodBoardHtml(s, d.moodBoard, dest)
     write(path.join(dest, 'DOMAIN_INTELLIGENCE.json'), d)
     if (s.brandFirst) return next(s, 'brand', brand.slots(s))
     const targets = Array.from({ length: s.directions }, (_, i) => 'kit-' + (i + 1))
@@ -1052,8 +1320,20 @@ function accept(s, role, id, d, source, dest, actor, root, archive, helpers) {
   }
 
   if (s.brandFirst && role === 'brand') {
-    checkSchema(brand.schema(s.brandReferences.length, s.referenceStyle), d, 'brand')
+    checkSchema(brand.schema(s.brandReferences.length, s.referenceStyle, s.artDirection), d, 'brand')
     s.brands ??= {}
+    if (s.artDirection && s.brands[id] && s.rework?.[id]?.fix) {
+      s.brandChecks ??= {}
+      const old = s.brands[id]
+      s.brandChecks[id] = {
+        request: s.rework[id].fix,
+        before: old.board,
+        ...(s.artDirection >= 2 ? { beforeUses: old.uses, beforeTrials: old.trials } : {}),
+        ...(s.artDirection >= 4 && commission.needsOpening(s.discovery) && !old.artwork?.native
+          ? { beforeSample: path.join(old.editable, 'demo.html') }
+          : {}),
+      }
+    }
     s.brands[id] = brand.archive(s, id, d, source, dest)
     if (s.rework) delete s.rework[id]
     if (!s.pending.length) return next(s, 'curator')
@@ -1063,7 +1343,7 @@ function accept(s, role, id, d, source, dest, actor, root, archive, helpers) {
     checkSchema(brand.packet(s, id, path.join(__dirname, '..')).schema, d, 'curator')
     if (s.referenceStyle) {
       for (const [slot, report] of Object.entries(d.fidelity)) {
-        if (report.verdict !== 'match')
+        if (report.verdict !== 'match' || (s.artDirection && !report.grounded))
           assert(
             d.revisions.some((r) => r.slot === slot),
             'Return the drifting board for revision: ' + slot,
@@ -1072,10 +1352,12 @@ function accept(s, role, id, d, source, dest, actor, root, archive, helpers) {
     }
     if (s.distinctBoards) composition.review(s, d)
     s.curator = d
+    delete s.brandChecks
     if (d.revisions.length) {
       const fixes = Object.fromEntries(d.revisions.map(({ slot, fix }) => [slot, { fix }]))
       assert(Object.keys(fixes).length === d.revisions.length, 'Group fixes by slot')
       if ((s.brandRound || 0) >= s.rounds) {
+        if (s.artDirection) s.blockedOn = 'brand'
         s.blockers = d.revisions.map((r) => r.slot + ' ' + r.fix)
         return next(s, 'blocked', [])
       }
@@ -1084,12 +1366,16 @@ function accept(s, role, id, d, source, dest, actor, root, archive, helpers) {
       return next(s, 'brand', Object.keys(fixes))
     }
     s.brandComparison = brand.gallery(root, s)
-    s.figmaPlan = figmaSync.generatePlan(root, s, 'brand')
+    if (!s.artDirection) s.figmaPlan = figmaSync.generatePlan(root, s, 'brand')
     if (s.manual) return next(s, 'choice-kit', ['select-kit'])
     return selectBrand(s, d.recommended, '', helpers)
   }
   if (role === 'kit') {
-    checkSchema(kitSchema(), d, 'kit')
+    checkSchema(
+      s.artDirection ? productionSchema(role, kitSchema(), s.discovery, s.artDirection) : kitSchema(),
+      d,
+      'kit',
+    )
     const kitSrc = inside(source, d.kitDir)
     const prefix = d.kitDir.replace(/\/+$/, '') + '/'
     const stripPrefix = (p) => (p.startsWith(prefix) ? p.slice(prefix.length) : p)
@@ -1112,6 +1398,17 @@ function accept(s, role, id, d, source, dest, actor, root, archive, helpers) {
     }
 
     const report = read(inside(source, d.kitCheck))
+    if (s.artDirection >= 2) release.kitScope(report, s.discovery.medium, readingOnly(s))
+    else {
+      assert(!report.reading, 'Reading mode requires a new commission')
+      if (report.tokenSummary)
+        assert(report.tokenSummary.colors >= 3, 'This journal requires three color tokens')
+    }
+    if (s.artDirection) {
+      release.engineering(report, kitDest, relEntry, true)
+      if (s.artDirection >= 2) release.presentation(report, require('./design-review').instructions(s))
+      d.credits = artwork.carry(s, kitDest, d.inputs, s.kits?.[id] || s.selectedBrand)
+    }
     assert(
       report?.passed === true && report.blockingCount === 0 && report.kitCanvas === true,
       'Submit a passing kit-canvas-check report',
@@ -1133,10 +1430,11 @@ function accept(s, role, id, d, source, dest, actor, root, archive, helpers) {
       kitReport: report,
     }
     write(path.join(dest, 'CRAFT_KIT.json'), s.kits[id])
+    if (s.artDirection && s.rework) delete s.rework[id]
 
     if (!s.pending.length) {
       if (s.brandFirst) {
-        s.figmaPlan = figmaSync.generatePlan(root, s, 'kit')
+        if (!s.artDirection) s.figmaPlan = figmaSync.generatePlan(root, s, 'kit')
         return selectKit(s, id, s.kitNotes, helpers)
       }
       buildKitComparisonHtml(root, s)
@@ -1150,7 +1448,13 @@ function accept(s, role, id, d, source, dest, actor, root, archive, helpers) {
   }
 
   if (role === 'compose') {
-    checkSchema(composeSchema(isGame), d, 'compose')
+    checkSchema(
+      s.artDirection
+        ? productionSchema(role, composeSchema(isGame), s.discovery, s.artDirection)
+        : composeSchema(isGame),
+      d,
+      'compose',
+    )
     const compSrc = inside(source, d.composeDir)
     const prefix = d.composeDir.replace(/\/+$/, '') + '/'
     const relEntry = d.entry.startsWith(prefix) ? d.entry.slice(prefix.length) : d.entry
@@ -1165,17 +1469,35 @@ function accept(s, role, id, d, source, dest, actor, root, archive, helpers) {
 
     const report = read(inside(source, d.engineeringCheck))
     validateV3Report(report)
+    if (s.artDirection) {
+      release.engineering(report, compDest, relEntry)
+      d.credits = artwork.carry(s, compDest, d.inputs, s.selectedKit)
+      if (s.artDirection >= 2)
+        release.presentation(
+          report,
+          require('./design-review').instructions(s),
+          s.discovery,
+          d.credits,
+          compManifest,
+          s,
+        )
+    }
 
     const screen = archive(d.screen, 'screen.png', true)
     const mobile = archive(d.mobile, 'mobile.png', true)
     const secondary = archive(d.secondary, 'secondary.png', true)
+    const mobileSecondary =
+      s.artDirection >= 2 ? archive(d.mobileSecondary, 'mobile-secondary.png', true) : null
     const cleanPlay = d.cleanPlay ? archive(d.cleanPlay, 'clean-play.png', true) : null
-    const mPng = png(mobile)
-    assert(mPng.width < mPng.height, 'Submit a portrait phone screenshot for Stage 2 mobile')
-    assert(
-      hash(png(screen).data) !== hash(png(secondary).data),
-      'Stage 2 secondary.png must show a visibly changed interactive state',
-    )
+    if (mobileSecondary) release.screenFrames({ screen, secondary, mobile, mobileSecondary })
+    else {
+      const mPng = png(mobile)
+      assert(mPng.width < mPng.height, 'Submit a portrait phone screenshot for Stage 2 mobile')
+      assert(
+        hash(png(screen).data) !== hash(png(secondary).data),
+        'Stage 2 secondary.png must show a visibly changed interactive state',
+      )
+    }
     if (cleanPlay) {
       assert(
         hash(png(screen).data) !== hash(png(cleanPlay).data),
@@ -1187,10 +1509,17 @@ function accept(s, role, id, d, source, dest, actor, root, archive, helpers) {
       ...it,
       screen: archive(it.screen, `iter-${i + 1}.png`, true),
     }))
-    assert(
-      hash(png(archivedIters[0].screen).data) !== hash(png(archivedIters.at(-1).screen).data),
-      'Stage 2 self-iteration must visibly evolve the composition between Round 1 and the final round',
-    )
+    if (s.artDirection) {
+      assert(
+        hash(png(archivedIters.at(-1).screen).data) === hash(png(screen).data),
+        'Include the actual final screen as the last iteration',
+      )
+    }
+    if (archivedIters.length > 1)
+      assert(
+        hash(png(archivedIters[0].screen).data) !== hash(png(archivedIters.at(-1).screen).data),
+        'Stage 2 self-iteration must visibly evolve the composition between Round 1 and the final round',
+      )
 
     const noteVals = Object.values(d.compositionNotes).map(norm)
     assert(
@@ -1205,18 +1534,21 @@ function accept(s, role, id, d, source, dest, actor, root, archive, helpers) {
       screen,
       mobile,
       secondary,
+      ...(mobileSecondary ? { mobileSecondary } : {}),
       ...(cleanPlay ? { cleanPlay } : {}),
       iterations: archivedIters,
       engineeringReport: report,
     }
     s.compose.specFile = buildSpecHtml(s, dest)
     write(path.join(dest, 'KEY_SCREEN.json'), s.compose)
+    if (s.artDirection && s.rework) delete s.rework.compose
     buildCraftBoard(root, s)
     return next(s, 'critic')
   }
 
   if (role === 'critic') {
-    checkSchema(criticSchema(), d, 'critic')
+    checkSchema(criticSchema(s.artDirection), d, 'critic')
+    if (s.artDirection >= 3) require('./task-comparison').check(role, s.field.peerTests, d)
     if (d.leagueParity === 'below-references' || d.kitFidelity === 'drifted') {
       assert(
         d.decision === 'revise',
@@ -1225,35 +1557,38 @@ function accept(s, role, id, d, source, dest, actor, root, archive, helpers) {
     }
     if (d.decision === 'revise') {
       assert(d.artDirectionFix.trim(), 'Provide a concrete artDirectionFix when revising Stage 2')
-    }
+    } else assert(!d.repairStage, 'Use repairStage only when requesting a revision')
     s.criticReview = d
     write(path.join(dest, 'CRAFT_CRITIC.json'), d)
 
     if (d.decision === 'revise') {
+      const stage = d.repairStage || 'compose'
       if (s.round >= s.rounds) {
         s.stage = 'blocked'
         s.pending = []
-        s.blockers = ['compose: visual craft revision budget exhausted']
+        if (s.artDirection) s.blockedOn = stage
+        s.blockers = [s.artDirection ? d.artDirectionFix : 'compose: visual craft revision budget exhausted']
         return
       }
       s.round++
-      s.rework ??= {}
-      s.rework.compose = {
-        digest: s.compose.composeDigest,
-        fix: d.artDirectionFix.trim(),
-      }
-      return next(s, 'compose')
+      return queueScreenRepair(s, stage, d.artDirectionFix.trim(), next)
     }
 
     buildScreenReviewHtml(root, s)
-    s.figmaPlan = figmaSync.generatePlan(root, s, 'compose')
-    if (s.manual) {
+    if (!s.artDirection) s.figmaPlan = figmaSync.generatePlan(root, s, 'compose')
+    if (s.manual && (!s.artDirection || s.screenApproval)) {
       return next(s, 'choice-screen', ['select-screen'])
     }
     return approveScreen(s, helpers)
   }
 
   if (role === 'build') {
+    if (s.artDirection) {
+      checkSchema(productionSchema(role, null, s.discovery, s.artDirection), d, role)
+      s.build = release.build(s, d, source, dest)
+      s.reviews = {}
+      return next(s, 'review', ['art', 'technical'])
+    }
     checkSchema(buildSchema(), d, 'build')
     const srcDir = inside(source, d.source)
     inside(srcDir, d.entry)
@@ -1277,15 +1612,28 @@ function accept(s, role, id, d, source, dest, actor, root, archive, helpers) {
   }
 
   if (role === 'art' || role === 'technical') {
-    checkSchema(reviewSchema(), d, role)
+    checkSchema(
+      s.artDirection ? productionSchema(role, null, s.discovery, s.artDirection) : reviewSchema(),
+      d,
+      role,
+    )
+    if (s.artDirection >= 3) require('./task-comparison').check(role, s.field.peerTests, d)
+    if (s.artDirection) release.review(s, d)
     s.reviews[role] = d
     write(path.join(dest, `${role.toUpperCase()}_REVIEW.json`), d)
     if (!s.pending.length) {
+      const blocked = Object.entries(s.reviews).filter(([, v]) => v.verdict === 'blocked')
+      if (blocked.length) {
+        s.blockedOn = 'release'
+        s.blockers = blocked.map(([k, v]) => k + ': ' + v.fixes.join(', '))
+        return next(s, 'blocked', [])
+      }
       const failed = ['art', 'technical'].filter((k) => s.reviews[k]?.verdict === 'revise')
       if (failed.length) {
         if (s.round >= s.rounds) {
           s.stage = 'blocked'
           s.pending = []
+          if (s.artDirection) s.blockedOn = 'build'
           s.blockers = failed.map((k) => `${k}: ${s.reviews[k].fixes.join('; ')}`)
           return
         }
@@ -1293,6 +1641,7 @@ function accept(s, role, id, d, source, dest, actor, root, archive, helpers) {
         return next(s, 'build')
       }
       s.best = {
+        ...(s.artDirection ? { coverage: s.build.coverage.index, run: s.build.run } : {}),
         source: s.build.source,
         entry: s.build.entry,
         limitations: s.build.limitations,
@@ -1315,6 +1664,17 @@ function accept(s, role, id, d, source, dest, actor, root, archive, helpers) {
 function selectBrand(s, slot, notes, helpers) {
   assert(s.brands[slot], 'Choose a displayed brand')
   s.selectedBrand = s.brands[slot]
+  // Only the demonstrated journey can differ between directions. Retain the
+  // original plan across reselection, including every other transactional goal.
+  const mode = s.curator?.fidelity?.[slot]?.journeyMode
+  if (s.artDirection >= 2 && !s.game && mode) {
+    const index = s.selectedBrand.interaction.flowIndex
+    s.plannedModes ??= s.discovery.journeys.map((j) => j.mode || 'action')
+    s.discovery = {
+      ...s.discovery,
+      journeys: s.discovery.journeys.map((j, i) => ({ ...j, mode: i === index ? mode : s.plannedModes[i] })),
+    }
+  }
   s.selectedKitId = slot.replace('brand-', 'kit-')
   s.kitNotes = String(notes || '').trim()
   return helpers.next(s, 'kit', [s.selectedKitId])
@@ -1333,22 +1693,96 @@ function approveScreen(s, helpers) {
   s.selected = s.compose
   s.selectedId = s.selectedKitId
   if (s.scope === 'design') return helpers.next(s, 'design-ready', [])
+  if (s.artDirection) s.round = 0
   return helpers.next(s, 'build')
 }
 
+function queueScreenRepair(s, stage, fix, next) {
+  s.rework ??= {}
+  if (stage === 'kit') {
+    s.rework[s.selectedKitId] = { digest: s.selectedKit.kitDigest, fix }
+    // Keep the previous screen available for a focused retest after the kit.
+    // The chosen brand and the user's steering stay attached to this slot.
+    if (s.artDirection >= 2) s.rework.compose = { fix }
+    return next(s, 'kit', [s.selectedKitId])
+  }
+  s.rework.compose = { digest: s.compose.composeDigest, fix }
+  return next(s, 'compose')
+}
+
+// A new remedy allows one targeted attempt after the automatic budget runs out.
+// Retain the actual findings. A retry never selects or approves a direction.
+function retry(s, reason, mode, next) {
+  const stage = s.blockedOn
+  assert(
+    typeof reason === 'string' && reason.trim() && (!mode || (stage === 'release' && mode === '--rebuild')),
+    'Use retry RUN "what changed" after resolving the blocker. Only a blocked release accepts --rebuild.',
+  )
+  const note = reason.trim()
+  s.resumeNote = note
+  s.resumeTarget = stage
+  delete s.blockedOn
+  delete s.blockers
+  if (stage === 'brand') {
+    const fixes = s.curator.revisions
+    s.rework ??= {}
+    for (const { slot, fix } of fixes) s.rework[slot] = { fix: fix + '\n' + note }
+    return next(
+      s,
+      'brand',
+      fixes.map((r) => r.slot),
+    )
+  }
+  if (stage === 'compose' || (s.artDirection >= 2 && stage === 'kit'))
+    return queueScreenRepair(s, stage, s.criticReview.artDirectionFix + '\n' + note, next)
+  assert(stage === 'build' || stage === 'release', 'Unknown repair stage')
+  if (
+    stage === 'build' ||
+    mode === '--rebuild' ||
+    Object.values(s.reviews).some((v) => v.verdict === 'revise')
+  )
+    return next(s, 'build')
+  s.reviews = {}
+  return next(s, 'review', ['art', 'technical'])
+}
+
 function handleGate(root, s, id, arg, feedback, helpers) {
+  function remember(key) {
+    if (!(s.artDirection >= 2)) return
+    const record = (s.designNotes ??= {})
+    const items = (record[key] ??= [])
+    if (items.at(-1) !== feedback.trim()) items.push(feedback.trim())
+  }
+  const refocus = s.artDirection && id === 'revise' && helpers.mode === '--research'
+  if (s.artDirection && id === 'revise' && helpers.mode)
+    assert(
+      refocus && (s.stage === 'choice-kit' || String(arg).toLowerCase() === 'brand'),
+      'Use --research for brand changes',
+    )
+  const redraw = (slots) => {
+    s.brandRound = 0
+    if (refocus) {
+      s.researchRequest = { slots, feedback: feedback.trim() }
+      return helpers.next(s, 'research')
+    }
+    return helpers.next(s, 'brand', slots)
+  }
   if (s.brandFirst && s.stage === 'choice-kit') {
     const key = String(arg || '')
       .trim()
       .toUpperCase()
     const slot = key === 'AUTO' ? s.curator.recommended : s.brandComparison.map[key]
+    if (s.artDirection) {
+      assert(key !== 'AUTO', 'Wait for the user to select a displayed direction')
+      assert(slot || (id === 'revise' && key === 'ALL'), 'Choose a displayed brand label')
+    }
     if (id === 'revise') {
       assert(feedback?.trim() && (slot || key === 'ALL'), 'Specify a displayed label or all and feedback')
       const targets = key === 'ALL' ? brand.slots(s) : [slot]
+      for (const target of targets) remember(target)
       s.rework ??= {}
       for (const target of targets) s.rework[target] = { fix: feedback.trim() }
-      s.brandRound = 0
-      return helpers.next(s, 'brand', targets)
+      return redraw(targets)
     }
     s.explicitKitChoice = key
     return selectBrand(s, slot, feedback, helpers)
@@ -1390,6 +1824,7 @@ function handleGate(root, s, id, arg, feedback, helpers) {
     assert(s.compose, 'Stage 2 composition not ready')
     if (id === 'revise') {
       assert(typeof feedback === 'string' && feedback.trim(), 'Supply Stage 2 feedback before revising')
+      if (s.brandFirst) remember(s.selectedKitId.replace('kit-', 'brand-'))
       if (s.brandFirst && String(arg).toLowerCase() === 'brand') {
         const slot = s.selectedKitId.replace('kit-', 'brand-')
         s.rework = { [slot]: { fix: feedback.trim() } }
@@ -1397,27 +1832,36 @@ function handleGate(root, s, id, arg, feedback, helpers) {
         delete s.compose
         delete s.screenComparison
         delete s.selectedKit
-        return helpers.next(s, 'brand', [slot])
+        if (s.artDirection) {
+          if (s.plannedModes) {
+            s.discovery.journeys = s.discovery.journeys.map((j, i) => ({ ...j, mode: s.plannedModes[i] }))
+            delete s.plannedModes
+          }
+          delete s.selectedBrand
+          delete s.explicitKitChoice
+          delete s.criticReview
+          delete s.kits
+          delete s.craftBoard
+          delete s.figmaPlan
+        }
+        return redraw([slot])
       }
       if (
         String(arg || '')
           .trim()
           .toLowerCase() === 'kit'
       ) {
-        s.rework ??= {}
-        s.rework[s.selectedKitId] = {
-          digest: s.selectedKit.kitDigest,
-          fix: feedback.trim(),
-        }
-        return helpers.next(s, 'kit', [s.selectedKitId])
+        return queueScreenRepair(s, 'kit', feedback.trim(), helpers.next)
       }
-      s.rework ??= {}
-      s.rework.compose = {
-        digest: s.compose.composeDigest,
-        fix: feedback.trim(),
-      }
-      return helpers.next(s, 'compose')
+      return queueScreenRepair(s, 'compose', feedback.trim(), helpers.next)
     }
+    if (s.artDirection)
+      assert(
+        String(arg || '')
+          .trim()
+          .toLowerCase() === 'approve',
+        'Use approve after an explicit screen choice',
+      )
     s.explicitScreenChoice = String(arg || 'approve').trim()
     return approveScreen(s, helpers)
   }
@@ -1437,11 +1881,12 @@ function exportBoards(s, dest) {
   const copy = (src, name) => fs.copyFileSync(src, path.join(dest, name), fs.constants.COPYFILE_EXCL)
   if (s.selectedBrand) {
     copy(s.selectedBrand.board, 'brand-board.png')
+    if (s.selectedBrand.uses) copy(s.selectedBrand.uses, 'applications.png')
     snapshot(s.selectedBrand.editable, path.join(dest, 'identity'))
   }
   copy(s.selectedKit.desktop, 'kit-desktop.png')
   copy(s.selectedKit.mobile, 'kit-mobile.png')
-  for (const key of ['screen', 'mobile', 'secondary', 'cleanPlay']) {
+  for (const key of ['screen', 'mobile', 'secondary', 'mobileSecondary', 'cleanPlay']) {
     if (s.compose[key]) copy(s.compose[key], key + '.png')
   }
   snapshot(s.selectedKit.kitDir, path.join(dest, 'kit'))
@@ -1463,6 +1908,8 @@ function exportBoards(s, dest) {
 }
 
 module.exports = {
+  checkCommission,
+  retry,
   packet,
   accept,
   handleGate,

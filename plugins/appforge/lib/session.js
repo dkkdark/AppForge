@@ -65,7 +65,7 @@ function start(root, brief, options = {}, coordinated = false) {
     preview = prescribed ? 'quick' : 'staged',
     directions = 2,
     rounds = 2,
-    manual = scope === 'product' || (scope === 'design' && !!game),
+    manual = scope === 'product' || (scope === 'design' && (!!game || preview === 'staged')),
     fixedMark = false,
     resources = [],
   } = options
@@ -113,20 +113,46 @@ function start(root, brief, options = {}, coordinated = false) {
       ),
       'Provide each explicit assignment or use independent synthesis',
     )
-  const brandReferences = preview === 'staged' && scope !== 'edit' ? require('./brand-board').references(options.brandReferences) : []
+  const stagedMode = scope !== 'edit' && preview === 'staged'
+  const brandReferences = stagedMode ? require('./brand-board').references(options.brandReferences) : []
+  assert(stagedMode || !options.productMedia, 'Use productMedia in a staged commission')
+  const productMedia = require('./material').prepare(options.productMedia)
   const referenceMode = options.referenceMode ?? 'inspiration'
-  if (preview === 'staged' && scope !== 'edit') assert(['identity','inspiration','structure'].includes(referenceMode),'Use referenceMode inspiration, identity or structure')
+  let markSource
+  if (stagedMode) {
+    assert(['identity','inspiration','structure'].includes(referenceMode),'Use referenceMode inspiration, identity or structure')
+    assert(manual, 'Staged boards require the user to select a direction')
+    if (options.markFile) {
+      markSource = fs.realpathSync(options.markFile)
+      const st = fs.statSync(markSource)
+      assert(st.isFile() && st.size > 24 && st.size <= 64 * 1024 * 1024 &&
+        /\.(?:svg|ai|eps|pdf|fig|sketch|afdesign|png|jpe?g|webp)$/i.test(markSource),
+        'Use the supplied mark file in a supported image or design format')
+    }
+    assert(options.screenApproval === undefined || typeof options.screenApproval === 'boolean', 'screenApproval must be boolean')
+    if (game && options.dimensions !== undefined) {
+      assert([2,3].includes(options.dimensions),'Use dimensions 2 or 3 for a game')
+      game.dimensions = options.dimensions
+    }
+    if (options.levelCount !== undefined) {
+      assert(game && Number.isSafeInteger(options.levelCount) && options.levelCount > 0, 'Use a positive levelCount for a game')
+      game.levelCount = options.levelCount
+    }
+  }
   fs.mkdirSync(root)
   const fast = scope !== 'edit' && preview === 'fast'
   const studioMode = scope !== 'edit' && preview === 'studio'
-  const stagedMode = scope !== 'edit' && preview === 'staged'
   if (game && !fast && !studioMode && !stagedMode && scope !== 'edit') game.structural = true
   const s = {
     protocol: stagedMode ? 'appforge/3' : studioMode ? 'appforge/2' : 'appforge/1',
-    ...(stagedMode ? { scouting: true, studioV3: true, brandFirst: true, referenceStyle: true, distinctBoards: true, distinctMotifs: true, referenceMode, brandReferences } : studioMode ? { scouting: true, studioV2: true } : coordinated && !game && (scope!=='edit'||expand) ? {scouting:true,trace:true} : {}),
+    ...(stagedMode ? {
+      scouting: true, studioV3: true, brandFirst: true, referenceStyle: true,
+      distinctBoards: true, distinctMotifs: true, referenceMode, brandReferences,
+      artDirection: 4, screenApproval: options.screenApproval === true,
+    } : studioMode ? { scouting: true, studioV2: true } : coordinated && !game && (scope!=='edit'||expand) ? {scouting:true,trace:true} : {}),
     owner: 'invoking session',
     studio: true,
-    ...(scope !== 'edit' ? { preview } : {}),
+    ...(scope !== 'edit' ? { preview } : {editingReview: true}),
     editablePreviews: scope !== 'edit',
     editorial: fast || studioMode || stagedMode ? false : scope !== 'edit' || expand,
     ...(expand ? { expand: true } : {}),
@@ -144,7 +170,7 @@ function start(root, brief, options = {}, coordinated = false) {
       ...(!game ? { wholeProduct: true, measuredSystem: true } : {}),
     } : {}),
     lockedRules: options.lockedRules || {},
-    fixedMark: fixedMark === true,
+    fixedMark: fixedMark === true || Boolean(markSource),
     brief,
     game,
     scope,
@@ -161,6 +187,29 @@ function start(root, brief, options = {}, coordinated = false) {
     history: [],
     makers: {},
   }
+  if (markSource || brandReferences.length || productMedia.length) {
+    // Chat attachments may move between the presentation and a later revision.
+    // Keep an ordered private copy, never a dependency on the Downloads folder.
+    const folder = path.join(fs.realpathSync(root), 'supplied')
+    fs.mkdirSync(folder)
+    const capture = (source, name) => {
+      const file = path.join(folder, name + path.extname(source))
+      fs.copyFileSync(source, file, fs.constants.COPYFILE_EXCL)
+      return file
+    }
+    if (markSource) {
+      const file = capture(markSource, 'mark')
+      s.brandMark = { file, digest: hash(fs.readFileSync(file)) }
+    }
+    if (brandReferences.length)
+      s.brandReferences = brandReferences.map((file, i) => capture(file, 'reference-' + (i + 1)))
+    if (productMedia.length)
+      s.productMedia = productMedia.map((row) => {
+        const file = capture(row.file, row.id)
+        return { ...row, file, digest: hash(fs.readFileSync(file)) }
+      })
+    s.suppliedDigest = digest(folder)
+  }
   if (coordinated) workflow.initialize(root,s)
   write(path.join(root, 'session.json'), s)
   return status(s)
@@ -169,6 +218,8 @@ function load(root) {
   const s = read(path.join(root, 'session.json'))
   assert(['appforge/1', 'appforge/2', 'appforge/3'].includes(s.protocol), 'Unsupported run')
   workflow.check(root,s)
+  if (s.suppliedDigest)
+    assert(digest(inside(root, 'supplied')) === s.suppliedDigest, 'Supplied design materials changed')
   let prev = ''
   for (const e of s.log) {
     assert(
@@ -182,6 +233,9 @@ function load(root) {
   return s
 }
 function status(s) {
+  const round = s.artDirection &&
+    (['brand', 'curator', 'choice-kit'].includes(s.stage) || s.blockedOn === 'brand')
+      ? s.brandRound || 0 : s.round
   const showDecisions =
     ['choice', 'design-ready', 'complete'].includes(s.stage) ||
     (s.expand && s.stage === 'plan')
@@ -189,10 +243,14 @@ function status(s) {
     ...(s.workflow ? {portfolio:s.portfolioIndex,scouting:s.scoutCounts,assigned:Object.keys(s.workflow.assignments).filter(id=>s.workflow.assignments[id].actor)} : {}),
     stage: s.stage,
     pending: s.pending,
-    round: s.round,
+    round,
     best: s.best?.source,
     blockers: s.blockers,
-    remaining: s.rounds - s.round,
+    ...(s.blockedOn ? {
+      blockedOn: s.blockedOn,
+      retry: 'retry RUN "what changed"' + (s.blockedOn === 'release' ? ' [--rebuild]' : ''),
+    } : {}),
+    remaining: s.rounds - round,
     ...(s.craftLoop ? { designRepairs: s.preChoiceRetries,
       designRepairsLeft: s.rounds - s.preChoiceRetries } : {}),
     ...(s.standard && s.editor?.transfers && showDecisions
@@ -207,16 +265,19 @@ function status(s) {
     ...(isStudioV2(s) && s.comparison && showDecisions
       ? { comparison: s.comparison }
       : {}),
-    ...(s.brandFirst && s.brandComparison && !['brand', 'curator'].includes(s.stage)
+    ...(s.artDirection && s.productMap ? { productMap: s.productMap } : {}),
+    ...(s.artDirection && s.build?.coverage && ['review','complete'].includes(s.stage)
+      ? { coverage: s.build.coverage.index } : {}),
+    ...(s.brandFirst && s.brandComparison && (s.artDirection ? s.stage === 'choice-kit' : !['brand', 'curator'].includes(s.stage))
       ? { brandComparison: s.brandComparison } : {}),
     ...(s.brandFirst && s.portfolioIndex ? { portfolioIndex: s.portfolioIndex } : {}),
     ...(isStudioV3(s) && s.kitComparison && ['choice-kit', 'compose', 'critic', 'choice-screen', 'design-ready', 'build', 'review', 'complete'].includes(s.stage)
       ? { kitComparison: s.kitComparison }
       : {}),
-    ...(isStudioV3(s) && s.screenComparison && ['choice-screen', 'design-ready', 'build', 'review', 'complete'].includes(s.stage)
+    ...(isStudioV3(s) && s.screenComparison && (s.artDirection ? s.stage === 'choice-screen' : ['choice-screen', 'design-ready', 'build', 'review', 'complete'].includes(s.stage))
       ? { screenComparison: s.screenComparison }
       : {}),
-    ...(isStudioV3(s) && s.figmaPlan && (['choice-kit', 'choice-screen'].includes(s.stage) || (s.brandFirst && s.stage === 'compose' && s.figmaPlan.stage === 'kit'))
+    ...(isStudioV3(s) && !s.artDirection && s.figmaPlan && (['choice-kit', 'choice-screen'].includes(s.stage) || (s.brandFirst && s.stage === 'compose' && s.figmaPlan.stage === 'kit'))
       ? { figmaPlan: s.figmaPlan }
       : {}),
     ...(isStudioV3(s) && s.figma ? { figma: s.figma } : {}),
@@ -249,6 +310,10 @@ function packPending(root, folder) {
   )
   if(s.workflow){
     workflow.packed(s,out)
+    if (s.artDirection) for (const id of s.pending) {
+      const prior = workflow.previousAgent(s,id)
+      if (prior) packets[id].resumeAgent = prior
+    }
     write(path.join(root,'session.json'),s)
   }
   return packets
@@ -262,6 +327,43 @@ function assign(root,id,actor,reason) {
     write(path.join(root,'session.json'),s)
     return result
   } finally { fs.rmdirSync(lock) }
+}
+// Real photographs often arrive after the visual choice. Keep the approved
+// study intact and add new, private originals for the next assignment.
+function addMedia(root, rows) {
+  const lock=path.join(root,'.writing')
+  fs.mkdirSync(lock)
+  const created=[]
+  try {
+    const s=load(root)
+    assert(s.artDirection>=2 && !['complete','design-ready'].includes(s.stage),
+      'Add photographs during an active commission')
+    assert(!Object.keys(s.workflow?.assignments || {}).length,
+      'Keep issued packets fixed. Add incoming media between assignments')
+    const items=require('./material').prepare(rows)
+    assert(items.length,'Supply at least one new photograph')
+    const folder=path.join(fs.realpathSync(root),'supplied')
+    if(!fs.existsSync(folder))fs.mkdirSync(folder)
+    s.productMedia ||= []
+    const result=[]
+    for (const row of items) {
+      const id='photo-'+(s.productMedia.length+1)
+      const file=path.join(folder,id+path.extname(row.file))
+      fs.copyFileSync(row.file,file,fs.constants.COPYFILE_EXCL)
+      created.push(file)
+      const fingerprint=hash(fs.readFileSync(file))
+      assert(!s.productMedia.some(p=>p.digest===fingerprint),'Supply a new photograph with its original permissions')
+      s.productMedia.push({...row,id,file,digest:fingerprint})
+      result.push(id)
+    }
+    s.suppliedDigest=digest(folder)
+    workflow.syncState(s)
+    write(path.join(root,'session.json'),s)
+    return {added:result,stage:s.stage}
+  } catch(error) {
+    for(const file of created)fs.rmSync(file,{force:true})
+    throw error
+  } finally {fs.rmdirSync(lock)}
 }
 const archetypeBlueprints = {
   'monumental-poster':
@@ -579,6 +681,9 @@ function fastPacket(root, id, s) {
 function packet(root,id,s=load(root)){
   const result=basePacket(root,id,s)
   if (isStudioV2(s) || isStudioV3(s)) return result
+  if (id && s.editingReview && ['plan','build','edit','experience','art','review'].includes(result.role)){
+    result.instructions+=' For a visual edit read skills/appforge/review.md. Start with the actual design, preserve user content and keep the edit local. Test the changed and adjacent states at working size and on a phone. Remove any invented gesture together with its arrow, underline, inspection prompt or tutorial. Keep necessary controls and keyboard focus. For trusted local HTML run visual-review before and after the edit. Do not copy review notes into the work. No generated images.'
+  }
   return id ? screenEvidence.guide(s,result,id) : result
 }
 function basePacket(root, id, s) {
@@ -3324,12 +3429,15 @@ function submit(root, id, file, actor, mode) {
       )
     assert(
       s.pending.includes(id) ||
+        (id === 'retry' && s.artDirection && s.stage === 'blocked' && s.blockedOn) ||
         id === 'explore' ||
         (id === 'select' && isStudioV3(s) && ['choice-kit', 'choice-screen'].includes(s.stage)) ||
         (id === 'revise' && ['choice', 'choice-kit', 'choice-screen'].includes(s.stage)),
       'Unexpected submission',
     )
-    if (id === 'explore') {
+    if (id === 'retry') {
+      studioV3.retry(s, file, actor, next)
+    } else if (id === 'explore') {
       assert(
         ['craft', 'plan'].includes(s.stage) &&
           s.selected &&
@@ -3344,7 +3452,7 @@ function submit(root, id, file, actor, mode) {
       begin(s, s.directions + s.round)
     } else if (id === 'select' || id === 'revise') {
       if (isStudioV3(s)) {
-        studioV3.handleGate(root, s, id, file, actor, { next })
+        studioV3.handleGate(root, s, id, file, actor, { next, mode })
       } else if (isStudioV2(s)) {
         assert(s.stage === 'choice' && s.ballot, 'Studio choice not ready')
         if (id === 'revise') {
@@ -3484,6 +3592,7 @@ function submit(root, id, file, actor, mode) {
           !s.log.some(
             (e) =>
               e.actor === actor &&
+              !workflow.canContinue(s,id,e) &&
               !(
                 (['identity', 'author', 'maker'].includes(role) &&
                   ['aesthetic', 'identity', 'maker'].includes(e.role) &&
@@ -3562,4 +3671,4 @@ function recordFigma(root, fileKey, url, stage, nodeId) {
     fs.rmdirSync(lock)
   }
 }
-module.exports = { start, load, packet, submit, status, pack, assign, figmaPlan, recordFigma }
+module.exports = { start, load, packet, submit, status, pack, assign, addMedia, figmaPlan, recordFigma }
