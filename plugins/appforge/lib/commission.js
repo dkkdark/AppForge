@@ -1,4 +1,5 @@
-// Frozen before any visual choices. Every planned destination must have a runtime witness.
+// Discovery preserves the brief. Research can append verified needs before design.
+// Every accepted destination then requires runtime evidence.
 const path = require('node:path')
 const fs = require('node:fs')
 const { PNG } = require('pngjs')
@@ -143,18 +144,24 @@ function workKey(url) {
   return u.hostname.replace(/^www\./, '') + u.pathname.replace(/\/+$/, '') + u.search
 }
 
-function researchSchema(base, directions, edition = 1) {
+function researchSchema(base, directions, edition = 1, game = false) {
+  const shape = edition >= 5 && discoverySchema(game, edition).properties
+  const phrase = { ...text, maxLength: 260 }
   const style = base.properties.directions.items.properties.style
   const p = base.properties
-  const row = record({
-    ...p.scouting.items.properties,
-    observation: text,
-    transfer: text,
-    avoid: text,
-    sector: text,
-    title: text,
-    creator: text,
-  })
+  const row = record(
+    {
+      ...p.scouting.items.properties,
+      observation: text,
+      transfer: text,
+      avoid: text,
+      sector: text,
+      title: text,
+      creator: text,
+      ...(shape && { targets: list(id, 1) }),
+    },
+    ['targets'],
+  )
   const project = p.directions.items.properties
   const adapted = record({
     ...style.properties,
@@ -172,6 +179,11 @@ function researchSchema(base, directions, edition = 1) {
     },
   })
   return record({
+    ...(shape
+      ? {
+          extension: record({ journeys: list(shape.journeys.items), inventory: list(shape.inventory.items) }),
+        }
+      : {}),
     scouting: { ...list(row, 6), maxItems: Math.max(10, 4 + directions) },
     ...(edition >= 3
       ? {
@@ -180,6 +192,19 @@ function researchSchema(base, directions, edition = 1) {
               record(
                 {
                   sourceId: text,
+                  ...(shape
+                    ? {
+                        inside: record({
+                          url: text,
+                          image: text,
+                          action: phrase,
+                          observed: phrase,
+                          carry: phrase,
+                          leave: phrase,
+                          targets: list(id, 1),
+                        }),
+                      }
+                    : {}),
                   cue: { ...text, maxLength: 96 },
                   ...(edition >= 4
                     ? {
@@ -206,6 +231,7 @@ function researchSchema(base, directions, edition = 1) {
       : {}),
     moodBoard: { ...list(record({ id: text, craftDnaSummary: text }), 3), maxItems: 5 },
     signal: record({
+      ...(shape ? { trial: record({ sourceId: text, screen: id, change: phrase }) } : {}),
       kind: { enum: ['current', 'forecast', 'aesthetic'] },
       sources: { ...list(text, 2), maxItems: 4 },
       observation: text,
@@ -387,6 +413,58 @@ function validateResearch(d, stats, now = Date.now()) {
   }
 }
 
+// Append, never substitute, so an observed convenience cannot displace a required
+// route or renumber a flowIndex. A targeted visual restudy uses the accepted map.
+function afterResearch(discovery, field, game, restudy = false) {
+  if (!field.extension) return discovery
+  const { journeys, inventory } = field.extension
+  const plan = restudy
+    ? discovery
+    : discover(
+        {
+          ...discovery,
+          journeys: [...discovery.journeys, ...journeys],
+          inventory: [...discovery.inventory, ...inventory],
+        },
+        game,
+      )
+  const screens = new Set(plan.inventory.map((v) => v.id))
+  const covered = new Set()
+  const trace = (sourceId, targets) => {
+    for (const target of targets) {
+      assert(screens.has(target), 'Unknown destination from ' + sourceId + ': ' + target)
+      covered.add(target)
+    }
+  }
+  for (const row of field.scouting) {
+    if (!row.targets) continue
+    assert(row.category === 'direct', 'Use product evidence for destinations: ' + row.id)
+    trace(row.id, row.targets)
+  }
+  for (const { sourceId, inside } of field.peerTests) {
+    const url = new URL(inside.url)
+    assert(
+      /^https?:$/.test(url.protocol) && !url.username && !url.password,
+      'Use a public source for the inside view of ' + sourceId,
+    )
+    distinct(
+      [inside.action, inside.observed, inside.carry, inside.leave],
+      'Distinguish evidence, transfer and exclusions for ' + sourceId,
+    )
+    trace(sourceId, inside.targets)
+  }
+  for (const item of inventory)
+    assert(covered.has(item.id), 'Tie the new destination to an observed product need: ' + item.id)
+  const trial = field.signal.trial
+  assert(screens.has(trial.screen), 'Try the visual idea on an actual destination')
+  assert(
+    field.signal.sources.includes(trial.sourceId) &&
+      field.scouting.some((r) => r.id === trial.sourceId && r.category === 'social'),
+    'Choose a credited creator post from the signal for the trial',
+  )
+  return plan
+}
+
 // Preserve the visible task comparison separately from each artist's subject.
 // Both authors may study the same proven convention or the same product.
 function subjects(field, dir) {
@@ -444,4 +522,5 @@ module.exports = {
   validateResearch,
   subjects,
   workKey,
+  afterResearch,
 }

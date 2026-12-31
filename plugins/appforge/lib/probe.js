@@ -3,6 +3,12 @@ const {hash,read,write,assert,inside,files}=require('./files')
 const path=require('node:path'),fs=require('node:fs')
 const mime={'.html':'text/html; charset=utf-8','.css':'text/css','.js':'text/javascript','.mjs':'text/javascript','.json':'application/json','.png':'image/png','.svg':'image/svg+xml','.webp':'image/webp','.jpg':'image/jpeg','.jpeg':'image/jpeg','.avif':'image/avif','.woff2':'font/woff2','.woff':'font/woff','.ttf':'font/ttf','.otf':'font/otf','.mp3':'audio/mpeg','.wav':'audio/wav','.wasm':'application/wasm'}
 const origin='https://product.invalid/'
+// Recheck the same measured transition when reading a saved proof.
+function continuous(frames,reduced){
+ if(!Array.isArray(frames)||frames.length!==16||!frames.every((v,i)=>Array.isArray(v)&&v.length===2&&v.every(Number.isFinite)&&(!i||v[0]>=frames[i-1][0])))return false
+ const jumps=frames.slice(1).map((v,i)=>Math.abs(v[1]-frames[i][1])),total=jumps.reduce((a,b)=>a+b,0)
+ return reduced?total<0.01:total>=0.01&&Math.max(...jumps)/total<0.85
+}
 function binary(){
  const candidates=process.env.APPFORGE_CHROME ? [process.env.APPFORGE_CHROME] : [
   '/Applications/Google Chrome.app/Contents/MacOS/Google Chrome','/Applications/Chromium.app/Contents/MacOS/Chromium',
@@ -21,11 +27,13 @@ function observe(){
  const elements=[...document.querySelectorAll('body *')].filter(e=>e.getClientRects().length)
  const boxes=elements.filter(e=>e.matches('main,nav,header,section,figure,article,img,h1,h2,h3,p,button,a,input,select,output,canvas,svg,table,[role],[data-observe]')).slice(0,160).map(e=>{
   const r=e.getBoundingClientRect(),s=getComputedStyle(e)
+  // Screen-reader status text and off-focus skip links are clipped on purpose.
+  const srOnly=r.width<=1&&r.height<=1&&['absolute','fixed'].includes(s.position)&&(s.clipPath==='inset(50%)'||s.clip==='rect(0px, 0px, 0px, 0px)')
   return {tag:e.localName,role:e.getAttribute('role'),rect:[r.x,r.y,r.width,r.height].map(Math.round),
   hidden:s.visibility!=='visible'||s.opacity==='0'||!!(document.querySelector('dialog:modal')&&!e.closest('dialog:modal')),
   headingColors:e.matches('h1,h2')?new Set([e,...e.querySelectorAll('*')].filter(n=>n.getClientRects().length&&Array.from(n.childNodes).some(t=>t.nodeType===3&&t.textContent.trim())).map(n=>getComputedStyle(n).color)).size:undefined,
   css:Object.fromEntries('fontFamily fontSize fontWeight fontStyle textTransform letterSpacing lineHeight color backgroundColor borderRadius display gap padding transitionTimingFunction transitionDuration animationDuration transform'.split(' ').map(k=>[k,s[k]])),
-  clipped:e.scrollWidth>e.clientWidth+2&&['hidden','clip'].includes(s.overflowX)&&s.textOverflow!=='ellipsis',
+  clipped:!srOnly&&e.scrollWidth>e.clientWidth+2&&['hidden','clip'].includes(s.overflowX)&&s.textOverflow!=='ellipsis',
   focus:document.activeElement===e}
  })
  return {boxes,elements:elements.length,overflow:document.documentElement.scrollWidth>innerWidth+1,fonts:document.fonts.status,
@@ -127,11 +135,10 @@ async function run(source,plan,out,{browser,remote=false}={}){
        for(let i=0;i<16;i++){
         await new Promise(requestAnimationFrame)
         const r=e.getBoundingClientRect()
-        samples.push([performance.now(),key==='opacity'?Number(getComputedStyle(e).opacity):r[key]])
+        samples.push([performance.now(),key==='opacity'?Number(getComputedStyle(e).opacity):key==='scrollLeft'?e.scrollLeft:r[key]])
        }return samples
       },step.motion.property||'x')
-      const jumps=row.frames.slice(1).map((v,i)=>Math.abs(v[1]-row.frames[i][1])),total=jumps.reduce((a,b)=>a+b,0)
-      assert(reduced?total<0.01:total>0&&Math.max(...jumps)/total<0.85,'Motion continuity or reduced-motion failure')
+      assert(continuous(row.frames,reduced),'Motion continuity or reduced-motion failure')
      }
      if(step.waitMs)await page.waitForTimeout(Math.min(5000,step.waitMs))
      row.visibleAssertions=[]
@@ -179,4 +186,4 @@ async function run(source,plan,out,{browser,remote=false}={}){
  write(path.join(out,'report.json'),report)
  return report
 }
-module.exports={run,launch,serveLocal,binary}
+module.exports={run,launch,serveLocal,binary,continuous}

@@ -116,7 +116,7 @@ test('ordered example pages survive moved attachments and detect changes to the 
 test('planning locks all journeys and levels, preserving engine and dimensionality', (t) => {
   const { run, batch } = setup(t, { game: true, engine: 'Godot', dimensions: 3, levelCount: 2 })
   const { send, packet } = batch()('discover')
-  assert.equal(packet.artDirection, 4)
+  assert.equal(packet.artDirection, 5)
   assert.ok(packet.schema.required.includes('baseline'))
   assert.ok(packet.schema.properties.journeys.items.required.includes('mode'))
   assert.equal(packet.data.game.levelCount, 2)
@@ -166,6 +166,66 @@ test('explicit 2D gameplay takes precedence over a mention of 3D props', (t) => 
   assert.equal(session.load(run).discovery.gameSpec.dimensions, 2)
 })
 
+test('research extends discovery once and sends the real inside states and the revised map to both designers', (t) => {
+  const { run, batch } = setup(t)
+  batch()('discover').send(discovery)
+  const before = session.load(run)
+  const task = batch()('research')
+  const field = research(task.folder)
+  const journey = {
+    id: 'return',
+    goal: 'Resume a saved pattern',
+    mode: 'action',
+    success: 'See the last seam',
+    recovery: 'Recover from a removed item',
+  }
+  const view = {
+    id: 'saved',
+    kind: 'screen',
+    title: 'Saved patterns',
+    journeys: ['return'],
+    entry: 'Open library',
+    content: 'Recently consulted patterns',
+    outcome: 'Select a previously consulted issue',
+  }
+  field.signal.decision = 'use'
+  field.extension = { journeys: [journey], inventory: [view] }
+  const check = () => studio.checkCommission(task.packet, structuredClone(field), task.folder)
+  assert.throws(check, /Tie the new destination/)
+  const reference = field.scouting.find((r) => r.category === 'direct')
+  reference.targets = ['saved']
+  assert.equal(check().destinations, 3)
+  delete reference.targets
+  field.peerTests[1].inside.targets.push('saved')
+  assert.equal(check().destinations, 3)
+  field.extension.inventory.push({ ...view, id: 'list' })
+  assert.throws(check, /unique id/)
+  field.extension.inventory.pop()
+  task.send(field)
+  const s = session.load(run)
+  assert.deepEqual(s.discovery.inventory.slice(0, 2), before.discovery.inventory)
+  assert.deepEqual(s.discovery.realViews, ['list', 'details', 'saved'])
+  assert.deepEqual(s.discovery.coreFlows, [discovery.journeys[0].goal, journey.goal])
+  assert.match(fs.readFileSync(s.productMap, 'utf8'), /Saved patterns/)
+  assert.doesNotMatch(fs.readFileSync(before.productMap, 'utf8'), /Saved patterns/)
+  const portfolio = read(path.join(path.dirname(s.portfolioIndex), 'mood-board.json'))
+  assert.match(fs.readFileSync(s.portfolioIndex, 'utf8'), /product.html#view-saved/)
+  for (const t of portfolio.peerTests) {
+    assert.ok(!path.isAbsolute(t.inside.image))
+    assert.ok(fs.existsSync(path.resolve(path.dirname(s.portfolioIndex), t.inside.image)))
+  }
+  const assign = batch()
+  for (const key of ['brand-1', 'brand-2']) {
+    const { data } = assign(key).task
+    assert.deepEqual(
+      data.productContext.inventory.map((v) => v.id),
+      s.discovery.realViews,
+    )
+    assert.ok(fs.existsSync(data.peerTests[1].inside.image))
+    assert.ok(fs.existsSync(data.signal.trial.image))
+  }
+})
+
 // Geometric patterns stand in for source frames. Never use network requests or ship system fonts.
 function research(dir) {
   const scouting = ['d1', 'd2', 'a1', 'a2', 's1', 's2'].map((id, n) => {
@@ -182,6 +242,10 @@ function research(dir) {
         im.data.writeUInt32BE(on ? ink : ground, 4 * (x + y * 320))
       }
     fs.writeFileSync(path.join(dir, image), PNG.sync.write(im))
+    if (n < 2) {
+      im.data.fill(n ? 173 : 66, 0, 320 * 4 * 60)
+      fs.writeFileSync(path.join(dir, id + '-next.png'), PNG.sync.write(im))
+    }
     return {
       id,
       image,
@@ -234,7 +298,17 @@ function research(dir) {
   return {
     scouting,
     directions,
+    extension: { journeys: [], inventory: [] },
     peerTests: scouting.slice(0, 2).map((r, i) => ({
+      inside: {
+        url: r.url + '/detail',
+        image: r.id + '-next.png',
+        action: 'Open pattern ' + r.id,
+        observed: 'Seam details visible',
+        carry: 'Compare detail',
+        leave: 'Avoid the cover colour',
+        targets: ['details'],
+      },
       sourceId: r.id,
       arrival: 'catalogue',
       appearance: {
@@ -251,6 +325,7 @@ function research(dir) {
     })),
     moodBoard: ['s1', 'd2', 'a1'].map((id) => ({ id, craftDnaSummary: 'Crop ' + id })),
     signal: {
+      trial: { sourceId: 's1', screen: 'list', change: 'Fold in the preview' },
       kind: 'aesthetic',
       sources: ['s1', 'a2'],
       observation: 'Fold',
@@ -267,6 +342,8 @@ test('research rejects invented subjects, weak trend evidence and untraceable st
   const crops = path.join(folder, 'proofs')
   const inspected = studio.checkCommission(packet, result, folder, crops)
   assert.equal(inspected.peers.length, 2)
+  assert.equal(inspected.inside.length, 2)
+  assert.ok(inspected.inside.every((f) => fs.existsSync(f)))
   assert.ok(inspected.peers.every((f) => fs.statSync(f).size > 0))
   assert.equal(result.peerTests[0].crop, undefined)
   for (const row of inspected.measurements)
@@ -278,6 +355,13 @@ test('research rejects invented subjects, weak trend evidence and untraceable st
     fn(copy)
     assert.throws(() => check(copy), rx)
   }
+  bad((r) => (r.scouting.find((s) => s.category === 'social').targets = ['list']), /product evidence/)
+  bad((r) => (r.peerTests[0].inside.image = 'd1.png'), /inside state/)
+  bad((r) => (r.peerTests[1].inside.image = 'd1-next.png'), /inside state/)
+  bad((r) => (r.peerTests[0].inside.url = 'file:///Users/example'), /public source/)
+  bad((r) => (r.peerTests[0].inside.targets = ['invalid']), /Unknown destination/)
+  bad((r) => (r.signal.trial.sourceId = 'a2'), /creator post/)
+  bad((r) => (r.signal.trial.screen = 'ghost'), /actual destination/)
   bad((r) => (r.signal.kind = 'current'), /independent dated works/)
   bad((r) => (r.signal.kind = 'forecast'), /dated publication/)
   bad((r) => (r.scouting[0].date = '2099-01-01'), /publication date/)
@@ -535,7 +619,9 @@ async function reachChoice({ dir, run, batch }, stop = false) {
     assert.equal(work.task.data.productContext.inventory[1].content, 'Обложка')
     assert.equal(work.packet.data.sources.length, 3)
     assert.equal(work.packet.data.primaryJourney.id, 'browse')
-    assert.ok(work.task.data.peerTests.every((t) => fs.existsSync(t.crop)))
+    assert.ok(work.task.data.peerTests.every((t) => fs.existsSync(t.crop) && fs.existsSync(t.inside.image)))
+    assert.ok(fs.existsSync(work.packet.data.signal.trial.image))
+    assert.equal(work.task.data.signal.trial, undefined)
     assert.ok(fs.existsSync(work.packet.data.study.subjectCrop))
     assert.ok(!work.packet.data.sources.some((r) => r.id === 's' + (3 - n)))
     const data = await sheet(work, n)
@@ -866,6 +952,11 @@ async function produce({ dir, run, batch }) {
     entry,
     inputs,
     proofs: ['probe/report.json'],
+    feedback: {
+      screen: 'details',
+      mode: 'instant',
+      effect: 'Display the pattern and focus return without delay',
+    },
     engineeringCheck: 'refined/check.json',
     summary: 'Book',
     run: 'Open index.html',

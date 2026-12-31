@@ -72,6 +72,15 @@ function materialize({ prior, slots }, change, src, run) {
     // New captures belong to the response. Preserved ones are already
     // validated, absolute paths from the original private study.
     for (const [i, peer] of (field.peerTests || []).entries()) {
+      if (peer.inside) {
+        const image = change.peerTests ? inside(src, peer.inside.image) : peer.inside.image
+        assert(
+          path.isAbsolute(image) && /\.png$/i.test(image) && fs.statSync(image).size < 32000000,
+          'Use local evidence of the inside state',
+        )
+        peer.inside.image = 'inside-' + (i + 1) + '.png'
+        fs.copyFileSync(image, path.join(temp, peer.inside.image))
+      }
       if (!peer.phone) continue
       const source = change.peerTests ? inside(src, peer.phone) : peer.phone
       assert(path.isAbsolute(source) && fs.statSync(source).size < 32000000, 'Use local phone evidence')

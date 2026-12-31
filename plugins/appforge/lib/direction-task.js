@@ -65,7 +65,8 @@ function prepare(s, p) {
     data.primaryJourney = s.discovery.journeys.find((j) => j.id === s.discovery.baseline.journey)
     if (role !== 'research' && role !== 'technical')
       data.peerTests = s.field.peerTests.map(
-        ({ sourceId, cue, check, crop, appearance, arrival, phone }) => ({
+        ({ sourceId, cue, check, crop, appearance, arrival, phone, inside }) => ({
+          ...(inside ? { inside } : {}),
           sourceId,
           ...(arrival ? { arrival } : {}),
           ...(phone ? { phone } : {}),
@@ -120,7 +121,12 @@ function prepare(s, p) {
     data.referenceMode = s.referenceMode
   }
   if (role === 'research') {
-    p.schema = researchSchema(p.schema, s.directions, s.artDirection)
+    p.schema = researchSchema(p.schema, s.directions, s.artDirection, s.game)
+    if (s.artDirection >= 5) {
+      if (s.game) data.game = s.game
+      data.scope = s.scope
+      p.instructions += '\n' + read('inside', s.artDirection)
+    }
     if (s.researchRequest) {
       const revisit = require('./revisit')
       p.schema = revisit.schema(p.schema, s.researchRequest.slots)
@@ -129,11 +135,14 @@ function prepare(s, p) {
         'TARGETED REVISION. Follow revisit.feedback for the named slots only. Reuse inspected frames first. Skip the initial broad search. Submit the revised direction objects and additions (zero to four new works with new ids). Keep the unaffected leads, shortlist and signal. Only change moodBoard or signal if needed. If the combined set exceeds ten works, use dropIds to remove unused work. Start from the existing study and board. The original measurements constrain only unchanged decisions.\n\n' +
         p.instructions
     }
-    data.discovery = {
-      ...context(s),
-      coreFlows: s.discovery.coreFlows,
-      ...(s.artDirection >= 2 ? {} : { inventory: s.discovery.inventory.map((v) => [v.id, v.title]) }),
-    }
+    data.discovery =
+      s.artDirection >= 5
+        ? s.discovery
+        : {
+            ...context(s),
+            coreFlows: s.discovery.coreFlows,
+            ...(s.artDirection >= 2 ? {} : { inventory: s.discovery.inventory.map((v) => [v.id, v.title]) }),
+          }
   }
   if (role === 'brand') {
     const sources = new Map(s.field.scouting.map((r) => [r.id, r]))
@@ -142,7 +151,7 @@ function prepare(s, p) {
     )
     data.productContext = context(s)
     delete data.constraints
-    data.signal = s.field.signal
+    if (!s.field.signal?.trial) data.signal = s.field.signal
     data.journey = s.discovery.journeys[data.study.flowIndex]
     data.styleTarget = compactTarget(data.styleTarget)
     if (data.previous)
@@ -155,6 +164,16 @@ function prepare(s, p) {
         'digest',
         'markHash',
       ])
+  }
+  if (s.field?.signal?.trial && !['research', 'technical'].includes(role)) {
+    const { trial } = s.field.signal
+    const post = s.field.scouting.find((r) => r.id === trial.sourceId)
+    data.signal = { ...s.field.signal, trial: { ...trial, image: post.image, avoid: post.avoid } }
+    if (['build', 'art', 'compose'].includes(role)) {
+      const sources = s.field.scouting.filter((r) => r.targets)
+      if (sources.length)
+        data.otherTasks = sources.map((r) => pick(r, ['id', 'image', 'targets', 'transfer', 'avoid']))
+    }
   }
   if (role === 'curator') {
     const firstLook = data.boards.map((b) => pick(b, ['slot', 'markRead', 'glance', 'board', 'uses']))
@@ -239,6 +258,9 @@ function prepare(s, p) {
       )
     }
     p.instructions += '\n\n' + fs.readFileSync(path.join(__dirname, '../agents/release-proof.md'), 'utf8')
+    if (p.schema.properties.feedback)
+      p.instructions +=
+        '\nIn feedback name a destination ID with a real input and visible consequence on both sizes. State the effect, interruption and reduced behaviour. Use instant for immediate updates or static reading (no input required for reading-only work). For motion include a short probe with top-level motion:true and step.motion={selector,property} on that input to sample x, y, width, height, opacity or scrollLeft. Inspect the result in both modes.'
   }
   if (
     s.resumeNote &&
@@ -249,7 +271,7 @@ function prepare(s, p) {
   if (role === 'art' || role === 'technical') {
     p.schema = productionSchema(role, null, s.discovery, s.artDirection)
     data.build = {
-      ...pick(s.build, ['source', 'entry', 'run', 'limitations', 'summary']),
+      ...pick(s.build, ['source', 'entry', 'run', 'limitations', 'summary', 'feedback']),
       evidence: s.build.coverage.index,
       ...(s.build.coverage.polish ? { polish: s.build.coverage.polish } : {}),
       reports: s.build.coverage.reports,
@@ -311,6 +333,15 @@ function productionSchema(role, base, discovery, edition = 1) {
       limitations: list(text),
       inputs: art.inputs,
       proofs: list(text, 1),
+      ...(edition >= 5 && discovery.gameSpec?.runtime !== 'engine'
+        ? {
+            feedback: record({
+              screen: { enum: discovery.realViews },
+              mode: { enum: ['instant', 'motion'] },
+              effect: { ...text, maxLength: 260 },
+            }),
+          }
+        : {}),
       ...(discovery.gameSpec?.runtime === 'engine' ? {} : { engineeringCheck: text }),
     })
   return record({

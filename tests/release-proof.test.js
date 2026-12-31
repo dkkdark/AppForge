@@ -422,3 +422,145 @@ test('native inventory needs an engine runner, every distinct level, touch outco
   assert.equal(proof.journeys[0].recovery.engine, proof.items[1].engine)
   assert(fs.existsSync(path.join(path.dirname(proof.reports[0]), report.testSource)))
 })
+
+test('long tasks do not collapse into one centre dialog, a requested dialog and a single interruption remain valid', async (t) => {
+  const { source, folder, dest, file } = workspace(t)
+  const discovery = {
+    medium: 'web',
+    visualEvidence: 'open',
+    purpose: 'Pickup',
+    inventory: ['item', 'bag', 'done'].map((id) => ({
+      id,
+      title: id,
+      kind: 'state',
+      outcome: 'State ' + id,
+      journeys: ['buy'],
+    })),
+    journeys: [{ id: 'buy', goal: 'Order', success: 'Review', recovery: 'Return', mode: 'action' }],
+  }
+  const html = `<!doctype html><meta name="viewport" content="width=device-width, initial-scale=1"><h1>Menu</h1>
+   <button onclick="box.showModal()" id="open">Coffee</button>
+   <dialog id="box"><h2 id="name">Item</h2><button id="next" onclick="document.querySelector('h2').textContent=this.textContent;this.textContent='Review'">Bag</button>
+    <button id="close" onclick="box.close()">Return</button></dialog>`
+  fs.writeFileSync(path.join(source, 'index.html'), html)
+  const browser = await probe.launch()
+  t.after(() => browser.close())
+  const steps = [
+    ['item', '#open', 'Item'],
+    ['bag', '#next', 'Bag'],
+    ['done', '#next', 'Review', 'success'],
+    ['return', '#close', 'Menu', 'recovery'],
+  ].map(([id, selector, equals, result]) => ({
+    id,
+    action: 'activate',
+    selector,
+    checks: [{ selector: id === 'return' ? 'h1' : 'h2', equals }],
+    ...(result ? { journey: 'buy', result } : {}),
+  }))
+  const report = await probe.run(source, { widths: [1440, 390], steps }, folder, { browser })
+  assert.deepEqual(report.errors, [])
+  assert.equal(report.states[0].presentation.overlay.centre, true)
+  assert.equal(report.states[3].presentation.overlay, undefined)
+  const check = (brief, mode = 'instant') =>
+    verify({
+      source,
+      discovery,
+      entry: 'index.html',
+      dest,
+      brief,
+      proofs: [file],
+      feedback: { mode, screen: 'bag', effect: 'Quantity responds instantly' },
+    })
+  assert.throws(() => check('no modals'), /Edit visible/)
+  assert.throws(() => check('Pickup'), /Centred dialogs/)
+  assert.throws(() => check('use modals', 'motion'), /motion:true/)
+  assert.equal(check('use modals').items.length, 3)
+  const page = await browser.newPage()
+  await page.setContent(
+    '<style>aside {position:fixed;inset:0 0 0 auto;width:240px}</style><aside role="dialog" aria-modal="true">Help</aside>',
+  )
+  const info = await require('../plugins/appforge/lib/design-review').product(page)
+  assert.equal(info.overlay.centre, false)
+  assert.ok(!info.issues.some((f) => f.code === 'inspect-task-dialog'))
+  await page.setContent(
+    '<style>.overlay{position:fixed;inset:0;display:grid;place-items:center}</style><div class="overlay"><div><h2>Checkout</h2><button>Continue</button></div></div>',
+  )
+  const review = require('../plugins/appforge/lib/design-review')
+  assert.deepEqual((await review.product(page)).overlay, { centre: true, title: 'Checkout' })
+  assert.equal(review.preference('inspect-task-dialog', 'типичных модельных окон не должно быть'), false)
+  await page.setContent('<article class="modal-example"><button>Help</button></article>')
+  assert.equal((await review.product(page)).overlay, undefined)
+})
+
+test('the chosen motion is checked on the actual state on both sizes', async (t) => {
+  const { source, folder, dest, file } = workspace(t)
+  const discovery = {
+    medium: 'web',
+    visualEvidence: 'open',
+    purpose: 'Read',
+    inventory: [{ id: 'more', title: 'Second', kind: 'screen', outcome: 'Second page', journeys: ['read'] }],
+    journeys: [{ id: 'read', goal: 'Read', success: 'Next', recovery: 'Return', mode: 'action' }],
+  }
+  fs.writeFileSync(
+    path.join(source, 'index.html'),
+    `<!doctype html><meta name="viewport" content="width=device-width,initial-scale=1"><style>@media(prefers-reduced-motion:no-preference){.beat{animation:pass .85s linear}}@keyframes pass{from{transform:translateX(-22px)}to{transform:none}}</style><h1>First</h1><button onclick="const h=document.querySelector('h1');h.classList.toggle('beat');h.textContent=h.textContent==='First'?'Second':'First'">Change</button>`,
+  )
+  const feedback = { screen: 'more', mode: 'motion', effect: 'Change' }
+  const report = await probe.run(
+    source,
+    {
+      motion: true,
+      widths: [1440, 390],
+      steps: ['success', 'recovery'].map((result, i) => ({
+        id: i ? 'back' : 'more',
+        selector: 'button',
+        action: 'activate',
+        ...(i ? {} : { motion: { selector: 'h1', property: 'x' } }),
+        checks: [{ selector: 'h1', equals: i ? 'First' : 'Second' }],
+        journey: 'read',
+        result,
+      })),
+    },
+    folder,
+  )
+  assert.deepEqual(report.errors, [])
+  const check = () => verify({ source, discovery, entry: 'index.html', dest, proofs: [file], feedback })
+  const missing = structuredClone(report)
+  missing.states.find((q) => q.reduced && q.id === 'more' && q.width === 390).visibleAssertions[0] = false
+  write(file, missing)
+  assert.throws(check, /visible|motion:true/)
+  for (const reduced of [true, false]) {
+    const unmeasured = structuredClone(report)
+    unmeasured.states.find((q) => q.reduced === reduced && q.id === 'more').frames = []
+    write(file, unmeasured)
+    assert.throws(check, /step.motion/)
+  }
+  write(file, report)
+  assert.ok(check().index)
+})
+
+test('screen reader labels do not conceal actual clipped text', async (t) => {
+  const { source, folder } = workspace(t)
+  fs.writeFileSync(
+    path.join(source, 'index.html'),
+    `<!doctype html><meta name="viewport" content="width=device-width, initial-scale=1">
+    <style>.sr{position:absolute;width:1px;height:1px;overflow:hidden;white-space:nowrap;clip-path:inset(50%)}
+    .bad{width:50px;overflow:hidden;white-space:nowrap}</style>
+    <a class="sr" href="#menu">Skip to menu</a>
+    <div role="status" class="sr">Two drinks in bag</div>
+    <button id="menu" onclick="this.className='bad'">Drink details and preferences</button>`,
+  )
+  const r = await probe.run(
+    source,
+    {
+      widths: [390],
+      steps: [{ id: 'sr' }, { id: 'bad', action: 'click', selector: '#menu' }],
+    },
+    folder,
+  )
+  assert.deepEqual(r.errors, ['bad overflow or clipped region at 390'])
+  assert.deepEqual(
+    r.states[1].boxes.filter((q) => q.clipped).map((q) => q.tag),
+    ['button'],
+  )
+})

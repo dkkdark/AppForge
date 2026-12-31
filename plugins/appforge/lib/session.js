@@ -148,7 +148,7 @@ function start(root, brief, options = {}, coordinated = false) {
     ...(stagedMode ? {
       scouting: true, studioV3: true, brandFirst: true, referenceStyle: true,
       distinctBoards: true, distinctMotifs: true, referenceMode, brandReferences,
-      artDirection: 4, screenApproval: options.screenApproval === true,
+      artDirection: 5, screenApproval: options.screenApproval === true,
     } : studioMode ? { scouting: true, studioV2: true } : coordinated && !game && (scope!=='edit'||expand) ? {scouting:true,trace:true} : {}),
     owner: 'invoking session',
     studio: true,

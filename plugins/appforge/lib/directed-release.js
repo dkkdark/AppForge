@@ -130,6 +130,7 @@ function evidence(discovery, game, d, src, product, dest, brief, credits, manife
     brief,
     credits,
     paired: !!polish,
+    feedback: d.feedback,
   })
   if (polish) {
     const ru = /[а-яё]/i.test(discovery.purpose + discovery.inventory[0].title)
@@ -169,6 +170,7 @@ function build(s, d, src, dest) {
   const result = {
     entry: d.entry,
     summary: d.summary,
+    ...(d.feedback && { feedback: d.feedback }),
     limitations: d.limitations,
     run: d.run,
     source,

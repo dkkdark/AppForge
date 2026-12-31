@@ -140,7 +140,7 @@ test('3.6 runs retain the guidance and discovery schema from before the arrival 
   const journal = path.join(root, 'session.json')
   const entry = read(journal)
   const current = session.packet(root, 'discover')
-  assert.equal(current.artDirection, 4)
+  assert.equal(current.artDirection, 5)
   assert.ok(current.schema.properties.baseline.required.includes('arrival'))
   entry.artDirection = 3
   require('../plugins/appforge/lib/workflow').syncState(entry)

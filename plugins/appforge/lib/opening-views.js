@@ -25,6 +25,34 @@ function archivePhones(tests, source, dir) {
   }
 }
 
+// A second view is evidence of a consequence. Compare decoded pixels even
+// when the file has been renamed or recompressed. The editor checks meaning.
+function archiveInside(field, source, dir) {
+  if (!field.extension) return
+  const seen = new Set()
+  for (const file of [
+    ...field.scouting.map((r) => r.image),
+    ...field.peerTests.map((t) => t.phone).filter(Boolean),
+  ])
+    seen.add(hash(png(file).data))
+  for (const [i, test] of field.peerTests.entries()) {
+    const file = inside(source, test.inside.image)
+    assert(
+      /\.png$/i.test(file) && fs.statSync(file).size <= 32000000,
+      'Save an inside PNG for ' + test.sourceId,
+    )
+    const im = png(file)
+    const key = hash(im.data)
+    assert(
+      !seen.has(key) && Math.min(im.width, im.height) >= 240,
+      'Show a different, readable inside state for ' + test.sourceId,
+    )
+    seen.add(key)
+    test.inside.image = path.join(dir, 'inside-' + (i + 1) + '.png')
+    fs.copyFileSync(file, test.inside.image, fs.constants.COPYFILE_EXCL)
+  }
+}
+
 // The same shuffle for every device lets a reviewer follow a proposal across
 // breakpoints. The caller only reveals identities in the private client copy.
 function mix(peers, proposals, dir) {
@@ -77,4 +105,4 @@ function mix(peers, proposals, dir) {
   return sets
 }
 
-module.exports = { archivePhones, mix }
+module.exports = { archivePhones, archiveInside, mix }

@@ -421,6 +421,47 @@ function readSurface(selector, observe, alignedSymbols) {
     features.separatorGroups ||= []
     features.dotRows ||= []
   }
+  // Inspect the visible panel, including unlabelled overlays implemented with
+  // a fixed backdrop. Ignore templates, background decoration and inline help.
+  const semantic = 'dialog:modal,[aria-modal="true"],[role="dialog"],[role="alertdialog"]'
+  const candidates = semantic + ',.overlay,.popup,[id*="modal" i],[class*="modal" i],[class*="dialog" i]'
+  for (const layer of root.querySelectorAll(candidates)) {
+    if (hidden(layer)) continue
+    const labelled = layer.matches(semantic)
+    if (
+      !layer.matches('dialog:modal,[aria-modal="true"]') &&
+      !['fixed', 'absolute'].includes(getComputedStyle(layer).position)
+    )
+      continue
+    const inputs = 'button,form,input,select,textarea,[role=button]'
+    if (!labelled && !layer.querySelector(inputs)) continue
+    let panel = layer
+    const outer = layer.getBoundingClientRect()
+    if (outer.width >= innerWidth - 3 && outer.height >= innerHeight - 3) {
+      const content = Array.from(layer.children).filter((el) => !hidden(el) && el.querySelector(inputs))
+      if (content.length === 1) panel = content[0]
+    }
+    const box = panel.getBoundingClientRect()
+    if (box.width <= 1 || box.height <= 1) continue
+    if (box.bottom <= 0 || box.top >= innerHeight || box.right <= 0 || box.left >= innerWidth) continue
+    const centre =
+      box.left > 3 &&
+      innerWidth - box.right > 3 &&
+      box.top > 3 &&
+      innerHeight - box.bottom > 3 &&
+      Math.abs(box.left + box.right - innerWidth) < innerWidth * 0.22 &&
+      Math.abs(box.top + box.bottom - innerHeight) < innerHeight * 0.32
+    if (!centre && (!labelled || features.overlay?.centre)) continue
+    features.overlay = {
+      centre,
+      title:
+        clean(
+          panel.querySelector('h1,h2,h3,[role=heading]')?.innerText ||
+            panel.getAttribute('aria-label') ||
+            layer.getAttribute('aria-label'),
+        ).slice(0, 68) || layer.localName,
+    }
+  }
   craft?.finish(features)
   const most = [...strokes.values()].sort((a, b) => b.length - a.length)[0]
   if (most?.length) features.sectionRules = most.slice(0, 8)
@@ -627,6 +668,8 @@ const arrow = /(?<!\p{L})(?:стрел(?:оче?к|ок|к)\p{L}*|arrows?|chevro
 const zoom =
   /(?<!\p{L})(?:луп[аыу]|приблиз(?:ить|ьте|ь)|приближен(?:и[еяю]|ии|ием)|приближать|масштабирован\p{L}*|увелич(?:ить|ени[ея])\s+(?:фото|сним|образ|изображ|детал)\p{L}*|зум\p{L}*|zoom(?:ing)?|magnif\p{L}*|loupe)(?!\p{L})/iu
 const topics = {
+  'inspect-task-dialog':
+    /(?:мод[ае]льн\p{L}*\s+(?:окн|окон)|модал(?:к|ок)|всплывающ\p{L}*\s+(?:окн|окон)|\b(?:modals?|pop[ -]?ups?|dialogs?|dialog boxes)\b)/iu,
   'inspect-opening-colours':
     /(?:бежев|(?:кремов|молочн|т[её]пл)\p{L}* (?:фон|подложк)|слонов\p{L}* кост|\b(?:beige|cream (?:paper|background)|ivory|warm paper|off[ -]white)\b)/iu,
   'inspect-italic-heading': /(?:курсив|\bitalics?\b)/iu,
@@ -805,6 +848,10 @@ function assess(reading, brief = '') {
       if (banned || row.count > 1 || role === 'repeated')
         inspect(code, row.example + ' ×' + row.count, banned)
     }
+    if (f.overlay) {
+      const banned = preference('inspect-task-dialog', brief) === false
+      if (banned || f.overlay.centre) inspect('inspect-task-dialog', f.overlay.title, banned)
+    }
     if (f.opening) {
       const { ground, split, label, count, colour, fill } = f.opening
       inspect(
@@ -949,6 +996,7 @@ async function product(page, step = {}) {
   return {
     version: 1,
     issues: assess({ product: row }),
+    ...(row.features.overlay && { overlay: row.features.overlay }),
     ...(row.features.inlineLine ||
     row.features.sectionRules ||
     row.features.navigation ||

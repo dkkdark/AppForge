@@ -203,10 +203,71 @@ function engine(report, entry, game, folder, save, record) {
   games.proof(game, report, folder)
 }
 
-function verify({ discovery, game, source, entry, proofs, dest, brief, credits, paired = false }) {
+// Follow one interaction on the actual product. Only repeated use of
+// centred modals as the workspace is a default failure. A native alert,
+// isolated confirmation or edge panel is a separate design decision.
+function interactionReview(feedback, brief, inventory, discovery) {
+  const layers = new Map(),
+    response = new Set(),
+    motion = new Set()
+  const actionable = discovery.journeys.some((j) => j.mode !== 'reading')
+  return {
+    add(row, step, target) {
+      if (!feedback || !inventory.has(row.id)) return
+      if (
+        row.id === feedback.screen &&
+        step.action &&
+        row.assertions.some((a, i) => row.visibleAssertions[i] && visibleCheck(a))
+      ) {
+        if (!row.reduced) response.add(target)
+        if (step.motion?.selector && require('./probe').continuous(row.frames, row.reduced))
+          motion.add(target + row.reduced)
+      }
+      if (!row.reduced && row.presentation?.overlay?.centre) {
+        if (!layers.has(target)) layers.set(target, new Map())
+        layers.get(target).set(row.id, row.presentation.overlay.title)
+      }
+    },
+    check(target) {
+      if (!feedback) return
+      if (feedback.mode === 'motion')
+        assert(
+          motion.has(target + false) && motion.has(target + true),
+          'Replay the actual feedback on ' +
+            feedback.screen +
+            ' with motion:true and measured step.motion at ' +
+            target,
+        )
+      else if (actionable)
+        assert(
+          response.has(target),
+          'Show the immediate result of an input on ' + feedback.screen + ' at ' + target,
+        )
+      if (discovery.medium === 'game') return
+      const tasks = layers.get(target) || new Map()
+      const ids = [...tasks.keys()]
+      const pages = ids.filter((id) => ['page', 'screen'].includes(inventory.get(id).kind))
+      if (
+        pages.length >= 2 ||
+        (ids.length >= 3 && ids.length * 2 >= inventory.size && new Set(tasks.values()).size > 1)
+      )
+        assert(
+          require('./design-review').preference('inspect-task-dialog', brief) === true,
+          'Centred dialogs carry the main flow on ' +
+            target +
+            ' (' +
+            ids.join(', ') +
+            '). Give sustained work a page or inline state and verify return.',
+        )
+    },
+  }
+}
+
+function verify({ discovery, game, source, entry, proofs, dest, brief, credits, paired = false, feedback }) {
   const native = discovery.medium === 'game' && discovery.gameSpec?.runtime === 'engine'
   const targets = native ? ['engine'] : ['desktop', 'phone']
   const inventory = new Map(discovery.inventory.map((v) => [v.id, v]))
+  const interactions = interactionReview(feedback, brief, inventory, discovery)
   const items = new Map(discovery.inventory.map(({ id }) => [id, { id }]))
   const journeys = new Map(discovery.journeys.map(({ id }) => [id, { id, success: {}, recovery: {} }]))
   assert(
@@ -296,6 +357,7 @@ function verify({ discovery, game, source, entry, proofs, dest, brief, credits, 
         if (!item && !journey && step.also === undefined) return
         check(journey && discovery.journeys.find((j) => j.id === step.journey).mode)
         const ids = step.also === undefined ? [row.id] : sharedSections(discovery, inventory, row, step)
+        if (!native) interactions.add(row, step, target)
         if (!native && row.reduced) return
         const fingerprint = hash(image.data)
         if (item) {
@@ -333,6 +395,7 @@ function verify({ discovery, game, source, entry, proofs, dest, brief, credits, 
       else browser(report, entry, save, record)
     }
     for (const target of targets) {
+      if (!native) interactions.check(target)
       if (!native && credits && discovery.visualEvidence === 'documentary')
         assert(
           photoAt.has(target),

@@ -381,7 +381,7 @@ function validateV3Report(report, widths = [320, 390, 768, 1440]) {
 }
 
 // Check local files without updating the coordinator's journal.
-function checkCommission(p, d, src, cropDir) {
+function checkCommission(p, d, src, cropDir, restudy = false) {
   if (p.artDirection >= 3 && p.role === 'curator') {
     composition.review(
       {
@@ -448,12 +448,13 @@ function checkCommission(p, d, src, cropDir) {
   if (p.data.revisit) {
     const { revisit, ...data } = p.data
     return require('./revisit').materialize(revisit, d, src, (field, dir) =>
-      checkCommission({ ...p, data }, field, dir, cropDir),
+      checkCommission({ ...p, data }, field, dir, cropDir, true),
     )
   }
-  const { referenceMode, userReferences: brandReferences, discovery } = p.data
+  const { referenceMode, userReferences: brandReferences } = p.data
   const stats = checkBenchmarkScouting(d.scouting, src, true)
   commission.validateResearch(d, stats)
+  const discovery = commission.afterResearch(p.data.discovery, d, p.data.game, restudy)
   commission.matchArrival(d, discovery, referenceMode)
   const field = {
     ...d,
@@ -477,6 +478,7 @@ function checkCommission(p, d, src, cropDir) {
   let success = false
   try {
     require('./opening-views').archivePhones(field.peerTests, src, dir)
+    require('./opening-views').archiveInside(field, src, dir)
     commission.subjects(field, dir)
     const style = require('./reference-style')
     state.styleTargets = d.directions.map((v, i) => style.prepare(state, v, i, dir))
@@ -485,6 +487,13 @@ function checkCommission(p, d, src, cropDir) {
     return {
       valid: true,
       stats,
+      ...(field.extension
+        ? {
+            destinations: discovery.inventory.length,
+            journeys: discovery.journeys.length,
+            ...(cropDir ? { inside: field.peerTests.map((t) => t.inside.image) } : {}),
+          }
+        : {}),
       ...(cropDir && field.peerTests ? { peers: field.peerTests.map((t) => t.crop) } : {}),
       ...(cropDir && field.peerTests?.some((t) => t.phone)
         ? { phones: field.peerTests.map((t) => t.phone || null) }
@@ -1234,7 +1243,10 @@ function accept(s, role, id, d, source, dest, actor, root, archive, helpers) {
       const revisit = require('./revisit')
       const request = revisit.context(s)
       checkSchema(
-        revisit.schema(commission.researchSchema(schema, s.directions, s.artDirection), request.slots),
+        revisit.schema(
+          commission.researchSchema(schema, s.directions, s.artDirection, s.game),
+          request.slots,
+        ),
         d,
         'revised research',
       )
@@ -1244,7 +1256,9 @@ function accept(s, role, id, d, source, dest, actor, root, archive, helpers) {
         return next(s, 'brand', request.slots)
       })
     }
-    const research = s.artDirection ? commission.researchSchema(schema, s.directions, s.artDirection) : schema
+    const research = s.artDirection
+      ? commission.researchSchema(schema, s.directions, s.artDirection, s.game)
+      : schema
     // Early first-visit studies recorded a page role but no control counts.
     // Revisiting one author must preserve the other author's original sources.
     // New sources and new commissions always supply the full comparison.
@@ -1261,6 +1275,7 @@ function accept(s, role, id, d, source, dest, actor, root, archive, helpers) {
     const stats = checkBenchmarkScouting(d.scouting, source, s.artDirection)
     if (s.artDirection) {
       commission.validateResearch(d, stats)
+      s.discovery = commission.afterResearch(s.discovery, d, s.game, !!helpers.retake)
       commission.matchArrival(d, s.discovery, s.referenceMode)
     }
     s.scoutCounts = stats
@@ -1300,6 +1315,7 @@ function accept(s, role, id, d, source, dest, actor, root, archive, helpers) {
     s.field = d
     if (s.artDirection) {
       require('./opening-views').archivePhones(d.peerTests, source, dest)
+      require('./opening-views').archiveInside(d, source, dest)
       commission.subjects(d, dest)
     }
     if (s.distinctBoards) composition.checkStudies(s)
@@ -1311,8 +1327,10 @@ function accept(s, role, id, d, source, dest, actor, root, archive, helpers) {
       )
       require('./reference-style').validateSet(s)
     }
-    if (s.artDirection) s.portfolioIndex = require('./portfolio').save(s, dest)
-    else buildMoodBoardHtml(s, d.moodBoard, dest)
+    if (s.artDirection) {
+      s.portfolioIndex = require('./portfolio').save(s, dest)
+      if (s.artDirection >= 5) s.productMap = path.join(path.dirname(s.portfolioIndex), 'product.html')
+    } else buildMoodBoardHtml(s, d.moodBoard, dest)
     write(path.join(dest, 'DOMAIN_INTELLIGENCE.json'), d)
     if (s.brandFirst) return next(s, 'brand', brand.slots(s))
     const targets = Array.from({ length: s.directions }, (_, i) => 'kit-' + (i + 1))

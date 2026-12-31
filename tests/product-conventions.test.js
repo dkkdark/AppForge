@@ -49,7 +49,7 @@ test('loaded plugin identifies an older checkout without switching to it or exec
   const packet = session.packet(root, 'discover')
   assert.equal(packet.tools.version, version)
   assert.equal(packet.tools.directory, directory)
-  assert.equal(packet.artDirection, 4)
+  assert.equal(packet.artDirection, 5)
 })
 
 test('old 3.5 commissions keep their original guides, baseline and logo contracts', (t) => {

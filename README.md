@@ -1,4 +1,4 @@
-# AppForge 3.9.0
+# AppForge 3.10.0
 
 AppForge is a Codex plugin for designing and building a website, app or game from a brief. Type `$appforge` and describe the product in your own language. Attach any existing identity files or examples and say what you want to keep. The coordinator presents a private visual portfolio, a product map and two editable brand boards together. **Production waits for your choice.**
 
@@ -13,10 +13,10 @@ A familiar, well-resolved product can be the right answer. AppForge compares the
 ## What happens in a commission
 
 1. A product editor identifies the audience, outcomes, constraints and open assumptions. The map accounts for every requested section, screen, important state and playable level. Each journey includes success, recovery and whether the person needs to act or can simply read. The editor records the primary journey, the visitor's first question and the purpose of the opening page. Introducing an offer, searching a catalogue and doing a lesson call for different screens.
-2. A researcher inspects real work by other makers. The default set is six examples drawn from comparable products, different adjacent disciplines and two creator communities. Each has a local frame, credit, source link, observed detail, potential use and limit. A current trend requires independent dated evidence. A broader aesthetic or a forecast is labelled separately. Two independent product views at the same point in the visit supply readable crops and testable observations. Study the layout and interface colours of the same kind of working product. Separate them from colours in the photography. Preserve a specified identity. When fit, material or process informs the choice, use real photographs from the first proposal.
+2. A researcher inspects real work by other makers. The default set is six examples drawn from comparable products, different adjacent disciplines and two creator communities. Each has a local frame, credit, source link, observed detail, potential use and limit. A current trend requires independent dated evidence. A broader aesthetic or a forecast is labelled separately. Two direct products supply an opening and a consequential inside view each. Before design, the researcher can extend the original inventory with justified journeys and screens. A credited post informs a specific visual experiment, which can be declined. Study the layout and interface colours of the same kind of working product. Separate them from colours in the photography. Preserve a specified identity. When fit, material or process informs the choice, use real photographs from the first proposal.
 3. Independent designers explore meaningful tradeoffs. They can share a proven structure or a typeset name. Each makes a finished application, a second sheet showing use at another scale, and separate lettering and reproduction trials. No drawing notes or swatch keys go over the work. The curator first reads a small mark in isolation, then sees the opening and the changed state before learning the rationale. Compare composition, density, typography, photographs and the way links look beside the real products at the same scale. The review tests spacing and letterforms at working size and the result of removing a predictable group of decorative devices. A linked photo or title may be all that a visitor needs. A repeated button-shaped invitation to the same destination can send an otherwise working design back for repair. Interchangeable proposals, invented steps and weak material evidence go back for a focused correction.
 4. You receive a portable comparison. When the screenshots match in size, you can first look at real sites and proposals in random order and reveal the sources afterwards. The same order carries over to the phone view when available. For an introduction, photographic catalogue or photographic detail page you can try the first decision and review it on a desktop, a short laptop and a phone. Inspect full-size art, switch between states, trace the origins of each decision and compare the tradeoffs. Choose a direction or request changes. Production uses only the approved identity.
-5. The team builds a working kit, composes and critiques a key screen, then implements the full inventory. Each planned destination must have runtime evidence. Two independent reviewers examine art direction and functionality, including a return or recovery path. The delivery separates the working product from the editable identity, references and evidence.
+5. The team builds a working kit, composes and critiques a key screen, then implements the full inventory. Each planned destination must have runtime evidence. Verify continuity across screens, avoid centring the whole task in a succession of dialogs and replay deliberate motion with reduced motion enabled. Two independent reviewers examine art direction and functionality, including a return or recovery path. The delivery separates the working product from the editable identity, references and evidence.
 
 The workflow uses editable design tools, original vector drawing, typography, authorised photography and real 3D geometry. Generative image tools are excluded. If an essential visual or runtime is unavailable the team reports the visible limitation, attempted approach and specific tool, asset or permission needed. Measurements and file checks support professional judgement. They cannot establish artistic quality, rights or provenance on their own.
 
@@ -49,7 +49,7 @@ npm ci
 npm run package
 codex plugin marketplace add "$PWD/dist/forge-studio"
 codex plugin add appforge@forge-studio
-node "$PWD/plugins/appforge/forge.js" doctor --brief 3.9.0
+node "$PWD/plugins/appforge/forge.js" doctor --brief 3.10.0
 ```
 
 A packaged marketplace already includes runtime dependencies. Register its extracted `forge-studio` directory with `codex plugin marketplace add` and install `appforge@forge-studio`. Start a fresh conversation to load the updated skills.
@@ -62,7 +62,7 @@ The CLI stores a private run. The host supplies the designers, exposed tools and
 
 | Command after `node "$FORGE"` | Purpose |
 | --- | --- |
-| `doctor --brief 3.9.0` | Check the version, active path, browser, tools and any conflicting project checkout |
+| `doctor --brief 3.10.0` | Check the version, active path, browser, tools and any conflicting project checkout |
 | `start RUN "brief" [options.json]` | Begin the commission |
 | `sheet-render editable index.html capture --sample` | Measure the board and inspect a trusted local sample in editable/demo.html on desktop and phone |
 | `add-media RUN PHOTOS.json` | Add an array of new photo records between assignments |

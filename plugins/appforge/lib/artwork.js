@@ -123,7 +123,7 @@ function validateInputs(dir, manifest, entries, inherited = {}, forbidden = []) 
 }
 function exclusion(s) {
   const files = s.field.scouting.map((r) => r.image)
-  for (const t of s.field.peerTests || []) files.push(t.crop)
+  for (const t of s.field.peerTests || []) files.push(t.crop, t.phone, t.inside?.image)
   for (const dir of s.field.directions) files.push(dir.study?.subjectCrop)
   for (const b of Object.values(s.brands || {})) {
     files.push(b.board, b.trials, b.uses)

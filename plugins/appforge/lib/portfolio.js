@@ -142,7 +142,9 @@ function product(brief, d, dest, links = '') {
           '<small>' +
             (d.baseline ? '' : i + 1 + ' / ') +
             tr(kinds[v.kind], v.kind) +
-            '</small><h3>' +
+            '</small><h3 id="view-' +
+            esc(v.id) +
+            '">' +
             esc(v.title) +
             '</h3><small>' +
             v.journeys.map((id) => esc(journeys.get(id))).join('<br>') +
@@ -160,12 +162,32 @@ function save(s, dest, { comparison = false } = {}) {
   const dir = path.join(dest, 'portfolio')
   const tr = translator(s.brief)
   const { scouting: rows, moodBoard, signal, directions } = s.field
+  const destinations = (ids) =>
+    ids?.length
+      ? '<p>' +
+        ids
+          .map(
+            (id) =>
+              '<a href="product.html#view-' +
+              esc(id) +
+              '">' +
+              esc(s.discovery.inventory.find((v) => v.id === id).title) +
+              '</a>',
+          )
+          .join(', ') +
+        '</p>'
+      : ''
   const peers = s.field.peerTests?.map(({ crop, phone, ...t }, i) => {
     const file = 'peer-' + (i + 1) + '.png'
     fs.copyFileSync(crop, path.join(dir, file))
     if (phone) {
       t.phone = 'phone-' + (i + 1) + '.png'
       fs.copyFileSync(phone, path.join(dir, t.phone))
+    }
+    if (t.inside) {
+      const image = 'inside-' + (i + 1) + '.png'
+      fs.copyFileSync(t.inside.image, path.join(dir, image))
+      t.inside = { ...t.inside, image }
     }
     return { ...t, crop: file }
   })
@@ -194,6 +216,31 @@ function save(s, dest, { comparison = false } = {}) {
             '</p>' +
             (t.appearance
               ? '<p>' + esc(t.appearance.layout) + '</p><p>' + esc(t.appearance.navigation) + '</p>'
+              : '') +
+            (t.inside
+              ? '<h3><a href="' +
+                esc(t.inside.url) +
+                '">' +
+                esc(t.inside.action) +
+                '</a></h3>' +
+                '<a href="' +
+                t.inside.image +
+                '"><img loading="lazy" src="' +
+                t.inside.image +
+                '" alt="' +
+                esc(t.inside.action) +
+                '"></a>' +
+                '<p>' +
+                esc(t.inside.observed) +
+                '</p><p><b>' +
+                tr('Для продукта', 'For this product') +
+                '</b> ' +
+                esc(t.inside.carry) +
+                '</p>' +
+                destinations(t.inside.targets) +
+                '<p>' +
+                esc(t.inside.leave) +
+                '</p>'
               : '') +
             (t.phone ? '<a href="' + t.phone + '">' + tr('На телефоне', 'Phone view') + '</a>' : '') +
             '</div>'
@@ -271,6 +318,7 @@ function save(s, dest, { comparison = false } = {}) {
         '</b>  ' +
         esc(r.transfer) +
         '</p>' +
+        destinations(r.targets) +
         '<details><summary>' +
         tr('Границы заимствования', 'Limits of transfer') +
         '</summary>' +
@@ -296,7 +344,17 @@ function save(s, dest, { comparison = false } = {}) {
     (signal.decision === 'use' ? tr('Берём в работу', 'Adopt') : tr('Оставляем за рамками', 'Leave out')) +
     '</b>  ' +
     esc(signal.reason) +
-    '</p></aside>'
+    '</p>' +
+    (signal.trial
+      ? '<p><a href="product.html#view-' +
+        esc(signal.trial.screen) +
+        '">' +
+        esc(s.discovery.inventory.find((v) => v.id === signal.trial.screen).title) +
+        '</a> ' +
+        esc(signal.trial.change) +
+        '</p>'
+      : '') +
+    '</aside>'
   const boards = comparison
     ? '<a href="../index.html">' + tr('Сравнение направлений', 'Brand boards') + '</a>'
     : ''
