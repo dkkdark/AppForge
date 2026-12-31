@@ -26,12 +26,50 @@ function fields(edition, board = false) {
 // Compare like roles. A single hero CTA, an action in a form, a native
 // button or a useful repeated control in a workspace is not an extra
 // navigation caption nested inside an already linked photo and title.
-function navigation(peer, features, brief = '') {
+function navigation(peer, features, brief = '', context = {}) {
   const ui = peer?.appearance,
-    link = features?.navigation
-  if (!ui || !link) return []
+    link = features?.navigation || {}
+  if (!ui) return []
   const findings = []
-  const requested = require('./design-review').requestedLinkButtons(brief)
+  const { requestedLinkButtons, preference } = require('./design-review')
+  const requested = requestedLinkButtons(brief)
+  // Only enforce a combined departure from the same measured source. A
+  // separate colour reference, brand requirement or isolated accent is fine.
+  const cue = features?.opening
+  const target = context.styleTarget
+  if (
+    cue &&
+    publicPage(peer.arrival) &&
+    target?.source &&
+    target.source === peer.sourceId &&
+    context.referenceMode !== 'identity' &&
+    !requested &&
+    ui.filled === 'none' &&
+    preference('inspect-opening-colours', brief) !== true &&
+    (cue.count >= 3 || (cue.split && cue.fill && cue.count >= 2))
+  ) {
+    const paper = target.colors.find((c) => /^(?:ground|background|paper|фон)$/iu.test(c.role.trim()))
+    const source = paper?.measured || paper?.sampled
+    if (source && /^#(?:F[8-F]){3}$/i.test(source))
+      findings.push({
+        surface: 'board',
+        code: 'reference-action-colour',
+        blocking: true,
+        evidence:
+          peer.sourceId +
+          ' ground ' +
+          source +
+          ', no filled navigation. Check ' +
+          cue.ground +
+          ' with ' +
+          cue.colour +
+          ' ' +
+          cue.label +
+          ' ×' +
+          cue.count +
+          '. Compare the main surface and frequency of emphasis with the source, including where it stays neutral.',
+      })
+  }
   for (const key of ['outlined', 'filled']) {
     const row = link[key]
     if (!row || ui[key] === 'repeated' || (row.count === 1 && ui[key] === 'one')) continue

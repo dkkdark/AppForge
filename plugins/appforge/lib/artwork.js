@@ -224,15 +224,14 @@ function admit(s, id, d, src, dest, dir, manifest, sheet, crop, frames = {}) {
     findings = review.assess(reading, review.instructions(s, id))
     if (!native && s.artDirection >= 4) {
       const peer = s.field.peerTests.find((t) => t.sourceId === d.decisions.composition.sourceId)
-      findings.push(
-        ...require('./task-comparison').navigation(peer, reading.board.features, review.instructions(s, id)),
-      )
+      const compare = (features) =>
+        require('./task-comparison').navigation(peer, features, review.instructions(s, id), {
+          referenceMode: s.referenceMode,
+          styleTarget: s.styleTargets?.[Number(id.split('-')[1]) - 1],
+        })
+      findings.push(...compare(reading.board.features))
       for (const row of sample || []) {
-        for (const issue of require('./task-comparison').navigation(
-          peer,
-          row.reading?.features,
-          review.instructions(s, id),
-        )) {
+        for (const issue of compare(row.reading?.features)) {
           if (
             !findings.some(
               (f) => f.code === issue.code && f.evidence === issue.evidence && f.blocking === issue.blocking,

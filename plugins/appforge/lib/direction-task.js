@@ -92,17 +92,17 @@ function prepare(s, p) {
         : '\nFIRST VISIT. Show the real object from the first view. Use actual same-category product pages at this stage. Make each pictured choice unambiguous. Check one item through detail, decision and return. Keep the same item, fit and colour on every screen.'
     if (role === 'brand')
       p.instructions +=
-        ' Cite an assigned peer in decisions.composition. You may add one product-specific accent to the studied ground and ink if it serves a clear purpose. With documentary evidence include a real, visible credited photograph at working size inside the large region in the top 900 CSS pixels. Supply a working path at editable/demo.html for HTML. Use sheet-render editable index.html NEW_DIR --sample and inspect desktop, short laptop and phone previews. Supply an interactive native equivalent for native work.'
+        ' Cite an assigned peer in decisions.composition. Match ground, type and action colours by role and extent. Any new accent needs a product reason. With documentary evidence include a real, visible credited photograph at working size inside the large region in the top 900 CSS pixels. Supply a working path at editable/demo.html for HTML. Use sheet-render editable index.html NEW_DIR --sample and inspect desktop, short laptop and phone previews. Supply an interactive native equivalent for native work.'
     if (['curator', 'critic', 'art'].includes(role))
       p.instructions +=
-        ' In your assessment say what a newcomer can learn and what each main photograph proves. Test navigation, links and the actual subject. Reject a visual surrogate or a technically usable page from the wrong stage. Use the first impression even if all automated checks pass.'
+        ' Check what each main photo proves. Require the missing subject when the decision needs it. Test navigation, links and the actual subject. Reject a visual surrogate or a technically usable page from the wrong stage. Use the first impression even if all automated checks pass.'
   }
   if (s.artDirection >= 4 && ['brand', 'kit', 'compose', 'build'].includes(role))
     p.instructions +=
       '\nUse the closest working product as the visual standard. Check its proportions and link treatment before adding a component. If its photos, titles or text open items directly, preserve that path. No default button, border, fill or extra label. Keep semantic actions and visible focus.'
   if (s.artDirection >= 4 && ['curator', 'critic', 'art'].includes(role))
     p.instructions +=
-      '\nCompare each peer and the work side by side at equal size before consulting the rationale. For each peers row give visual separately from functional evidence. Compare the scale, density, image treatment and how a person recognises the next action. Name a concrete difference. Check any extra buttons, outlines, fills, captions and repeated links against comparable roles. Require repair of unjustified differences, even if the flow works. A deliberate accessibility or user requirement can justify a departure. No copied identity.'
+      '\nCompare each peer and the work side by side at equal size before consulting the rationale. For each peers row give visual separately from functional evidence. Compare scale, density, subjects and colour distribution. Name where an accent appears, how often and what stays neutral. Similar swatches can serve opposite roles. Check any extra buttons, outlines, fills, captions and repeated links against comparable roles. Require repair of unjustified differences, even if the flow works. A deliberate accessibility or user requirement can justify a departure. No copied identity.'
   if (s.productMedia?.length) {
     data.productMedia = s.productMedia.map(({ digest, ...row }) => row)
     p.instructions +=

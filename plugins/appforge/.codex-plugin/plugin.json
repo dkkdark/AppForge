@@ -1,5 +1,5 @@
 {
- "name":"appforge","version":"3.8.0",
+ "name":"appforge","version":"3.9.0",
  "description":"Compare real products and editable design directions, then build and test the chosen website, app or game.",
  "skills":"./skills/",
  "interface":{

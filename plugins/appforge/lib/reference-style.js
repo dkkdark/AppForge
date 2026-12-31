@@ -387,7 +387,15 @@ function relatedPalette(palette, colors, allowInk = false, allowAccent = false) 
   const tones = palette.map((c) => lab(rgb(c)))
   const unrelated = tones
     .map((tone, i) => ({ tone, i }))
-    .filter(({ tone }) => !colors.some((sample) => dist(tone, lab(rgb(sample.value))) <= 0.15))
+    // An applied contrast adjustment must not buy another full adjustment.
+    .filter(
+      ({ tone }) =>
+        !colors.some(
+          (sample) =>
+            dist(tone, lab(rgb(sample.value))) <= 0.15 &&
+            (!sample.sampled || dist(tone, lab(rgb(sample.sampled))) <= 0.15),
+        ),
+    )
   if (!unrelated.length) return true
   if (!allowInk || unrelated.length !== 1) return false
   const {

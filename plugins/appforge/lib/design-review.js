@@ -627,6 +627,9 @@ const arrow = /(?<!\p{L})(?:стрел(?:оче?к|ок|к)\p{L}*|arrows?|chevro
 const zoom =
   /(?<!\p{L})(?:луп[аыу]|приблиз(?:ить|ьте|ь)|приближен(?:и[еяю]|ии|ием)|приближать|масштабирован\p{L}*|увелич(?:ить|ени[ея])\s+(?:фото|сним|образ|изображ|детал)\p{L}*|зум\p{L}*|zoom(?:ing)?|magnif\p{L}*|loupe)(?!\p{L})/iu
 const topics = {
+  'inspect-opening-colours':
+    /(?:бежев|(?:кремов|молочн|т[её]пл)\p{L}* (?:фон|подложк)|слонов\p{L}* кост|\b(?:beige|cream (?:paper|background)|ivory|warm paper|off[ -]white)\b)/iu,
+  'inspect-italic-heading': /(?:курсив|\bitalics?\b)/iu,
   'dot-separator':
     /(?:точ(?:ки|ек|ку|к[ао]ми|к[ау])\s+(?:между|вместо|как разделител)|точ(?:ечн|к[иа]-)\p{L}*\s*разделител|разделител\p{L}*\s+точк|middle dots?|separator dots?|(?:dot|bullet) separators?)/iu,
   'arrow-glyph': arrow,
@@ -802,6 +805,23 @@ function assess(reading, brief = '') {
       if (banned || row.count > 1 || role === 'repeated')
         inspect(code, row.example + ' ×' + row.count, banned)
     }
+    if (f.opening) {
+      const { ground, split, label, count, colour, fill } = f.opening
+      inspect(
+        'inspect-opening-colours',
+        ground +
+          ' ground, ' +
+          (split ? 'split italic title, ' : '') +
+          colour +
+          (fill ? ' fill ' : ' link ') +
+          label +
+          ' ×' +
+          count,
+        preference('inspect-opening-colours', brief) === false,
+      )
+    }
+    if (f.italicTitle && preference('inspect-italic-heading', brief) === false)
+      inspect('inspect-italic-heading', f.italicTitle, true)
     if (f.tracked >= 3) inspect('repeated-tracking', f.tracked)
     for (const [feature, code, hint] of [
       ['labelLine', 'label-underline', 'underlined heading, navigation or control'],
@@ -929,12 +949,18 @@ async function product(page, step = {}) {
   return {
     version: 1,
     issues: assess({ product: row }),
-    ...(row.features.inlineLine || row.features.sectionRules || row.features.navigation
+    ...(row.features.inlineLine ||
+    row.features.sectionRules ||
+    row.features.navigation ||
+    row.features.italicTitle ||
+    row.features.opening
       ? {
           lines: {
             inlineLine: row.features.inlineLine,
             sectionRules: row.features.sectionRules,
             navigation: row.features.navigation,
+            ...(row.features.opening && { opening: row.features.opening }),
+            ...(row.features.italicTitle && { italicTitle: row.features.italicTitle }),
           },
         }
       : {}),
@@ -1047,5 +1073,6 @@ module.exports = {
   enforce,
   inspectVectors,
   requestedLinkButtons,
+  preference,
   instructions,
 }

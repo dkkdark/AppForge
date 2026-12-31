@@ -209,7 +209,92 @@ module.exports = function surfaceCraft({ root, clean, visible, hidden }) {
   // optical review. No automatic movement or rejection.
   let measured = 0,
     ctx
+  // Inspect the first viewport as a whole. A segmented title, a colour or a
+  // booking link on its own says nothing about the fit of a design.
+  const actions = new Map()
+  function tone(css) {
+    const rgb = /^rgb\((\d+), (\d+), (\d+)\)$/.exec(css)?.slice(1).map(Number)
+    if (rgb)
+      return {
+        hex:
+          '#' +
+          rgb
+            .map((v) => v.toString(16).padStart(2, '0'))
+            .join('')
+            .toUpperCase(),
+        spread: Math.max(...rgb) - Math.min(...rgb),
+        warm: Math.min(...rgb) >= 210 && rgb[0] - rgb[2] >= 8,
+      }
+  }
+  function action(el, s, box) {
+    if (
+      box.top < 0 ||
+      box.top >= innerHeight ||
+      box.height > 96 ||
+      el.closest(
+        'form,dialog,[role=toolbar],[role=grid],[aria-pressed],[aria-selected],[aria-expanded],:disabled',
+      ) ||
+      !el.matches('button,a[href],[role=button],[role=link]')
+    )
+      return
+    const label = clean(el.innerText)
+    if (
+      !label ||
+      label.length > 48 ||
+      !el.contains(
+        document.elementFromPoint(
+          box.left + box.width / 2,
+          Math.min(box.top + box.height / 2, innerHeight - 1),
+        ),
+      )
+    )
+      return
+    const fill = tone(s.backgroundColor)
+    const accent = fill?.spread >= 20 ? fill : tone(s.color)
+    if (!accent || accent.spread < 20) return
+    const key = label.toLowerCase() + accent.hex
+    if (!actions.has(key)) actions.set(key, { label, colour: accent.hex, fill: accent === fill, count: 0 })
+    actions.get(key).count++
+  }
+  function opening(features) {
+    if (root.matches('[data-uses],[data-trials]')) return
+    const title = root.querySelector('h1,[role=heading][aria-level="1"]')
+    const inView = title && visible(title) && title.getBoundingClientRect().top < innerHeight
+    const italic = (el) => /italic|oblique/.test(getComputedStyle(el).fontStyle)
+    const split =
+      !!inView &&
+      !italic(title) &&
+      [...title.querySelectorAll('*')].some((el) => visible(el) && clean(el.textContent) && italic(el))
+    if (split || (inView && italic(title))) features.italicTitle = quote(title.innerText)
+    const action = [...actions.values()].sort(
+      (a, b) => b.count - a.count || Number(b.fill) - Number(a.fill),
+    )[0]
+    if (!action || action.count < (split ? 2 : 3)) return
+    // Sample exposed UI surfaces only. A cream wall or tablecloth in a photo
+    // must not be interpreted as the site's paper colour.
+    const bounds = root.getBoundingClientRect()
+    const grounds = new Map()
+    for (let y = 0.5; y < 16; y++)
+      for (let x = 0.5; x < 10; x++) {
+        let el = document.elementFromPoint(
+          bounds.left + (x * Math.min(innerWidth, bounds.width)) / 10,
+          bounds.top + (y * Math.min(innerHeight, bounds.height)) / 16,
+        )
+        if (!el || !root.contains(el) || el.closest('img,svg,video,canvas,button,a,input,select')) continue
+        for (; el; el = el.parentElement) {
+          const s = getComputedStyle(el)
+          if (s.backgroundImage !== 'none') break
+          if (!solid(s)) continue
+          const paper = tone(s.backgroundColor)
+          if (paper?.warm) grounds.set(paper.hex, (grounds.get(paper.hex) || 0) + 1)
+          break
+        }
+      }
+    const [ground, hits] = [...grounds].sort((a, b) => b[1] - a[1])[0] || []
+    if (hits >= 5) features.opening = { ground, split, ...action }
+  }
   function control(el, s, box, copy) {
+    action(el, s, box)
     if (
       measured >= 12 ||
       notes['label-position'] ||
@@ -594,6 +679,7 @@ module.exports = function surfaceCraft({ root, clean, visible, hidden }) {
     numeral(el, s, clean(copy), null, name)
   }
   function finish(features) {
+    opening(features)
     linkSummary(features)
     if (splits > 1) notes['split-heading'] += ' (' + splits + ' splits)'
     for (const { code, example, n, min, max } of repeats.values())

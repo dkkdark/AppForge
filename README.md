@@ -1,4 +1,4 @@
-# AppForge 3.8.0
+# AppForge 3.9.0
 
 AppForge is a Codex plugin for designing and building a website, app or game from a brief. Type `$appforge` and describe the product in your own language. Attach any existing identity files or examples and say what you want to keep. The coordinator presents a private visual portfolio, a product map and two editable brand boards together. **Production waits for your choice.**
 
@@ -49,7 +49,7 @@ npm ci
 npm run package
 codex plugin marketplace add "$PWD/dist/forge-studio"
 codex plugin add appforge@forge-studio
-node "$PWD/plugins/appforge/forge.js" doctor --brief 3.8.0
+node "$PWD/plugins/appforge/forge.js" doctor --brief 3.9.0
 ```
 
 A packaged marketplace already includes runtime dependencies. Register its extracted `forge-studio` directory with `codex plugin marketplace add` and install `appforge@forge-studio`. Start a fresh conversation to load the updated skills.
@@ -62,7 +62,7 @@ The CLI stores a private run. The host supplies the designers, exposed tools and
 
 | Command after `node "$FORGE"` | Purpose |
 | --- | --- |
-| `doctor --brief 3.8.0` | Check the version, active path, browser, tools and any conflicting project checkout |
+| `doctor --brief 3.9.0` | Check the version, active path, browser, tools and any conflicting project checkout |
 | `start RUN "brief" [options.json]` | Begin the commission |
 | `sheet-render editable index.html capture --sample` | Measure the board and inspect a trusted local sample in editable/demo.html on desktop and phone |
 | `add-media RUN PHOTOS.json` | Add an array of new photo records between assignments |
