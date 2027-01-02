@@ -76,6 +76,11 @@ h3{font-size:clamp(24px,2vw,40px)}
 nav,.title>a,.resources,summary{font-size:.92em}
 nav{row-gap:.8em}article{min-width:0}p{max-width:68ch;text-wrap:pretty}
 .pair{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,520px),1fr));gap:3.75rem 2.4vw}
+@media(min-width:1120px){
+  .pair:has(>article:nth-child(3):last-child){grid-template-columns:repeat(3,minmax(0,1fr))}
+  .pair:has(>article:nth-child(3):last-child) .title{display:grid;grid-template-rows:1fr auto;justify-content:stretch;justify-items:start}
+  .pair:has(>article:nth-child(3):last-child) h2{font-size:clamp(24px,1.9vw,38px)}
+}
 .title{padding-bottom:.85em}
 .sheet{display:block;text-decoration:none}
 img{display:block;width:100%;height:auto;object-fit:contain;object-position:top center}
@@ -100,7 +105,13 @@ input:checked+label{color:#111;font-weight:700}input:focus-visible+label{outline
 .evidence-pair{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:1em;align-items:start}.evidence-pair img{display:block;width:100%;height:auto;max-height:58vh;object-position:top left;margin-top:.5em}@media(max-width:620px){.evidence-pair{grid-template-columns:minmax(0,1fr)}}
 .sample{display:none}input[value="uses"]:checked~.uses,input[value="before"]:checked~.before,input[value="after"]:checked~.after{display:block}
 .proof{margin:1em 0;max-width:70ch}.proof summary{cursor:pointer;color:#254974}.proof p{margin:.5em 0 1em}.sample img{height:auto;max-height:min(65vh,52vw)}.sample p{margin-top:1em}
-@media(min-width:1120px){#compare>article{display:block}#compare{row-gap:0}#compare .resources{align-self:start}}
+@media(min-width:1120px){
+  @supports(grid-template-rows:subgrid){
+    #compare{row-gap:0}
+    #compare>article{display:grid;grid-template-rows:subgrid;grid-row:span 5;padding-bottom:1.75rem}
+    #compare .resources,#compare .title{align-content:start}
+  }
+}
 .open-phone{display:none}
 @media(max-width:560px){.open-wide{display:none}.open-phone{display:initial}}
 @media(max-width:1119px){body{max-width:910px}.sheet img,.sample img{max-height:none;height:auto}.sample img{max-height:80vh}}
@@ -110,7 +121,10 @@ function render({ options, link, esc, ru, url, s }) {
   const tr = (r, e) => (ru ? r : e)
   const image = (file, alt) =>
     `<a class="sheet" href="${link(file)}"><img alt="${esc(alt)}" src="${link(file)}"></a>`
-  const a = (file, label) => `<a href="${link(file)}">${label}</a>`
+  const a = (file, label, fragment = '') => `<a href="${link(file)}${fragment}">${label}</a>`
+  const post = s.field?.signal?.collection
+    ? a(s.portfolioIndex, tr('Подборка стиля', 'Style collection'), '#collection')
+    : ''
   const choice = options.find((o) => o.slot === s.curator.recommended)
   const title = tr('Выбор направления', 'Choose a direction')
   const first = tr('Сравнение без подписей', 'Compare without labels')
@@ -140,12 +154,24 @@ function render({ options, link, esc, ru, url, s }) {
       ? `<a class="sheet" href="${link(sample)}" aria-label="${tr('Открыть', 'Open')} ${esc(o.name)}"><picture><source media="(max-width:560px)" srcset="${link(state('entry-390'))}"><img src="${link(state('entry-1440'))}" alt="${esc(f.firstRead)}"></picture></a>`
       : image(o.board, f.firstRead)
     const views = live
-      ? a(o.board, tr('Вся страница', 'Full board')) +
+      ? a(o.board, tr('Брендборд', 'Full board')) +
         (require('node:fs').existsSync(state('entry-1280'))
           ? a(state('entry-1280'), tr('На ноутбуке', 'Laptop'))
           : '') +
         a(state('entry-390'), tr('На телефоне', 'Phone'))
       : demo
+    const topics =
+      s.discovery?.baseline?.sections && live && require('node:fs').existsSync(state('visit-1280-1'))
+        ? `<details><summary>${tr('Дальше по странице', 'Further down the page')}</summary><div class="evidence-pair">${[
+            1, 2,
+          ]
+            .map((n) => {
+              const wide = state('visit-1280-' + n),
+                phone = state('visit-390-' + n)
+              return `<div>${image(wide, tr('На ноутбуке', 'Laptop'))}${a(phone, tr('На телефоне', 'Phone'))}</div>`
+            })
+            .join('')}</div></details>`
+        : ''
     const wordmark =
       b.mark === null
         ? a(state('signature'), tr('Начертание названия', 'Name treatment'))
@@ -187,7 +213,7 @@ function render({ options, link, esc, ru, url, s }) {
       board: `<article id="${l}"><div class="title"><h2>${name}</h2>${live ? a(sample, tr('Открыть сайт', 'Open website')) : a(o.board, full)}</div>
       ${screen}
       <div class="copy"><p>${esc(o.idea)}</p><p class="cost">${esc(f.weakestDetail)}</p></div>
-      <div class="resources">${views}<a href="#use-${l}">${tr('Применение', 'In use')}</a>${a(o.evidence, tr('Айдентика и источники', 'Identity and sources'))}${a(entry, tr('Исходник', 'Source'))}</div></article>`,
+      <div class="resources">${views}<a href="#use-${l}">${tr('Применение', 'In use')}</a>${a(o.evidence, tr('Айдентика и источники', 'Identity and sources'))}${a(entry, tr('Исходник', 'Source'))}</div>${topics}</article>`,
       use: `<article id="use-${l}"><div class="title"><h3>${name}</h3>${a(o.uses, full)}</div>
         <fieldset aria-label="${esc(o.name)}">
         ${states.map(([key, label], i) => `<input type="radio" name="sample-${l}" id="${l}-${key}" value="${key}" ${!i ? 'checked' : ''}><label for="${l}-${key}">${label}</label>`).join('')}
@@ -204,7 +230,7 @@ function render({ options, link, esc, ru, url, s }) {
       )
     : ''
   return `<!doctype html><html lang="${tr('ru', 'en')}"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>${title}</title><style>${css}</style><body>
-  <header id="top"><h1>${title}</h1><nav>${opening}${a(s.portfolioIndex, tr('Референсы', 'Visual references'))}${a(s.productMap, tr('Карта продукта', 'Product map'))}<a href="#use">${tr('В работе', 'In use')}</a>${url ? '<a href="' + esc(url) + '">Figma</a>' : ''}</nav></header>
+  <header id="top"><h1>${title}</h1><nav>${opening}${a(s.portfolioIndex, tr('Референсы', 'Visual references'))}${post}${a(s.productMap, tr('Карта продукта', 'Product map'))}<a href="#use">${tr('В работе', 'In use')}</a>${url ? '<a href="' + esc(url) + '">Figma</a>' : ''}</nav></header>
   <main><div id="compare" class="pair">${entries.map((e) => e.board).join('')}</div>
   <aside class="recommendation"><h3>${tr('Рекомендация', 'Recommendation')}  ${choice.label}</h3><p>${esc(s.curator.fidelity[choice.slot].productFit)}</p>${note ? '<p class="cost">' + note + '</p>' : ''}</aside>
   <section id="use"><div class="pair">${entries.map((e) => e.use).join('')}</div>

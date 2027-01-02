@@ -92,7 +92,8 @@ function slim(p) {
       d.primaryJourney = { id: d.journey.id, details: 'journey' }
     if (p.role === 'brand') {
       d.sources = d.sources.map((r) => pick(r, ['id', 'title', 'category', 'image', 'observation', 'avoid']))
-      if (d.signal?.decision === 'leave') d.signal = pick(d.signal, ['decision', 'reason'])
+      if (d.signal?.decision === 'leave' && !d.signal.collection)
+        d.signal = pick(d.signal, ['decision', 'reason'])
     }
     if (p.role === 'curator') {
       d.boards = d.boards.map((b) => ({

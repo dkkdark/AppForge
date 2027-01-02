@@ -1,10 +1,10 @@
 {
- "name":"appforge","version":"3.10.0",
+ "name":"appforge","version":"3.11.0",
  "description":"Compare real products and editable design directions, then build and test the chosen website, app or game.",
  "skills":"./skills/",
  "interface":{
    "displayName":"AppForge","shortDescription":"Product design, brand boards and tested builds",
    "category":"Productivity","capabilities":["Read","Write","Interactive"],
-   "defaultPrompt":["Use $appforge to present the product map, visual research and two editable brand boards. Wait for my choice.","Use $appforge to show me design options, wait for my choice, then build the complete product.","Use $appforge to redesign and test my existing app."]
+   "defaultPrompt":["Use $appforge to present the product map, visual research and three editable directions from familiar to bold. Wait for my choice.","Use $appforge to show me design options, wait for my choice, then build the complete product.","Use $appforge to redesign and test my existing app."]
  }
 }

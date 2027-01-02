@@ -144,7 +144,10 @@ function workKey(url) {
   return u.hostname.replace(/^www\./, '') + u.pathname.replace(/\/+$/, '') + u.search
 }
 
-function researchSchema(base, directions, edition = 1, game = false) {
+// Two proposals omit the middle study. Further proposals follow the first three.
+const boldIndex = (count) => Math.min(count, 3) - 1
+function researchSchema(base, directions, edition = 1, game = false, discovery, singleView = false) {
+  const fullVisit = edition >= 6 && !game && publicPage(discovery?.baseline?.arrival) && !singleView
   const shape = edition >= 5 && discoverySchema(game, edition).properties
   const phrase = { ...text, maxLength: 260 }
   const style = base.properties.directions.items.properties.style
@@ -181,7 +184,11 @@ function researchSchema(base, directions, edition = 1, game = false) {
   return record({
     ...(shape
       ? {
-          extension: record({ journeys: list(shape.journeys.items), inventory: list(shape.inventory.items) }),
+          extension: record({
+            journeys: list(shape.journeys.items),
+            inventory: list(shape.inventory.items),
+            ...(edition >= 6 && { shared: text }),
+          }),
         }
       : {}),
     scouting: { ...list(row, 6), maxItems: Math.max(10, 4 + directions) },
@@ -205,6 +212,15 @@ function researchSchema(base, directions, edition = 1, game = false) {
                         }),
                       }
                     : {}),
+                  ...(fullVisit && {
+                    beyond: record({
+                      image: text,
+                      observed: phrase,
+                      question: phrase,
+                      content: phrase,
+                      target: id,
+                    }),
+                  }),
                   cue: { ...text, maxLength: 96 },
                   ...(edition >= 4
                     ? {
@@ -232,6 +248,13 @@ function researchSchema(base, directions, edition = 1, game = false) {
     moodBoard: { ...list(record({ id: text, craftDnaSummary: text }), 3), maxItems: 5 },
     signal: record({
       ...(shape ? { trial: record({ sourceId: text, screen: id, change: phrase }) } : {}),
+      ...(edition >= 6 && {
+        collection: record({
+          sourceId: text,
+          technique: phrase,
+          frames: { ...list(record({ rect: style.properties.field, cue: phrase }), 2), maxItems: 2 },
+        }),
+      }),
       kind: { enum: ['current', 'forecast', 'aesthetic'] },
       sources: { ...list(text, 2), maxItems: 4 },
       observation: text,
@@ -272,7 +295,10 @@ function researchSchema(base, directions, edition = 1, game = false) {
 const publicPage = (stage) => ['introduction', 'catalogue', 'detail'].includes(stage)
 function needsOpening(discovery) {
   const stage = discovery?.baseline?.arrival
-  return stage === 'introduction' || (publicPage(stage) && discovery.visualEvidence === 'documentary')
+  return (
+    stage === 'introduction' ||
+    (publicPage(stage) && (discovery.visualEvidence === 'documentary' || !!discovery.baseline.sections))
+  )
 }
 
 // Validate the match twice, before and after the worker's files are admitted.
@@ -331,6 +357,34 @@ function validateResearch(d, stats, now = Date.now()) {
     evidence.some((r) => r.category === 'social') && new Set(evidence.map((r) => norm(r.creator))).size > 1,
     'Support the signal with independent work including a creator post',
   )
+  const collection = d.signal.collection
+  if (collection) {
+    const row = lookup(collection.sourceId)
+    assert(
+      row.category !== 'direct' &&
+        d.signal.sources.includes(row.id) &&
+        new URL(row.url).pathname.split('/').filter(Boolean).length,
+      'Cite a specific visual collection post from the signal, separate from product research',
+    )
+    distinct(
+      [collection.technique, ...collection.frames.map((f) => f.cue)],
+      'Identify two different works or frames in the same post',
+    )
+    const [a, b] = collection.frames.map((f) => f.rect)
+    const overlap = (i) => Math.max(0, Math.min(a[i] + a[i + 2], b[i] + b[i + 2]) - Math.max(a[i], b[i]))
+    assert(
+      Math.min(...a.slice(2), ...b.slice(2)) >= 96 &&
+        overlap(0) * overlap(1) < Math.min(a[2] * a[3], b[2] * b[3]) * 0.1,
+      'Select two separate readable examples in the visual collection',
+    )
+  }
+  if (collection && d.signal.decision === 'use') {
+    const { leadIds } = d.directions[boldIndex(d.directions.length)]
+    assert(
+      leadIds.includes(collection.sourceId) || leadIds.includes(d.signal.trial.sourceId),
+      'Assign the adopted visual collection or trial source to the bold study (third when present)',
+    )
+  }
   if (d.signal.kind === 'current') {
     const recent = evidence.filter((r) => now - Date.parse(r.date) <= 365 * 86400000)
     assert(
@@ -453,6 +507,34 @@ function afterResearch(discovery, field, game, restudy = false) {
     )
     trace(sourceId, inside.targets)
   }
+  const topics = field.peerTests.map((peer) => peer.beyond).filter(Boolean)
+  if (topics.length) {
+    assert(topics.length === 2, 'Include both peer continuations')
+    const sections = topics.map((topic) => topic.target)
+    distinct(sections, 'Map two distinct useful topics beyond the opening offer')
+    distinct(
+      topics.map((v) => v.question),
+      'Address two different visitor questions',
+    )
+    distinct(
+      topics.map((v) => v.content),
+      'Give each question its own specific answer or material',
+    )
+    for (const [i, topic] of topics.entries()) {
+      trace(field.peerTests[i].sourceId, [topic.target])
+      distinct(
+        [topic.observed, topic.question, topic.content],
+        'Distinguish the reference from the actual content',
+      )
+    }
+    assert(plan.journeys.length >= 2, 'Include a second useful visitor goal from the comparable products')
+    if (restudy)
+      assert(
+        sections.every((id) => discovery.baseline.sections?.includes(id)),
+        'Keep the agreed content during a visual restudy',
+      )
+    else plan.baseline = { ...plan.baseline, sections }
+  }
   for (const item of inventory)
     assert(covered.has(item.id), 'Tie the new destination to an observed product need: ' + item.id)
   const trial = field.signal.trial
@@ -503,12 +585,18 @@ function subjects(field, dir) {
     fs.writeFileSync(file, PNG.sync.write(out))
     return file
   }
+  const series = field.signal?.collection
+  if (series) {
+    for (const [i, frame] of series.frames.entries())
+      frame.crop = crop({ sourceId: series.sourceId, rect: frame.rect }, 'style-' + (i + 1), true)
+  }
   for (const [i, t] of (field.peerTests || []).entries()) t.crop = crop(t, 'peer-' + (i + 1), true)
   for (const [i, direction] of field.directions.entries()) {
     direction.study.subjectCrop = crop(direction.study.subject, 'subject-' + (i + 1))
   }
 }
 module.exports = {
+  boldIndex,
   publicPage,
   needsOpening,
   matchArrival,

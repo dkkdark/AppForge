@@ -123,7 +123,9 @@ function validateInputs(dir, manifest, entries, inherited = {}, forbidden = []) 
 }
 function exclusion(s) {
   const files = s.field.scouting.map((r) => r.image)
-  for (const t of s.field.peerTests || []) files.push(t.crop, t.phone, t.inside?.image)
+  for (const t of s.field.peerTests || []) files.push(t.crop, t.phone, t.inside?.image, t.beyond?.image)
+  files.push(s.field.signal?.collection?.image, s.field.signal?.trial?.image)
+  for (const f of s.field.signal?.collection?.frames || []) files.push(f.crop)
   for (const dir of s.field.directions) files.push(dir.study?.subjectCrop)
   for (const b of Object.values(s.brands || {})) {
     files.push(b.board, b.trials, b.uses)
@@ -270,6 +272,7 @@ function admit(s, id, d, src, dest, dir, manifest, sheet, crop, frames = {}) {
           review.instructions(s, id),
           s.discovery.visualEvidence === 'documentary',
           (media, large, height) => photoAtEntry(media, credits, manifest, large, height),
+          s.discovery.baseline?.sections,
         )
         require('./entry-sample').archive(inside(src, receipt), sample, dest)
       }

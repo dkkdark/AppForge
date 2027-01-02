@@ -132,6 +132,18 @@ function check(role, tests, d) {
     for (const [slot, f] of Object.entries(d.fidelity)) {
       const revise = d.revisions.some((r) => r.slot === slot)
       review(tests, f.peers, !revise, slot)
+      const evidence = new Set()
+      for (const { beyond } of tests) {
+        if (!beyond) continue
+        const seen = norm(f.continuation?.[beyond.target] || '')
+        assert(
+          seen &&
+            !evidence.has(seen) &&
+            ![beyond.observed, beyond.question, beyond.content].map(norm).includes(seen),
+          'Describe what the visitor actually found at ' + beyond.target + ' in ' + slot,
+        )
+        evidence.add(seen)
+      }
       if (f.visit) {
         assert(
           norm(f.visit.desktop) !== norm(f.visit.phone),

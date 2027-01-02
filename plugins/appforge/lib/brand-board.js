@@ -145,6 +145,15 @@ function packet(s, id, base) {
                             }),
                           }
                         : {}),
+                      ...(s.discovery?.baseline?.sections
+                        ? {
+                            continuation: obj(
+                              Object.fromEntries(
+                                s.discovery.baseline.sections.map((id) => [id, { ...text, maxLength: 260 }]),
+                              ),
+                            ),
+                          }
+                        : {}),
                       color: text,
                       type: text,
                       productFit: text,
@@ -534,6 +543,7 @@ function checkPacket(packet, d, src) {
     distinctBoards: !!packet.data.study,
     field: {
       scouting: sources,
+      signal: packet.data.signal,
       peerTests: packet.data.peerTests,
       directions: [{ leadIds, study: packet.data.study }],
     },

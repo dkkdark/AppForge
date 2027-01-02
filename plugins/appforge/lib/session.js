@@ -63,7 +63,7 @@ function start(root, brief, options = {}, coordinated = false) {
   const {
     scope = 'product',
     preview = prescribed ? 'quick' : 'staged',
-    directions = 2,
+    directions = preview === 'staged' && scope !== 'edit' ? 3 : 2,
     rounds = 2,
     manual = scope === 'product' || (scope === 'design' && (!!game || preview === 'staged')),
     fixedMark = false,
@@ -129,6 +129,8 @@ function start(root, brief, options = {}, coordinated = false) {
         /\.(?:svg|ai|eps|pdf|fig|sketch|afdesign|png|jpe?g|webp)$/i.test(markSource),
         'Use the supplied mark file in a supported image or design format')
     }
+    assert(options.singleView === undefined || typeof options.singleView === 'boolean', 'singleView must be boolean')
+    assert(!options.singleView || !game, 'singleView only applies to a limited public web visit')
     assert(options.screenApproval === undefined || typeof options.screenApproval === 'boolean', 'screenApproval must be boolean')
     if (game && options.dimensions !== undefined) {
       assert([2,3].includes(options.dimensions),'Use dimensions 2 or 3 for a game')
@@ -148,7 +150,8 @@ function start(root, brief, options = {}, coordinated = false) {
     ...(stagedMode ? {
       scouting: true, studioV3: true, brandFirst: true, referenceStyle: true,
       distinctBoards: true, distinctMotifs: true, referenceMode, brandReferences,
-      artDirection: 5, screenApproval: options.screenApproval === true,
+      ...(options.singleView ? { singleView: true } : {}),
+      artDirection: 6, screenApproval: options.screenApproval === true,
     } : studioMode ? { scouting: true, studioV2: true } : coordinated && !game && (scope!=='edit'||expand) ? {scouting:true,trace:true} : {}),
     owner: 'invoking session',
     studio: true,

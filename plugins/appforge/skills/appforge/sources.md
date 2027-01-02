@@ -18,6 +18,12 @@ For an introductory website examine how two real providers present the offer to 
 
 Do not commission a different website for each row. Reuse an observed frame where it genuinely supports multiple decisions. Resolve one remaining doubt with a targeted lookup. Show the sources and what changed in the private review. Keep competitor pixels, restrictions and design commentary off the public product.
 
+## Finding a style in use
+
+Search for a collection the same way a designer would look for a group of examples. Pair a material or an operation with a medium and terms such as *graphic trends*, *series*, *visual research*, *process*, *roundup* or their local equivalents. Follow an author to a specific illustrated post or a named section of a curated publication. Inspect several pieces in it. A useful board shows what varies as well as what repeats.
+
+For examples of the format see [It's Nice That’s collection of graphic trends](https://www.itsnicethat.com/features/forward-thinking-graphic-trends-2026-graphic-design-120126) or [a Creative Boom brief with different approaches to the same florist](https://www.creativeboom.com/inspiration/boom-brief-7-how-you-branded-petal-stem-a-florist-built-on-friendship/). Find a fresh fit for the actual commission. Include the publisher, maker, date if available and full frame. Follow one construction through to its application. A way of assembling an image, setting a sequence in motion or drawing a repeat can inform a product without dictating its navigation, typography or palette.
+
 ## Where to look
 
 **Flows.** Start at the actual products. If available, use read-only [Mobbin](https://mobbin.com/mcp) screen or flow search, [Refero](https://refero.design/) or the relevant platform's interface guidance. Inspect the moment of choice and the next step. A gated library is optional. For games prefer a permitted play session or a credited gameplay recording over promotional art.

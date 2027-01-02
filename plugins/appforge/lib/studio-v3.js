@@ -458,6 +458,7 @@ function checkCommission(p, d, src, cropDir, restudy = false) {
   commission.matchArrival(d, discovery, referenceMode)
   const field = {
     ...d,
+    signal: structuredClone(d.signal),
     directions: structuredClone(d.directions),
     ...(d.peerTests ? { peerTests: structuredClone(d.peerTests) } : {}),
     scouting: d.scouting.map((r) => ({ ...r, image: inside(src, r.image) })),
@@ -493,6 +494,12 @@ function checkCommission(p, d, src, cropDir, restudy = false) {
             journeys: discovery.journeys.length,
             ...(cropDir ? { inside: field.peerTests.map((t) => t.inside.image) } : {}),
           }
+        : {}),
+      ...(cropDir && field.signal?.collection
+        ? { styleFrames: field.signal.collection.frames.map((f) => f.crop) }
+        : {}),
+      ...(cropDir && field.peerTests?.[0]?.beyond
+        ? { beyond: field.peerTests.map((t) => t.beyond.image) }
         : {}),
       ...(cropDir && field.peerTests ? { peers: field.peerTests.map((t) => t.crop) } : {}),
       ...(cropDir && field.peerTests?.some((t) => t.phone)
@@ -1244,7 +1251,7 @@ function accept(s, role, id, d, source, dest, actor, root, archive, helpers) {
       const request = revisit.context(s)
       checkSchema(
         revisit.schema(
-          commission.researchSchema(schema, s.directions, s.artDirection, s.game),
+          commission.researchSchema(schema, s.directions, s.artDirection, s.game, s.discovery, s.singleView),
           request.slots,
         ),
         d,
@@ -1257,7 +1264,7 @@ function accept(s, role, id, d, source, dest, actor, root, archive, helpers) {
       })
     }
     const research = s.artDirection
-      ? commission.researchSchema(schema, s.directions, s.artDirection, s.game)
+      ? commission.researchSchema(schema, s.directions, s.artDirection, s.game, s.discovery, s.singleView)
       : schema
     // Early first-visit studies recorded a page role but no control counts.
     // Revisiting one author must preserve the other author's original sources.

@@ -140,7 +140,7 @@ test('3.6 runs retain the guidance and discovery schema from before the arrival 
   const journal = path.join(root, 'session.json')
   const entry = read(journal)
   const current = session.packet(root, 'discover')
-  assert.equal(current.artDirection, 5)
+  assert.equal(current.artDirection, 6)
   assert.ok(current.schema.properties.baseline.required.includes('arrival'))
   entry.artDirection = 3
   require('../plugins/appforge/lib/workflow').syncState(entry)
@@ -431,4 +431,47 @@ test('an unlabelled first look mixes equal viewport pixels only, preserving the 
   assert.equal(job('two').mixedOpenings, undefined)
   peerTests[0].arrival = 'workspace'
   assert.equal(job('three').mixedOpenings, undefined)
+})
+
+test('a visit needs two readable answers at actual size, across breakpoints and after archiving', async (t) => {
+  const entry = require('../plugins/appforge/lib/entry-sample')
+  const { files } = require('../plugins/appforge/lib/files')
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'af-below-'))
+  const browser = await launch()
+  t.after(async () => {
+    await browser.close()
+    fs.rmSync(dir, { recursive: true, force: true })
+  })
+  const demo = async (a, b, css = '') => {
+    fs.writeFileSync(
+      path.join(dir, 'demo.html'),
+      `<!doctype html><meta name="viewport" content="width=device-width, initial-scale=1"><style>body{margin:0} header{height:70vh} main{max-width:730px;margin:auto} section{padding:10vh 5vw;min-height:44vh} ${css}</style><header><h1>Flowers</h1></header>
+    <main><section data-visit="pick">${a}</section><section data-visit="care">${b}</section></main>`,
+    )
+    const images = {}
+    const rows = await entry.capture(browser, dir, files(dir), images)
+    return { images, rows }
+  }
+  const first = '<h2>Collection</h2><p>Bring your order number to the shop.</p>',
+    second = '<h2>Care</h2><p>Find the cut and care note inside the wrap.</p>'
+  const validate = (rows, ids = ['pick', 'care']) => entry.check(rows, 'Flower shop', false, null, ids)
+  const { images, rows } = await demo(first, second)
+  validate(rows)
+  assert.throws(() => validate(rows, ['care', 'bad']), /data-visit/)
+  const hidden = structuredClone(rows)
+  hidden[1].topics[0].visible = false
+  assert.throws(() => validate(hidden), /390px/)
+  assert.throws(() => validate(rows.map(({ topics, ...row }) => row)), /data-visit/)
+  await assert.rejects(demo(first, '<h2>Care</h2><a href="#more">See more</a>'), /substantive/)
+  await assert.rejects(
+    demo(first, second, '@media(max-width:500px){[data-visit=care]{display:none}}'),
+    /care on 390px/,
+  )
+  const same = await demo(first, first)
+  assert.throws(() => validate(same.rows), /repeats/)
+  for (const [name, bytes] of Object.entries(images)) fs.writeFileSync(path.join(dir, name), bytes)
+  const dest = path.join(dir, 'review')
+  fs.mkdirSync(dest)
+  fs.copyFileSync(path.join(dir, 'entry-390.png'), path.join(dir, 'visit-390-2.png'))
+  assert.throws(() => entry.archive(path.join(dir, 'receipt.json'), rows, dest), /same viewport image/)
 })

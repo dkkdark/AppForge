@@ -1,7 +1,15 @@
 // Keep new commissions independent of the longer guides used by archived journals.
 const fs = require('node:fs')
 const path = require('node:path')
-const { discoverySchema, researchSchema, needsOpening, text, list, record } = require('./commission')
+const {
+  boldIndex,
+  discoverySchema,
+  researchSchema,
+  needsOpening,
+  text,
+  list,
+  record,
+} = require('./commission')
 const art = require('./artwork')
 const read = (name, edition) =>
   fs
@@ -21,6 +29,19 @@ const common = [
   'If a real capability is missing, tell the coordinator what is blocked, the attempted tools, the exact app, font, access or asset needed and the best honest alternative. Do not invent evidence.',
   'Use the live JSON schema, short concrete statements and files relative to the response. FORGE is tools.directory/forge.js. Do not edit the journal.',
 ].join(' ')
+
+// Assign the amount of experimentation, never a look, palette or fixed layout.
+function range(n) {
+  const options = [
+    'Familiar. Match the strongest conventional peer on clarity, detail and ease. Make the ordinary version excellent.',
+    'Measured. Recompose around one product-specific experiment with imagery, format, drawing or interaction. Keep the path familiar.',
+    'Bold. Give one decisive moment an original composition, drawing, image sequence or interaction derived from the work. Make it unmistakable at normal and phone sizes. A small repeated icon alone rarely changes the experience. Show the full moment alongside a plain version in trials. Keep the stronger result. If the idea obscures the task, try another construction.',
+  ]
+  if (n === 2) options.splice(1, 1)
+  while (options.length < n)
+    options.push('Independent. Explore a different useful treatment from the fieldwork.')
+  return options
+}
 
 function prepare(s, p) {
   const { role, data } = p
@@ -65,7 +86,8 @@ function prepare(s, p) {
     data.primaryJourney = s.discovery.journeys.find((j) => j.id === s.discovery.baseline.journey)
     if (role !== 'research' && role !== 'technical')
       data.peerTests = s.field.peerTests.map(
-        ({ sourceId, cue, check, crop, appearance, arrival, phone, inside }) => ({
+        ({ sourceId, cue, check, crop, appearance, arrival, phone, inside, beyond }) => ({
+          ...(beyond ? { beyond } : {}),
           ...(inside ? { inside } : {}),
           sourceId,
           ...(arrival ? { arrival } : {}),
@@ -121,7 +143,7 @@ function prepare(s, p) {
     data.referenceMode = s.referenceMode
   }
   if (role === 'research') {
-    p.schema = researchSchema(p.schema, s.directions, s.artDirection, s.game)
+    p.schema = researchSchema(p.schema, s.directions, s.artDirection, s.game, s.discovery, s.singleView)
     if (s.artDirection >= 5) {
       if (s.game) data.game = s.game
       data.scope = s.scope
@@ -298,6 +320,60 @@ function prepare(s, p) {
   if (s.artDirection >= 3 && ['kit', 'compose', 'build'].includes(role))
     p.instructions +=
       '\nKeep the original SVGs and licence notices with approved UI icons. For new library assets include kind icon, the SVG file, original URL as source, creator, rights and local licence path as license. One family can carry all ordinary controls. No decorative icon quota.'
+  if (s.artDirection >= 6) {
+    const bold = boldIndex(s.directions)
+    if (role === 'discover' && !s.game && !s.singleView)
+      p.instructions +=
+        '\nFor a public site plan real information and secondary goals, including what happens after the first choice. Do not silently restrict an open brief to a short presentation. A single page still needs useful depth. Consider a different visit such as returning, comparing, planning or help. Keep facts open until verified.'
+    if (role === 'research') {
+      data.range = range(s.directions)
+      if (!data.revisit) p.instructions += '\n' + read('collection', s.artDirection)
+    }
+    if (s.field?.extension && role !== 'research' && role !== 'technical') {
+      p.data.shared = s.field.extension.shared
+      if (p.data.signal?.collection) {
+        const source = s.field.scouting.find((r) => r.id === p.data.signal.collection.sourceId)
+        p.data.signal.collection = { ...p.data.signal.collection, image: source.image, avoid: source.avoid }
+      }
+    }
+    if (role === 'brand') {
+      const index = Number(p.id.split('-')[1]) - 1
+      data.approach = range(s.directions)[index]
+      p.instructions +=
+        '\nFollow data.approach. Inspect both collection frames. Use the same evidence and offer throughout. Choose the sequence, scale and rhythm of later material yourself. Changing only colour or spacing is insufficient. Keep the listing usable.'
+      // All makers see the collection. Giving each the same graphic recipe
+      // made ordinary and experimental versions converge on identical motifs.
+      if (index !== bold && data.signal?.collection) {
+        data.signal = { collection: data.signal.collection }
+        p.instructions +=
+          '\nUse the collection for context. Follow the moment in your own study. Leave a graphic treatment out when the photograph or an ordinary control does the work.'
+      }
+      if (s.discovery.baseline.sections) {
+        data.otherGoals = s.discovery.journeys
+          .filter((job) => job.id !== data.journey.id && job.id !== data.primaryJourney.id)
+          .map((job) => job.goal)
+        p.instructions +=
+          '\nShow both peerTests[].beyond answers directly in demo.html. Mark each independent region data-visit="TARGET" with its target ID. Native authors show equivalent states. Keep otherGoals in reach where a visitor would expect them, including help on return. A section needs actual material. Make the next action and return work. Leave production-only integrations for the build.'
+      }
+    }
+    if (
+      s.selectedKitId &&
+      s.selectedKitId !== 'kit-' + (bold + 1) &&
+      ['kit', 'compose', 'build', 'critic', 'art'].includes(role)
+    )
+      delete p.data.signal
+    if (role === 'curator') {
+      p.data.range = range(s.directions)
+      p.instructions +=
+        '\nAfter first look check the range. Reject changes of offer, currency, names, graphic filler or an interchangeable skin. Verify the bold idea against the collection and actual task. In originality compare the trials. Locate what visibly changes for the visitor at actual size, beyond the addition of a decorative icon. Ask for a revision if the only change is styling or if the effect obscures the product. A real photograph must depict its stated subject. A studio, person or raw material cannot stand in for the listed item.'
+      if (s.discovery.baseline.sections)
+        p.instructions +=
+          '\nScroll every visit on both sizes. Tab to any linked photograph and check that focus is visible over the image. For each continuation ID report what you actually find, try its next step and return. Compare depth with the lower peer captures. Check access to secondary goals, including return visits. Require repair of missing, thin or repeated answers.'
+    }
+    if (s.discovery?.baseline?.sections && ['compose', 'build', 'critic', 'art'].includes(role))
+      p.instructions +=
+        '\nPreserve the accepted visit including both beyond topics, their actual material and next steps. Recheck lower content and the secondary journey against the two peers. Confirm every photo supports the exact subject.'
+  }
   return p
 }
 function productionSchema(role, base, discovery, edition = 1) {

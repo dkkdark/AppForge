@@ -36,20 +36,24 @@ function archiveInside(field, source, dir) {
   ])
     seen.add(hash(png(file).data))
   for (const [i, test] of field.peerTests.entries()) {
-    const file = inside(source, test.inside.image)
-    assert(
-      /\.png$/i.test(file) && fs.statSync(file).size <= 32000000,
-      'Save an inside PNG for ' + test.sourceId,
-    )
-    const im = png(file)
-    const key = hash(im.data)
-    assert(
-      !seen.has(key) && Math.min(im.width, im.height) >= 240,
-      'Show a different, readable inside state for ' + test.sourceId,
-    )
-    seen.add(key)
-    test.inside.image = path.join(dir, 'inside-' + (i + 1) + '.png')
-    fs.copyFileSync(file, test.inside.image, fs.constants.COPYFILE_EXCL)
+    for (const kind of ['inside', 'beyond']) {
+      const shot = test[kind]
+      if (!shot) continue
+      const file = inside(source, shot.image)
+      assert(
+        /\.png$/i.test(file) && fs.statSync(file).size <= 32000000,
+        'Save a local ' + kind + ' PNG for ' + test.sourceId,
+      )
+      const im = png(file)
+      const key = hash(im.data)
+      assert(
+        !seen.has(key) && Math.min(im.width, im.height) >= 240,
+        'Show a different, readable ' + kind + ' state for ' + test.sourceId,
+      )
+      seen.add(key)
+      shot.image = path.join(dir, kind + '-' + (i + 1) + '.png')
+      fs.copyFileSync(file, shot.image, fs.constants.COPYFILE_EXCL)
+    }
   }
 }
 

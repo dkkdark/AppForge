@@ -58,7 +58,9 @@ const discovery = {
     outcome: i ? 'Открыта книга' : 'Доступен список',
   })),
 }
-function setup(t, options = {}, brief = 'Библиотека выкроек') {
+// The existing one-screen fixture exercises an explicit two-option order.
+const compact = { directions: 2, singleView: true }
+function setup(t, options = compact, brief = 'Библиотека выкроек') {
   const temp = fs.mkdtempSync(path.join(os.tmpdir(), 'forge-directed-'))
   t.after(() => fs.rmSync(temp, { recursive: true, force: true }))
   const dir = fs.realpathSync(temp)
@@ -116,7 +118,7 @@ test('ordered example pages survive moved attachments and detect changes to the 
 test('planning locks all journeys and levels, preserving engine and dimensionality', (t) => {
   const { run, batch } = setup(t, { game: true, engine: 'Godot', dimensions: 3, levelCount: 2 })
   const { send, packet } = batch()('discover')
-  assert.equal(packet.artDirection, 5)
+  assert.equal(packet.artDirection, 6)
   assert.ok(packet.schema.required.includes('baseline'))
   assert.ok(packet.schema.properties.journeys.items.required.includes('mode'))
   assert.equal(packet.data.game.levelCount, 2)
@@ -166,6 +168,26 @@ test('explicit 2D gameplay takes precedence over a mention of 3D props', (t) => 
   assert.equal(session.load(run).discovery.gameSpec.dimensions, 2)
 })
 
+test('3.10 research packets remain resumable without new evidence and a third direction', (t) => {
+  const { run, batch } = setup(t, { directions: 2 })
+  const file = path.join(run, 'session.json')
+  const s = read(file)
+  s.artDirection = 5
+  workflow.syncState(s)
+  write(file, s)
+  batch()('discover').send(discovery)
+  const task = batch()('research')
+  const field = research(task.folder)
+  delete field.extension.shared
+  delete field.signal.collection
+  assert.equal(task.task.data.range, undefined)
+  task.send(field)
+  assert.deepEqual(session.load(run).pending, ['brand-1', 'brand-2'])
+  const old = batch()('brand-1')
+  assert.equal(old.task.data.approach, undefined)
+  assert.equal(old.task.data.productContext.baseline.sections, undefined)
+})
+
 test('research extends discovery once and sends the real inside states and the revised map to both designers', (t) => {
   const { run, batch } = setup(t)
   batch()('discover').send(discovery)
@@ -189,7 +211,9 @@ test('research extends discovery once and sends the real inside states and the r
     outcome: 'Select a previously consulted issue',
   }
   field.signal.decision = 'use'
-  field.extension = { journeys: [journey], inventory: [view] }
+  field.signal.sources.push('s2')
+  field.signal.trial.sourceId = 's2'
+  field.extension = { ...field.extension, journeys: [journey], inventory: [view] }
   const check = () => studio.checkCommission(task.packet, structuredClone(field), task.folder)
   assert.throws(check, /Tie the new destination/)
   const reference = field.scouting.find((r) => r.category === 'direct')
@@ -222,7 +246,8 @@ test('research extends discovery once and sends the real inside states and the r
       s.discovery.realViews,
     )
     assert.ok(fs.existsSync(data.peerTests[1].inside.image))
-    assert.ok(fs.existsSync(data.signal.trial.image))
+    if (key === 'brand-2') assert.ok(fs.existsSync(data.signal.trial.image))
+    else assert.deepEqual(Object.keys(data.signal), ['collection'])
   }
 })
 
@@ -298,7 +323,7 @@ function research(dir) {
   return {
     scouting,
     directions,
-    extension: { journeys: [], inventory: [] },
+    extension: { journeys: [], inventory: [], shared: 'Выкройки, номер 25' },
     peerTests: scouting.slice(0, 2).map((r, i) => ({
       inside: {
         url: r.url + '/detail',
@@ -325,6 +350,14 @@ function research(dir) {
     })),
     moodBoard: ['s1', 'd2', 'a1'].map((id) => ({ id, craftDnaSummary: 'Crop ' + id })),
     signal: {
+      collection: {
+        sourceId: 's1',
+        technique: 'Paper layers',
+        frames: [
+          { rect: [0, 0, 124, 115], cue: 'Cut paper on type' },
+          { rect: [134, 90, 178, 146], cue: 'Card at the fold' },
+        ],
+      },
       trial: { sourceId: 's1', screen: 'list', change: 'Fold in the preview' },
       kind: 'aesthetic',
       sources: ['s1', 'a2'],
@@ -404,9 +437,10 @@ test('research rejects invented subjects, weak trend evidence and untraceable st
 async function sheet(work, n, designation = 'Издание', endState = 'Открыто') {
   const { packet, folder } = work
   const root = path.join(folder, 'editable')
+  const full = packet.data.productContext?.baseline?.sections
   const family = 'Print' + n
   fs.mkdirSync(root)
-  fs.copyFileSync(localFonts[n - 1], path.join(root, 'face.ttf'))
+  fs.copyFileSync(localFonts[(n - 1) % 2], path.join(root, 'face.ttf'))
   fs.writeFileSync(path.join(root, 'rights.txt'), 'Local test only')
   const palette = packet.data.styleTarget.colors.map((c) => c.value)
   const [paper, ink] = palette
@@ -435,7 +469,17 @@ async function sheet(work, n, designation = 'Издание', endState = 'Отк
       <span data-proof="after" style="left:220px;top:22px">${endState}</span>
     </div></div></section><aside data-trials>Study ${n}</aside><script>void 0</script>`,
   )
-  const { rects: r } = await render(root, 'index.html', path.join(folder, 'rendered'))
+  if (full)
+    fs.writeFileSync(
+      path.join(root, 'demo.html'),
+      `<!doctype html><meta charset="utf-8"><meta name="viewport" content="width=device-width">
+    <link rel="stylesheet" href="type.css"><style>body{margin:0;padding:4vw;background:${paper};color:${ink};font:20px/1.3 ${family}}
+    main{max-width:64ch;margin:auto}figure{height:51vh;margin:0}img{height:100%;max-width:100%}section{margin:8vh 0;padding:12px 0}</style>
+    <main><h1>Выкройки</h1><figure><img alt="Лист" src="mark.svg"></figure>
+    <section data-visit="details"><h2>Платье</h2><p>Перед раскроем проверьте длину рукава по таблице в выпуске ${n}.</p></section>
+    <section data-visit="saved"><h2>Моя полка</h2><p>На прошлой неделе вы читали про втачной рукав и обработку шва.</p></section></main>`,
+    )
+  const { rects: r } = await render(root, 'index.html', path.join(folder, 'rendered'), { sample: !!full })
   const face = (rect) => ({ rect, family, weight: 400, file: 'face.ttf', reason: 'Open' })
   const cite = (sourceId, boardRect) => ({
     sourceId,
@@ -471,9 +515,9 @@ async function sheet(work, n, designation = 'Издание', endState = 'Отк
     nameCovered: 'Fold',
     userLessons: [],
     decisions: {
-      composition: cite('s' + n, r.composition),
-      imagery: cite('a' + n, r.imagery),
-      action: cite('d' + n, r.action),
+      composition: cite(full ? packet.data.study.sourceId : 's' + n, r.composition),
+      imagery: cite(full ? packet.data.leadIds[0] : 'a' + n, r.imagery),
+      action: cite('d' + (n === 3 ? 1 : n), r.action),
     },
     signatureRule: 'Cut',
     exception: 'Fine print',
@@ -541,7 +585,7 @@ test(
   'exhausted art review resumes only the failed direction, preserving the first reading and choice gate',
   { skip: !localFonts },
   async (t) => {
-    const { run, batch } = setup(t, { rounds: 0 })
+    const { run, batch } = setup(t, { ...compact, rounds: 0 })
     batch()('discover').send(discovery)
     const scout = batch()('research')
     scout.send(research(scout.folder))
@@ -620,8 +664,11 @@ async function reachChoice({ dir, run, batch }, stop = false) {
     assert.equal(work.packet.data.sources.length, 3)
     assert.equal(work.packet.data.primaryJourney.id, 'browse')
     assert.ok(work.task.data.peerTests.every((t) => fs.existsSync(t.crop) && fs.existsSync(t.inside.image)))
-    assert.ok(fs.existsSync(work.packet.data.signal.trial.image))
-    assert.equal(work.task.data.signal.trial, undefined)
+    for (const payload of [work.packet, work.task]) {
+      if (n === 2) assert.ok(fs.existsSync(payload.data.signal.trial.image))
+      else assert.deepEqual(Object.keys(payload.data.signal), ['collection'])
+    }
+    assert.ok(work.task.data.signal.collection.frames.every((f) => fs.existsSync(f.crop)))
     assert.ok(fs.existsSync(work.packet.data.study.subjectCrop))
     assert.ok(!work.packet.data.sources.some((r) => r.id === 's' + (3 - n)))
     const data = await sheet(work, n)
@@ -1081,7 +1128,7 @@ test(
   'a separate key screen decision occurs only when requested, including design-only delivery',
   { skip: !localFonts },
   async (t) => {
-    const result = setup(t, { scope: 'design', screenApproval: true })
+    const result = setup(t, { ...compact, scope: 'design', screenApproval: true })
     await reachChoice(result)
     await produce(result)
   },
@@ -1169,7 +1216,7 @@ test(
     const supplied =
       '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 60 60"><path d="M2 5 L55 28 L15 58z" fill="#151515"/></svg>'
     fs.writeFileSync(markFile, supplied)
-    const { run, batch } = setup(t, { markFile })
+    const { run, batch } = setup(t, { ...compact, markFile })
     fs.renameSync(markFile, path.join(assets, 'moved.svg'))
     const editor = batch()('discover')
     assert.equal(fs.readFileSync(editor.packet.data.brandMark.file, 'utf8'), supplied)
@@ -1187,5 +1234,163 @@ test(
     artist.send(response)
     const s = session.load(run)
     assert.equal(s.brands['brand-1'].markHash, s.brandMark.digest)
+  },
+)
+
+test(
+  'three new web proposals carry the same researched content through choice and portable review',
+  { skip: !localFonts },
+  async (t) => {
+    const { run, batch, dir } = setup(t, {})
+    batch()('discover').send(discovery)
+    const researchWork = batch()('research')
+    const f = research(researchWork.folder)
+    f.signal.decision = 'use'
+    const range = researchWork.task.data.range
+    assert.equal(new Set(range).size, 3)
+    f.extension.journeys.push({
+      id: 'resume',
+      goal: 'Continue reading',
+      mode: 'reading',
+      success: 'Read the last page',
+      recovery: 'Return to all books',
+    })
+    f.extension.inventory.push({
+      id: 'saved',
+      title: 'Saved patterns',
+      journeys: ['resume'],
+      entry: 'Visit the bookshelf',
+      kind: 'section',
+      content: 'Open the previous pattern',
+      outcome: 'See the last pattern',
+    })
+    f.directions.forEach((v, i) => (v.study.sourceId = 'd' + (i + 1)))
+    const third = structuredClone(f.directions[0])
+    third.study.emphasis = 'Start with a full sleeve and turn it'
+    f.directions.push(third)
+    f.peerTests.forEach((t, i) => {
+      const image = t.sourceId + '-below.png'
+      const im = PNG.sync.read(fs.readFileSync(path.join(researchWork.folder, t.sourceId + '.png')))
+      im.data.fill(91 + i, 0, 320 * 10 * 4)
+      fs.writeFileSync(path.join(researchWork.folder, image), PNG.sync.write(im))
+      t.beyond = {
+        image,
+        target: i ? 'saved' : 'details',
+        observed: i ? 'Reading shelf' : 'Sleeve guides',
+        question: i ? 'Where did I stop?' : 'How do sleeves fit?',
+        content: i ? 'Recent issues' : 'Measure against a chart',
+      }
+    })
+    const reject = (change, reason) => {
+      const bad = structuredClone(f)
+      change(bad)
+      assert.throws(() => researchWork.send(bad), reason)
+    }
+    reject((d) => delete d.signal.collection, /collection/)
+    reject((d) => {
+      d.signal.collection.frames[0].rect = d.signal.collection.frames[1].rect
+    }, /separate readable/)
+    reject((d) => {
+      d.signal.collection.sourceId = 'd1'
+    }, /visual collection post/)
+    reject((d) => {
+      d.directions[2].leadIds = ['d1', 'a1']
+    }, /bold study/)
+    reject((d) => delete d.peerTests[1].beyond, /beyond/)
+    reject((d) => {
+      d.peerTests[1].beyond.image = d.peerTests[0].inside.image
+    }, /beyond state/)
+    reject((d) => {
+      d.peerTests[1].beyond.target = 'details'
+    }, /distinct useful/)
+    reject((d) => {
+      d.peerTests[1].beyond.target = 'ghost'
+    }, /Unknown destination/)
+    const output = studio.checkCommission(
+      researchWork.packet,
+      f,
+      researchWork.folder,
+      path.join(dir, 'captures'),
+    )
+    assert.ok([...output.beyond, ...output.styleFrames].every((file) => fs.statSync(file).size > 0))
+    assert.equal(f.signal.collection.frames[0].crop, undefined)
+    researchWork.send(f)
+    assert.deepEqual(session.load(run).pending, ['brand-1', 'brand-2', 'brand-3'])
+    const artists = batch()
+    for (let n = 1; n <= 3; n++) {
+      const work = artists('brand-' + n)
+      assert.equal(work.task.data.approach, range[n - 1])
+      assert.equal(work.task.data.shared, f.extension.shared)
+      assert.deepEqual(work.task.data.otherGoals, ['Continue reading'])
+      assert.deepEqual(work.task.data.productContext.baseline.sections, ['details', 'saved'])
+      assert.ok(work.task.data.peerTests.every((p) => fs.existsSync(p.beyond.image)))
+      assert.ok(fs.existsSync(work.task.data.signal.collection.image))
+      assert.equal(!!work.task.data.signal.trial, n === 3)
+      const sample = await sheet(work, n)
+      work.send(sample)
+    }
+    const critique = batch()('curator')
+    const answer = curator()
+    answer.recommended = 'brand-3'
+    answer.observations['brand-3'] = 'Sleeve'
+    answer.fidelity['brand-3'] = { ...answer.fidelity['brand-1'], subject: 'Sleeve' }
+    for (const key of ['brand-1/brand-3', 'brand-2/brand-3'])
+      answer.motifs[key] = { ...answer.motifs['brand-1/brand-2'] }
+    for (const [i, v] of Object.values(answer.fidelity).entries()) {
+      v.visit = {
+        desktop: 'I can read the fitted shape',
+        phone: 'The reading shelf fits the narrow view',
+        result: 'meets',
+      }
+      v.continuation = {
+        details: 'I see a sleeve measurement in issue ' + (i + 1),
+        saved: 'The last pattern is shown below that',
+      }
+    }
+    const echoed = structuredClone(answer)
+    echoed.fidelity['brand-2'].continuation.saved = f.peerTests[1].beyond.content
+    assert.throws(() => critique.send(echoed), /actually found/)
+    critique.send(answer)
+    const state = session.load(run)
+    assert.equal(state.stage, 'choice-kit')
+    const dest = path.join(dir, 'show')
+    const kit = require('../plugins/appforge/lib/brand-gallery').portable(state, dest)
+    assert.equal(kit.boards, 3)
+    const local = read(path.join(dest, 'portfolio/mood-board.json'))
+    for (const file of [
+      ...local.signal.collection.frames.map((r) => r.crop),
+      ...local.peerTests.map((r) => r.beyond.image),
+    ]) {
+      assert.ok(!path.isAbsolute(file) && fs.existsSync(path.join(dest, 'portfolio', file)))
+    }
+    for (const slot of ['A', 'B', 'C'])
+      for (const width of [1280, 390])
+        for (const i of [1, 2])
+          assert.ok(fs.existsSync(path.join(dest, slot, 'visit-' + width + '-' + i + '.png')))
+    const gallery = fs.readFileSync(kit.index, 'utf8')
+    assert.match(gallery, /C\/visit-390-2.png/)
+    assert.match(gallery, /portfolio\/index\.html#collection/)
+    const post = fs.readFileSync(kit.portfolio, 'utf8')
+    assert.match(post, /id="collection"/)
+    assert.match(post, /\.\.\/C\/trials\.png/)
+    assert.doesNotMatch(gallery, /file:\/\//)
+    const browser = await probe.launch()
+    try {
+      const page = await browser.newPage({ viewport: { width: 1280, height: 720 } })
+      await page.goto(require('node:url').pathToFileURL(kit.index).href)
+      await page.locator('#C h2').evaluate((el) => {
+        el.textContent = 'A study with a long name that wraps on a laptop'
+      })
+      const row = await page
+        .locator('#compare>article>.sheet img')
+        .evaluateAll((imgs) => imgs.map((i) => i.getBoundingClientRect().top))
+      assert.equal(row.length, 3)
+      assert.equal(new Set(row).size, 1)
+    } finally {
+      await browser.close()
+    }
+    session.submit(run, 'select', 'C')
+    assert.equal(session.load(run).selectedKitId, 'kit-3')
+    assert.equal(session.packet(run, 'kit-3').data.peerTests[1].beyond.target, 'saved')
   },
 )

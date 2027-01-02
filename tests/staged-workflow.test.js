@@ -16,7 +16,8 @@ const { write } = require('../plugins/appforge/lib/files')
 // Exercise the exact stored 3.3 packet contract even as the default evolves.
 // Only the fixture removes new flags, never a user's saved run.
 function saved33(run, brief, options, coordinated) {
-  const status = session.start(run, brief, options, coordinated)
+  // 3.3 saved its own two-author count in the journal.
+  const status = session.start(run, brief, { directions: 2, ...options }, coordinated)
   const state = session.load(run)
   delete state.artDirection
   delete state.screenApproval

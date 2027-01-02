@@ -9,6 +9,87 @@ const screens = [
   { width: 1280, height: 720 },
 ]
 
+// Follow the maker's in-page anchors by scrolling only. A matching id in
+// a hidden template, header or menu is not evidence that a visitor gets an answer.
+async function continueVisit(page, width, pixels) {
+  const anchors = page.locator('[data-visit]')
+  const count = await anchors.count()
+  if (!count) return
+  const topics = []
+  assert(count === 2, 'Mark the two assigned answers with data-visit at ' + width + 'px')
+  for (let i = 0; i < count; i++) {
+    const topic = await anchors.nth(i).evaluate(async (el) => {
+      el.scrollIntoView({ block: 'center', behavior: 'instant' })
+      await document.fonts.ready
+      await Promise.all(
+        [...el.querySelectorAll('img')]
+          .filter((im) => im.offsetWidth && im.offsetHeight)
+          .map((im) => im.decode()),
+      )
+      await new Promise((resolve) => requestAnimationFrame(() => requestAnimationFrame(resolve)))
+      const rect = el.getBoundingClientRect()
+      const visible = (node) => {
+        const r = node.getBoundingClientRect()
+        return (
+          r.width > 0 &&
+          r.height > 0 &&
+          r.top < innerHeight &&
+          r.bottom > 0 &&
+          r.left < innerWidth &&
+          r.right > 0 &&
+          node.checkVisibility({ opacityProperty: true, visibilityProperty: true }) &&
+          [0.25, 0.5, 0.75].some((x) =>
+            node.contains(
+              document.elementFromPoint(
+                Math.max(0, r.left) + x * (Math.min(innerWidth, r.right) - Math.max(0, r.left)),
+                (Math.max(0, r.top) + Math.min(innerHeight, r.bottom)) / 2,
+              ),
+            ),
+          )
+        )
+      }
+      const result = { id: el.dataset.visit, text: el.innerText.trim().replace(/\s+/g, ' ').slice(0, 320) }
+      if (
+        el.closest('nav,footer,[role=navigation],[role=contentinfo]') ||
+        el.querySelector('[data-visit]') ||
+        !visible(el) ||
+        document.documentElement.scrollWidth > innerWidth + 1
+      )
+        return result
+      // A captioned visual can be the answer. A heading or links alone cannot.
+      const media = [...el.querySelectorAll('img,svg,video,canvas')].some((im) => {
+        const r = im.getBoundingClientRect()
+        return Math.min(r.width, r.height) >= 72 && visible(im)
+      })
+      const words = document.createTreeWalker(el, NodeFilter.SHOW_TEXT)
+      let copy = false
+      for (let node = words.nextNode(); node; node = words.nextNode()) {
+        const parent = node.parentElement
+        if (
+          !node.textContent.trim() ||
+          parent.closest(
+            'nav,script,style,svg,h1,h2,h3,h4,h5,h6,button,a,[role=heading],[role=link],[role=button]',
+          )
+        )
+          continue
+        if (visible(parent)) {
+          copy = true
+          break
+        }
+      }
+      return { ...result, visible: media || copy, bottom: Math.round(rect.bottom + scrollY) }
+    })
+    assert(topic.visible, 'Show substantive in-page material at ' + topic.id + ' on ' + width + 'px')
+    if (width !== 1440) {
+      const shot = await page.screenshot({ animations: 'disabled', caret: 'hide' })
+      pixels['visit-' + width + '-' + (i + 1) + '.png'] = shot
+      topic.digest = hash(shot)
+    }
+    topics.push(topic)
+  }
+  return topics
+}
+
 async function capture(browser, source, manifest, pixels) {
   assert(Object.hasOwn(manifest, 'demo.html'), 'Include a working first visit at editable/demo.html')
   const rows = []
@@ -103,8 +184,16 @@ async function capture(browser, source, manifest, pixels) {
           hover.push(await review.product(page))
         }
       }
+      const topics = await continueVisit(page, viewport.width, pixels)
       assert(!errors.length, label + ': ' + errors.join(', '))
-      rows.push({ ...viewport, digest: hash(shot), reading: row, hover, code: [...code].sort() })
+      rows.push({
+        ...viewport,
+        digest: hash(shot),
+        reading: row,
+        hover,
+        code: [...code].sort(),
+        ...(topics && { topics }),
+      })
     } finally {
       await context.close()
     }
@@ -112,7 +201,7 @@ async function capture(browser, source, manifest, pixels) {
   return rows
 }
 
-function check(rows, brief, documentary, photoVisible) {
+function check(rows, brief, documentary, photoVisible, sections) {
   assert(
     rows?.length === screens.length,
     'Run sheet-render with --sample to inspect the working first visit on desktop, phone and short laptop',
@@ -138,6 +227,22 @@ function check(rows, brief, documentary, photoVisible) {
         photoVisible(item.reading.media, [0, 0, width, height], height),
         'Ensure the subject photograph is visible in the first viewport of ' + where,
       )
+    if (sections) {
+      assert(
+        item.topics?.length === sections.length &&
+          sections.every((id) =>
+            item.topics.some((t) => t.id === id && t.visible && (width === 1440 || t.digest)),
+          ),
+        where + ' needs visible data-visit regions for ' + sections.join(', '),
+      )
+      const texts = item.topics.map((t) => t.text?.toLowerCase()).filter(Boolean)
+      assert(new Set(texts).size === texts.length, where + ' repeats the same secondary content')
+      if (width === 390)
+        assert(
+          item.topics.some((t) => t.bottom > height),
+          where + ' needs real content beyond the opening',
+        )
+    }
     for (const state of item.hover) review.enforce(state, brief, where + ' on hover')
   }
 }
@@ -148,16 +253,21 @@ function archive(receipt, report, dest) {
     path = require('node:path')
   const { inside, png } = require('./files')
   for (const [i, { width, height }] of screens.entries()) {
-    const name = 'entry-' + width + '.png'
-    const file = inside(path.dirname(receipt), name)
-    const bytes = fs.readFileSync(file)
-    assert(hash(bytes) === report[i].digest, 'Use the same viewport image as the receipt: ' + name)
-    const image = png(file)
-    assert(
-      image.width === width && image.height === height,
-      'Use the same viewport image as the receipt: ' + name,
-    )
-    fs.writeFileSync(path.join(dest, name), bytes, { flag: 'wx' })
+    const save = (name, digest) => {
+      const file = inside(path.dirname(receipt), name)
+      const bytes = fs.readFileSync(file)
+      assert(hash(bytes) === digest, 'Use the same viewport image as the receipt: ' + name)
+      const image = png(file)
+      assert(
+        image.width === width && image.height === height,
+        'Use the same viewport image as the receipt: ' + name,
+      )
+      fs.writeFileSync(path.join(dest, name), bytes, { flag: 'wx' })
+    }
+    save('entry-' + width + '.png', report[i].digest)
+    if (width !== 1440 && report[i].topics)
+      for (const [k, t] of report[i].topics.entries())
+        save('visit-' + width + '-' + (k + 1) + '.png', t.digest)
   }
 }
 // A keyboard or recovery fix need not change the resting image. Only code

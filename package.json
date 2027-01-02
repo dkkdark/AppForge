@@ -7,7 +7,7 @@
     "postcss": "8.5.35"
   },
   "name": "appforge-studio",
-  "version": "3.10.0",
+  "version": "3.11.0",
   "scripts": {
     "test": "node --test tests/*.test.js",
     "package": "node package.js",

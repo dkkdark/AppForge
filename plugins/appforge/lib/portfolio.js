@@ -28,6 +28,12 @@ header h1,header p.lead{margin:0}header p.lead{font-size:1em;line-height:1.42}
 .map{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:1em 4vw}
 .map details{margin:0;padding:12px 0}.map summary{text-decoration:none;font-weight:550}
 .map ul{padding-left:1.2em;margin-bottom:0}.map li{white-space:pre-line}.map li+li{margin-top:.6em}
+.grid article[data-category=direct] img{object-fit:cover;object-position:top;height:auto;max-height:clamp(215px,22vw,375px)}
+.collection{display:grid;grid-template-columns: minmax(0,1.3fr) minmax(260px,1fr);align-items:center;gap:3vw;margin:2.5rem 0}
+.collection h2{margin:.25em 0}.collection img{height:auto;max-height:52vh;object-position:center;background:none}
+.collection summary{line-height:1.55}.collection details[open] .examples{margin-top:1em}.collection .examples img{object-position:center;background:none}
+.examples{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:1em}.examples figure{margin:0}.examples img{height:clamp(115px,11vw,200px);object-position:left center}.examples figcaption{font-size:.88em}
+@media(max-width:850px){.collection{grid-template-columns:1fr}.collection img{max-height:65vw}}
 .context{display:grid;grid-template-columns:1fr 1fr;gap:4vw;margin:1.5em 0}
 @media(max-width:850px){header,.context,.map{grid-template-columns:1fr}header{margin-top:1.4em}.context,.map{gap:0}.contents{gap:8px 16px}.grid{gap:32px 3vw}}
 `
@@ -158,10 +164,51 @@ function product(brief, d, dest, links = '') {
   fs.writeFileSync(out, page(tr, tr('Карта продукта', 'Product map'), d.purpose, body))
   return out
 }
+// The cited post stays intact. The close-ups and captions are an aid to
+// comparison, retained in the private reading copy only.
+function stylePost(signal, rows, tr, dir, comparison) {
+  const study = signal.collection
+  if (!study) return ''
+  const post = rows.find((row) => row.id === study.sourceId)
+  const companions = rows
+    .filter((r) => r.category === 'social' && r.id !== post.id && signal.sources.includes(r.id))
+    .slice(0, 2)
+    .map(
+      (r) =>
+        `<figure><a href="${r.image}"><img src="${r.image}" alt="${esc(r.title)}"></a><figcaption><a href="${esc(r.url)}">${esc(r.creator)}</a></figcaption></figure>`,
+    )
+    .join('')
+  const slot = comparison && 'brand-' + (require('./commission').boldIndex(comparison.length) + 1)
+  const bold = comparison?.find((o) => o.slot === slot)
+  const trial =
+    bold && signal.decision === 'use'
+      ? `<details><summary>${tr('Проба в варианте ', 'Study in option ')}${esc(bold.label)}</summary>
+       <a href="../${esc(bold.label)}/trials.png"><img loading="lazy" src="../${esc(bold.label)}/trials.png" alt="${esc(bold.name)}"></a>
+       <a href="../index.html#${esc(bold.label)}">${tr('К макету', 'See the design')}</a></details>`
+      : ''
+  const views = study.frames
+    .map((f, i) => {
+      const dest = 'style-' + (i + 1) + '.png'
+      fs.copyFileSync(f.crop, path.join(dir, dest))
+      f.crop = dest
+      return `<figure><a href="${dest}"><img src="${dest}" alt="${esc(f.cue)}"></a><figcaption>${esc(f.cue)}</figcaption></figure>`
+    })
+    .join('')
+  return `<section class="collection" id="collection">
+    <a href="${post.image}"><img src="${post.image}" alt="${esc(post.title)}"></a>
+    <div><small>${tr('Подборка стиля', 'Style collection')}</small>
+    <h2><a href="${esc(post.url)}">${esc(post.title)}</a></h2>
+    <small>${esc(post.creator)}${post.date === 'archive' ? '' : ', ' + esc(post.date)}</small>
+    <p>${esc(study.technique)}</p>
+    ${companions ? `<div class="examples">${companions}</div><details><summary>${tr('Сравнить два фрагмента', 'Compare two details')}</summary><div class="examples">${views}</div></details>` : `<div class="examples">${views}</div>`}
+    ${trial}<p><a href="#signal">${tr('Что подошло продукту', 'What fits this product')}</a></p></div>
+  </section>`
+}
 function save(s, dest, { comparison = false } = {}) {
   const dir = path.join(dest, 'portfolio')
   const tr = translator(s.brief)
-  const { scouting: rows, moodBoard, signal, directions } = s.field
+  const { scouting: rows, moodBoard, directions } = s.field
+  const signal = structuredClone(s.field.signal)
   const destinations = (ids) =>
     ids?.length
       ? '<p>' +
@@ -184,11 +231,12 @@ function save(s, dest, { comparison = false } = {}) {
       t.phone = 'phone-' + (i + 1) + '.png'
       fs.copyFileSync(phone, path.join(dir, t.phone))
     }
-    if (t.inside) {
-      const image = 'inside-' + (i + 1) + '.png'
-      fs.copyFileSync(t.inside.image, path.join(dir, image))
-      t.inside = { ...t.inside, image }
-    }
+    for (const kind of ['inside', 'beyond'])
+      if (t[kind]) {
+        const image = kind + '-' + (i + 1) + '.png'
+        fs.copyFileSync(t[kind].image, path.join(dir, image))
+        t[kind] = { ...t[kind], image }
+      }
     return { ...t, crop: file }
   })
   const compare = peers
@@ -216,6 +264,10 @@ function save(s, dest, { comparison = false } = {}) {
             '</p>' +
             (t.appearance
               ? '<p>' + esc(t.appearance.layout) + '</p><p>' + esc(t.appearance.navigation) + '</p>'
+              : '') +
+            (t.beyond
+              ? `<h3>${esc(t.beyond.question)}</h3><a href="${t.beyond.image}"><img loading="lazy" src="${t.beyond.image}" alt="${esc(t.beyond.observed)}"></a>
+              <p>${esc(t.beyond.observed)}</p><p><b>${tr('На сайте', 'For this site')}</b> ${esc(t.beyond.content)}</p>${destinations([t.beyond.target])}`
               : '') +
             (t.inside
               ? '<h3><a href="' +
@@ -329,6 +381,7 @@ function save(s, dest, { comparison = false } = {}) {
       )
     })
     .join('')
+  const collection = stylePost(signal, local, tr, dir, comparison ? s.brandComparison?.options : undefined)
   const citations = signal.sources
     .map((id) => local.find((r) => r.id === id))
     .map((r) => '<a href="' + esc(r.url) + '">' + esc(r.title) + '</a>')
@@ -364,6 +417,7 @@ function save(s, dest, { comparison = false } = {}) {
     '<a href="product.html">' +
     tr('Карта продукта', 'Product map') +
     '</a>' +
+    (collection ? '<a href="#collection">' + tr('Подборка стиля', 'Style collection') + '</a>' : '') +
     (peers ? '<a href="#peers">' + tr('Сравнение с конкурентами', 'Comparable products') + '</a>' : '') +
     '<a href="#signal">' +
     labels[signal.kind] +
@@ -384,6 +438,7 @@ function save(s, dest, { comparison = false } = {}) {
   })
   write(path.join(dir, 'mood-board.json'), {
     ...(peers ? { peerTests: peers } : {}),
+    ...(s.field.extension?.shared && { shared: s.field.extension.shared }),
     shortlist: moodBoard,
     signal,
     directions: studies,
@@ -395,7 +450,16 @@ function save(s, dest, { comparison = false } = {}) {
       tr,
       tr('Визуальное исследование', 'Visual research'),
       s.discovery.purpose,
-      intro + '<nav>' + buttons + '</nav><div class="grid">' + cards + '</div>' + compare + signals + filter,
+      intro +
+        collection +
+        '<nav>' +
+        buttons +
+        '</nav><div class="grid">' +
+        cards +
+        '</div>' +
+        compare +
+        signals +
+        filter,
     ),
   )
   return index

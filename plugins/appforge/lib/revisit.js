@@ -10,6 +10,7 @@ function context(s) {
   const { slots, feedback } = s.researchRequest
   const prior = structuredClone(s.field)
   for (const t of prior.peerTests || []) delete t.crop
+  for (const frame of prior.signal?.collection?.frames || []) delete frame.crop
   for (const d of prior.directions) {
     delete d.study.subjectCrop
     // Keep an earlier reviewed subject intact during a partial research revision.
@@ -72,14 +73,16 @@ function materialize({ prior, slots }, change, src, run) {
     // New captures belong to the response. Preserved ones are already
     // validated, absolute paths from the original private study.
     for (const [i, peer] of (field.peerTests || []).entries()) {
-      if (peer.inside) {
-        const image = change.peerTests ? inside(src, peer.inside.image) : peer.inside.image
+      for (const kind of ['inside', 'beyond']) {
+        const shot = peer[kind]
+        if (!shot) continue
+        const image = change.peerTests ? inside(src, shot.image) : shot.image
         assert(
           path.isAbsolute(image) && /\.png$/i.test(image) && fs.statSync(image).size < 32000000,
-          'Use local evidence of the inside state',
+          'Use local evidence of the ' + kind + ' state',
         )
-        peer.inside.image = 'inside-' + (i + 1) + '.png'
-        fs.copyFileSync(image, path.join(temp, peer.inside.image))
+        shot.image = kind + '-' + (i + 1) + '.png'
+        fs.copyFileSync(image, path.join(temp, shot.image))
       }
       if (!peer.phone) continue
       const source = change.peerTests ? inside(src, peer.phone) : peer.phone
